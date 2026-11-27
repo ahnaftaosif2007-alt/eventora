@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1d3b"><title>EVENTORA · তিনজনের সমন্বিত কর্মপরিকল্পনা</title>
+<style>
+:root{--navy:#0a1d3b;--blue:#173b69;--gold:#c69b4a;--ink:#243247;--muted:#66758a;--paper:#f4f6fa;--line:#dfe5ed}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:var(--navy);color:white;padding:24px max(20px,calc((100% - 960px)/2))}
+header a{color:#f1d18e;text-decoration:none}header h1{margin:10px 0 4px;font-size:clamp(25px,5vw,38px);line-height:1.25}
+main{max-width:960px;margin:24px auto;padding:0 16px 48px}.intro,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.intro{border-left:5px solid var(--gold)}h2{font-size:22px;margin:0 0 12px;color:var(--navy)}h3{margin:0 0 6px;color:var(--blue);font-size:18px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.person{background:#f8fafc;border:1px solid var(--line);padding:16px;border-radius:12px}
+.tag{display:inline-block;background:#edf2f8;color:var(--blue);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:650}
+ol,ul{padding-left:22px;margin:8px 0}.steps li{margin:8px 0}.note{background:#fff8e9;border:1px solid #f0dfb7;border-radius:12px;padding:14px;margin-top:12px}
+.links{display:flex;flex-wrap:wrap;gap:10px}.links a{background:var(--navy);color:white;text-decoration:none;border-radius:9px;padding:9px 13px}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+</style></head>
+<body>
+<header><a href="./index.html">← মূল Organizer Manual</a><h1>তিনজন, এক EVENTORA</h1><div>একটি ছোট গল্পে Main Admin ও দুই Staff-এর সমন্বিত কাজ</div></header>
+<main>
+<section class="intro"><h2>গল্পের তিনজন</h2><p>ধরো, EVENTORA-তে একটি ইভেন্টের Registration শুরু হবে। তিনজন মিলে কাজটি চালাবে—কিন্তু সবার দায়িত্ব ও অনুমতি এক নয়।</p>
+<div class="people">
+<div class="person"><span class="tag">সিস্টেমের নিয়ন্ত্রক</span><h3>আরিফ — Main Admin</h3><p>ওয়েবসাইট প্রকাশ, Registration চালু/বন্ধ, Staff access, চূড়ান্ত সিদ্ধান্ত ও সমস্যা সমাধানের দায়িত্বে।</p></div>
+<div class="person"><span class="tag">রেজিস্ট্রেশন সহকারী</span><h3>নাবিলা — General Staff</h3><p>নতুন Registration দেখা, তথ্যের অসম্পূর্ণতা চিহ্নিত করা, তালিকা আপডেটের প্রয়োজন জানানো এবং participant support-এ সহায়তা করে।</p></div>
+<div class="person"><span class="tag">পেমেন্ট যাচাইকারী</span><h3>রায়হান — Payment Verifier</h3><p>Payment queue দেখে অনুমোদিত পদ্ধতিতে transaction reference ও amount মিলিয়ে Verify/Reject করে।</p></div>
+</div></section>
+
+<section class="card"><h2>১. প্রথম দিন: তিনজনের Account প্রস্তুত</h2><ol class="steps">
+<li>আরিফ Main Admin হিসেবে নিজের আলাদা সুরক্ষিত account দিয়ে Dashboard-এ ঢোকে।</li>
+<li>আরিফ নাবিলা ও রায়হানের জন্য আলাদা Staff ID এবং নির্দিষ্ট Email আগে থেকে বরাদ্দ করার পরিকল্পনা করে।</li>
+<li>প্রস্তাবিত সহজ onboarding-এ Staff ID + সেই নির্দিষ্ট Email দিয়ে Email OTP যাচাই হবে; এরপর প্রত্যেকে নিজের EVENTORA login method সেট করবে। Gmail-এর password কখনোই EVENTORA-তে দেওয়া হবে না।</li>
+<li>আরিফ আবেদন/পরিচয় যাচাই করে Approve করলে তবেই Staff role সক্রিয় হবে। Approve না করলে dashboard access থাকবে না।</li>
+</ol><div class="note"><strong>গুরুত্বপূর্ণ বর্তমান অবস্থা:</strong> এই সহজ Staff ID/OTP activation workflow এখনো live-এ চালু হয়নি। বর্তমান Dashboard-এ Main Admin-কে আগে থেকে তৈরি Supabase Auth account-এর UUID দিয়ে role assign করতে হয়। নতুন onboarding feature deploy ও test না হওয়া পর্যন্ত পুরোনো পদ্ধতিই কার্যকর।</div></section>
+
+<section class="card"><h2>২. প্রকাশের আগে: আরিফের Go/No-Go</h2><ol class="steps">
+<li>নাবিলা event name, date, venue, registration instructions ও public page-এর লেখা proofread করে আরিফকে জানায়।</li>
+<li>রায়হান payment instruction, amount ও transaction verification-এর প্রস্তুতি যাচাই করে—কোনো PIN/OTP/password সংগ্রহ করে না।</li>
+<li>আরিফ সব তথ্য এবং প্রতিষ্ঠানের প্রয়োজনীয় অনুমোদন মিলিয়ে নেয়। ভুল থাকলে প্রকাশ স্থগিত রাখে।</li>
+<li>প্রথমে TEST Mode-এ sample registration, dummy payment review এবং TEST check-in অনুশীলন করা হয়।</li>
+<li>সব ঠিক এবং কর্তৃপক্ষের অনুমতি থাকলেই কেবল Live Registration/Payment চালুর সিদ্ধান্ত নেওয়া হবে।</li>
+</ol><div class="note"><strong>এখনকার নিয়ম:</strong> TEST workflow অনুশীলনের জন্য। Official Live registration/payment চালু আছে—এমন ধরে নেওয়া যাবে না। Dashboard-এর বর্তমান Test/Live mode toggle-ও এখনো তৈরি হয়নি; Live খোলার আগে Main Admin ও অনুমোদিত supervisor-এর যাচাই দরকার।</div></section>
+
+<section class="card"><h2>৩. Registration শুরু হলে: কাজের ধারাবাহিকতা</h2><ol class="steps">
+<li>আরিফ অনুমোদিত সময়ে public announcement ও registration opening প্রকাশ করে।</li>
+<li>নাবিলা নিয়মিত নতুন submission দেখে, অসম্পূর্ণ তথ্য বা participant-এর প্রশ্ন আলাদা করে রাখে এবং প্রয়োজনীয় বিষয় আরিফকে জানায়।</li>
+<li>রায়হান শুধু নিজের Payment Verifier access থেকে payment queue দেখে; reference ও amount মিলিয়ে সিদ্ধান্ত নেয়। সন্দেহ হলে Reject না করে আরিফকে escalate করে।</li>
+<li>আরিফ সামগ্রিক registration status, staff access এবং জরুরি সিদ্ধান্ত নিয়ন্ত্রণ করে। Participant approval কেবল তার অনুমোদিত দায়িত্বে হবে।</li>
+<li>তিনজনই কাজের শেষে নিজেদের account থেকে Sign out করে এবং ব্যক্তিগত তথ্য অপ্রয়োজনে শেয়ার করে না।</li>
+</ol></section>
+
+<section class="card"><h2>৪. প্রতিদিনের ছোট সমন্বয়</h2><ul>
+<li><strong>নাবিলা → আরিফ:</strong> কতগুলো নতুন/pending registration, কোন তথ্য অসম্পূর্ণ, কী support দরকার।</li>
+<li><strong>রায়হান → আরিফ:</strong> কতগুলো payment verified/rejected/pending, কোন transaction নিয়ে সন্দেহ আছে।</li>
+<li><strong>আরিফ → দুজন:</strong> অগ্রাধিকার, অনুমোদিত সিদ্ধান্ত, deadline ও পরবর্তী কাজ।</li>
+</ul><p>একটি ছোট update format যথেষ্ট: <em>আজকের কাজ / সম্পন্ন / অপেক্ষমাণ / সমস্যা / পরবর্তী পদক্ষেপ</em>।</p></section>
+
+<section class="card"><h2>৫. কাজের সীমা মনে রাখবে</h2><ul>
+<li>Main Admin account, password বা OTP কারও সঙ্গে share হবে না। প্রত্যেকের আলাদা account থাকবে।</li>
+<li>General Staff payment review বা participant approval করতে পারবে না—শুধু নিজের অনুমোদিত কাজ করবে।</li>
+<li>Payment Verifier fee, Staff role বা website settings বদলাবে না।</li>
+<li>কেউই participant-এর bKash/Nagad PIN, OTP, Gmail password বা bank login চাইবে না।</li>
+<li>Website-এ কোনো সমস্যা হলে বারবার পরিবর্তন না করে screenshot-এর বদলে error message, সময় ও page-এর নাম লিখে আরিফকে জানাবে।</li>
+</ul></section>
+
+<section class="card"><h2>সব দরকারি লিংক এক জায়গায়</h2><div class="links">
+<a href="../index.html">Public Website</a><a href="../test.html">Public TEST Mode</a><a href="../admin.html">Organizer Dashboard</a><a href="./index.html">Full Organizer Manual</a>
+</div></section>
+</main><footer>EVENTORA · Internal team workflow guide · প্রয়োজনীয় অনুমোদন ও বর্তমান website capability অনুযায়ী ব্যবহার করুন</footer>
+</body></html>
