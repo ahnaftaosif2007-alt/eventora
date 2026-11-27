@@ -124,10 +124,11 @@ function renderRows() {
   });
   const tbody = $("#registrationRows");
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="10" class="empty">No registration records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="empty">No registration records found.</td></tr>';
   } else {
     tbody.innerHTML = filtered.map(r => `<tr>
       <td><strong>${escapeHtml(r.reference)}</strong></td>
+      <td><strong>${escapeHtml(r.participant_id || "Not issued")}</strong><br><span class="muted">${r.checked_in_at ? "Checked in · " + escapeHtml(formatDate(r.checked_in_at)) : "Not checked in"}</span></td>
       <td>${escapeHtml(r.participant_name)}<br><span class="muted">${escapeHtml(r.email)}</span></td>
       <td>${escapeHtml(r.event_name)}</td>
       <td>${escapeHtml(r.institution || "—")}</td>
@@ -233,12 +234,12 @@ async function loadPaymentAudit() {
   $("#paymentAuditCount").textContent = items.length + " audit entr" + (items.length === 1 ? "y" : "ies") + " (latest 200)";
 }
 async function loadRegistrations() {
-  $("#registrationRows").innerHTML = '<tr><td colspan="10" class="empty">Loading records…</td></tr>';
-  const columns = "id,reference,participant_name,email,institution,event_name,team_name,status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
+  $("#registrationRows").innerHTML = '<tr><td colspan="11" class="empty">Loading records…</td></tr>';
+  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,institution,event_name,team_name,status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
   const { data, error } = await supabase.from("registrations").select(columns).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
-    $("#registrationRows").innerHTML = '<tr><td colspan="10" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
+    $("#registrationRows").innerHTML = '<tr><td colspan="11" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
     return;
   }
   records = data || [];
