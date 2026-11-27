@@ -9,10 +9,10 @@ main{padding:20px 16px 55px}.panel{background:white;border:1px solid var(--line)
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.person{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}
 ol,ul{padding-left:22px}li{margin:6px 0}.muted{color:var(--muted);font-size:14px}footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
 </style></head><body>
-<header><div><div class="brand">EVENTORA · TEAM CONTROL HUB</div><h1>একটি লিংক, পুরো টিমের কাজ</h1><p>Main Admin ও দুই Staff-এর জন্য এক জায়গায় Website, TEST Mode, বর্তমান Live Website এবং শুরু থেকে শেষ পর্যন্ত কাজের নির্দেশিকা।</p></div></header>
+<header><div><div class="brand">EVENTORA · TEAM CONTROL HUB</div><h1>একটি লিংক, পুরো টিমের কাজ</h1><p>Main Admin ও দুই Staff-এর জন্য এক জায়গায় Live Website, Organizer Dashboard এবং টিমের কাজের নির্দেশিকা।</p></div></header>
 <main>
 <section class="panel"><h2>প্রবেশের জায়গা</h2><div class="grid">
-<div class="choice"><span class="pill">অনুশীলন</span><h3>TEST Mode</h3><p>নমুনা registration, dummy payment ও TEST check-in। এখানে বাস্তব তথ্য বা টাকা ব্যবহার করবে না।</p><a href="../test.html">TEST Mode খুলুন</a></div>
+
 <div class="choice"><span class="pill">Public Website</span><h3>Live Website</h3><p>জনসাধারণের website preview। বর্তমানে official registration submission বন্ধ; এটি Live registration চালু করার switch নয়।</p><a href="../index.html">Public Website খুলুন</a></div>
 <div class="choice"><span class="pill">অনুমোদিত সংগঠক</span><h3>Organizer Dashboard</h3><p>Main Admin ও অনুমোদিত Staff নিজেদের আলাদা account দিয়ে প্রবেশ করবে।</p><a href="../admin.html">Dashboard Login</a></div>
 <div class="choice"><span class="pill">শেখার গাইড</span><h3>সম্পূর্ণ নির্দেশিকা</h3><p>তিনজনের গল্প, কাজের ভাগ, participant journey, payment ও ID ব্যবস্থার ব্যাখ্যা।</p><a href="./guide.html">Team Workflow Guide</a></div>
@@ -23,7 +23,7 @@ ol,ul{padding-left:22px}li{margin:6px 0}.muted{color:var(--muted);font-size:14px
 <div class="person"><h3>নাবিলা — General Staff</h3><p>Participant support, incoming registration পর্যবেক্ষণ, তথ্য অসম্পূর্ণ হলে follow-up এবং দৈনিক report।</p></div>
 <div class="person"><h3>রায়হান — Payment Verifier</h3><p>Payment queue-তে transaction reference ও amount মিলিয়ে verified/rejected সিদ্ধান্ত; সন্দেহ হলে Main Admin-কে জানায়।</p></div>
 </div>
-<ol><li>আরিফ নিজের Main Admin account দিয়ে Dashboard-এ প্রবেশ করে।</li><li>নাবিলা ও রায়হান প্রত্যেকে আলাদা Staff account পাবে; কাউকে password বা account share করতে হবে না।</li><li>তারা TEST Mode-এ registration তৈরি ও dummy payment পাঠিয়ে অনুশীলন করবে।</li><li>আরিফ Dashboard-এ TEST queue দেখে Payment Verifier দিয়ে payment review করাবে এবং TEST token দিয়ে check-in পরীক্ষা করবে।</li><li>প্রকৃত launch-এর আগে event details, fees, payment instructions, privacy ও institutional approval যাচাই হবে। তারপরই Live registration চালুর আলাদা অনুমোদিত release হবে।</li></ol>
+<ol><li>আরিফ নিজের Main Admin account দিয়ে Dashboard-এ প্রবেশ করে।</li><li>নাবিলা ও রায়হান প্রত্যেকে আলাদা Staff account পাবে; কাউকে password বা account share করতে হবে না।</li><li>তারা Live registration ও payment submission dashboard-এ পর্যবেক্ষণ করবে।</li><li>আরিফ Dashboard-এ Payment Verifier payment queue থেকে payment claim যাচাই করবে।</li><li>প্রকৃত launch-এর আগে event details, fees, payment instructions, privacy ও institutional approval যাচাই হবে। তারপরই Live registration চালুর আলাদা অনুমোদিত release হবে।</li></ol>
 <div class="warn"><strong>বর্তমান সীমাবদ্ধতা:</strong> Staff ID + email OTP দিয়ে নিজে account activate করার নতুন ব্যবস্থা এখনো deploy হয়নি। বর্তমান পদ্ধতিতে Supabase Auth account আগে তৈরি করতে হয়, তারপর Main Admin UUID দিয়ে role assign করেন। Dashboard-এ Test/Live toggle নেই।</div>
 </section>
 
@@ -32,6 +32,6 @@ ol,ul{padding-left:22px}li{margin:6px 0}.muted{color:var(--muted);font-size:14px
 <div class="bad"><strong>এখনো তৈরি নয়:</strong> Public live registration submission, participant payment submission-এর live end-to-end journey, auto Participant ID/QR card generation, bulk printable ID sheet এবং gate check-in। বর্তমান TEST system-এ TEST reference ও token তৈরি হয়; সেটি official participant ID নয়।</div>
 </section>
 
-<section class="panel"><h2>আজকের তিনজনের Trial Checklist</h2><ul><li>□ Main Admin নিজের বিদ্যমান account দিয়ে Dashboard-এ ঢুকবে।</li><li>□ দুই Staff-এর Auth account আগে থেকে তৈরি ও Main Admin কর্তৃক role-assigned থাকতে হবে।</li><li>□ General Staff ও Payment Verifier আলাদা account দিয়ে sign in করবে।</li><li>□ একজন TEST registration তৈরি করবে; অন্যজন dummy payment submit করবে।</li><li>□ Payment Verifier TEST queue থেকে verify/reject করবে।</li><li>□ Main Admin TEST token দিয়ে check-in পরীক্ষা করবে।</li><li>□ সবাই শেষে logout করবে এবং কোনো বাস্তব participant তথ্য/টাকা ব্যবহার করবে না।</li></ul>
-<div class="good"><strong>যা এখনই পরীক্ষা করা যায়:</strong> Existing accounts দিয়ে TEST registration → dummy payment → Dashboard review → TEST check-in।</div></section>
+<section class="panel"><h2>আজকের তিনজনের Trial Checklist</h2><ul><li>□ Main Admin নিজের বিদ্যমান account দিয়ে Dashboard-এ ঢুকবে।</li><li>□ দুই Staff-এর Auth account আগে থেকে তৈরি ও Main Admin কর্তৃক role-assigned থাকতে হবে।</li><li>□ General Staff ও Payment Verifier আলাদা account দিয়ে sign in করবে।</li><li>□ একজন Live registration record dashboard-এ এসেছে কি না দেখবে।</li><li>□ Payment Verifier payment queue থেকে verify/reject করবে।</li><li>□ Main Admin registration list ও payment audit পর্যবেক্ষণ করবে।</li><li>□ সবাই শেষে logout করবে এবং কোনো বাস্তব participant তথ্য/টাকা ব্যবহার করবে না।</li></ul>
+<div class="good"><strong>Live registration → payment claim → payment review → registration management।</div></section>
 </main><footer>EVENTORA · One-link Team Control Hub · Internal operations reference</footer></body></html>
