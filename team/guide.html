@@ -7,9 +7,9 @@
 <h2>৩. Payment details</h2>
 <ol><li>Participant reference ও registration email দিয়ে payment details submit করে।</li><li>Payment method নির্বাচন করে; transaction reference থাকলে দেয়। Cash/physical payment-এর ক্ষেত্রে reference optional।</li><li>Payment Verifier Dashboard queue থেকে submission দেখে বাহ্যিকভাবে payment মিলিয়ে Verify বা Reject করে।</li><li>General Staff payment queue দেখতে পায় না। Main Admin payment audit দেখতে পারে।</li></ol>
 <h2>৪. Registration management</h2>
-<p>Main Admin participant records দেখে status পরিবর্তন করতে পারে। Payment review এবং participant registration status আলাদা record হিসেবে থাকে; Dashboard-এ দুটোই পরিচালনা করা যায়।</p>
-<h2>৫. নিরাপত্তা</h2>
+<p>Main Admin participant records দেখে status পরিবর্তন করতে পারে। Payment review এবং participant registration status আলাদা record হিসেবে থাকে; Dashboard-এ দুটোই পরিচালনা করা যায়। Registration approved হলে unique Participant ID ও QR check-in token তৈরি হয়।</p>
+<h2>৫. Participant ID ও Gate Check-in</h2><ol><li>Main Admin participant status Approved করলে system unique Participant ID ও QR token তৈরি করে।</li><li><a href="../print-ids.html">Print Participant IDs</a> পেজে approved participant-দের A4 ID sheet তৈরি ও print করা যায়।</li><li>Gate staff <a href="../checkin.html">Gate Check-in</a> পেজে নিজের approved account দিয়ে login করে QR scan করবে; camera কাজ না করলে token manually enter করতে পারবে।</li><li>একবার check-in হয়ে গেলে একই token দ্বিতীয়বার ব্যবহার করলে already checked-in দেখাবে।</li></ol><h2>৬. নিরাপত্তা</h2>
 <ul><li>PIN, OTP, password, card details বা account login information website-এ জমা দেওয়া যাবে না।</li><li>Payment gateway সংযুক্ত নেই; EVENTORA শুধু participant-এর payment claim সংরক্ষণ করে।</li><li>Staff role changes ও payment review audit log-এ সংরক্ষিত হয়।</li></ul>
 <p class="note">একটি Staff account তৈরি করার পর email verification এবং Main Admin approval সম্পন্ন না হওয়া পর্যন্ত account দিয়ে dashboard পরিচালনা করা যাবে না।</p>
-<p><a href="./index.html">Team Control Hub</a> · <a href="../index.html">Live Website</a> · <a href="../admin.html">Organizer Dashboard</a></p>
+<p><a href="./index.html">Team Control Hub</a> · <a href="../index.html">Live Website</a> · <a href="../admin.html">Organizer Dashboard</a> · <a href="../checkin.html">Gate Check-in</a> · <a href="../print-ids.html">Print IDs</a></p>
 </body></html>
