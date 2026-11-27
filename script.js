@@ -53,7 +53,7 @@ const ANNOUNCEMENTS = [
     date: "2026-11-07",
     tag: "Event Update",
     title: "The Inter-Wing Collegiate Debate Championship is scheduled for 13–14 December 2026",
-    body: "Event information and registration details will be published on EVENTORA as they are finalised."
+    body: "Registration is open. Participants can submit their details through EVENTORA."
   }
 ];
 
@@ -219,7 +219,7 @@ function renderHomeEventPreview() {
       <div class="home-event-main">
         <div class="home-event-topline">
           <span class="home-event-label">FEATURED EVENT</span>
-          <span class="home-event-status">Registration setup in progress</span>
+          <span class="home-event-status">Registration open</span>
         </div>
         <h3>${escapeHtml(ev.title)}</h3>
         <p class="home-event-intro">A two-day collegiate competition bringing together participants for debate, quizzes and creative challenges.</p>
@@ -241,7 +241,7 @@ function renderHomeEventPreview() {
           <a class="btn btn-gold" href="#register">Explore segments &amp; register</a>
           <a class="btn btn-ghost" href="#event/${encodeURIComponent(ev.id)}">Full event information</a>
         </div>
-        <p class="home-event-note">Fees shown are the base registration fees before any applicable discount. Registration is currently a preview and does not submit or store entries.</p>
+        <p class="home-event-note">Fees shown are the base registration fees before any applicable discount. Registration is open. Submit the form to create your entry.</p>
       </div>
       <aside class="home-segment-list">
         <div class="home-segment-heading"><span>SEGMENT GUIDE</span><small>Base fee by division</small></div>
