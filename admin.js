@@ -309,11 +309,33 @@ async function handleStaffSignup(event) {
       showMessage("Account created. Submit the staff access request below.", "success");
       await guardSession();
     } else {
-      showMessage("Account created. Check your email, complete verification, then sign in and submit your Staff ID request.", "success");
+      $("#staffOtpEmail").value = $("#signupEmail").value.trim();
+      $("#staffOtpForm").hidden = false;
+      showMessage("Account created. Enter the verification code sent to your email.", "success");
     }
     $("#staffSignupForm").reset();
   } catch (error) {
     showMessage(error.message || "Could not create the staff account.", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+async function handleStaffOtp(event) {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.verifyOtp({
+      email: $("#staffOtpEmail").value.trim(),
+      token: $("#staffOtpCode").value.trim(),
+      type: "signup"
+    });
+    if (error) throw error;
+    $("#staffOtpForm").hidden = true;
+    showMessage("Email verified. Submit your Staff ID request below.", "success");
+    await guardSession();
+  } catch (error) {
+    showMessage(error.message || "Email verification failed. Check the code and try again.", "error");
   } finally {
     button.disabled = false;
   }
@@ -481,6 +503,7 @@ async function init() {
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
   $("#staffRoleForm")?.addEventListener("submit", saveStaffRole);
   $("#staffSignupForm")?.addEventListener("submit", handleStaffSignup);
+  $("#staffOtpForm")?.addEventListener("submit", handleStaffOtp);
   $("#staffRequestForm")?.addEventListener("submit", handleStaffRequest);
   $("#staffApplicationRows")?.addEventListener("click", handleStaffApplicationClick);
   $("#staffRequestSignOut")?.addEventListener("click", async () => { await supabase.auth.signOut(); showLoggedOut(); showMessage("You have signed out."); });
