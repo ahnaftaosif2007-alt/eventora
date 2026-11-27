@@ -329,7 +329,7 @@ async function handleStaffOtp(event) {
     const { error } = await supabase.auth.verifyOtp({
       email: $("#staffOtpEmail").value.trim(),
       token: $("#staffOtpCode").value.trim(),
-      type: "signup"
+      type: "email"
     });
     if (error) throw error;
     $("#staffOtpForm").hidden = true;
