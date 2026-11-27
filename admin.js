@@ -418,6 +418,24 @@ async function saveStaffRole(event) {
 }
 async function handleTableClick(event) {
   if (currentRole !== "main_admin") return;
+  const deleteButton = event.target.closest("[data-delete-id]");
+  if (deleteButton) {
+    const id = deleteButton.dataset.deleteId;
+    if (!window.confirm("Permanently delete this registration and its linked payment submission/audit history? This cannot be undone.")) return;
+    deleteButton.disabled = true;
+    try {
+      const { data, error } = await supabase.rpc("eventora_delete_registration", { p_registration_id: id });
+      if (error) throw error;
+      showMessage("Registration " + data.reference + " deleted.", "success");
+      await loadRegistrations();
+      if (canReviewPayments()) await loadPaymentQueue();
+      if (currentRole === "main_admin") await loadPaymentAudit();
+    } catch (error) {
+      showMessage("Delete failed: " + (error.message || "Please try again."), "error");
+      deleteButton.disabled = false;
+    }
+    return;
+  }
   const button = event.target.closest("[data-save-id]");
   if (!button) return;
   const id = button.dataset.saveId;
