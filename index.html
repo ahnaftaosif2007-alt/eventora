@@ -340,7 +340,7 @@
         <p class="eyebrow">About</p>
         <h1>About EVENTORA</h1>
         <p>EVENTORA brings event information, registration details and organiser updates together in one place.
-          Participants can review event details, eligibility, segment fees and important announcements before registration opens.</p>
+          Participants can review event details, eligibility, segment fees and submit registration and payment information.</p>
       </div>
 
       <div class="container section-tight">
@@ -375,13 +375,13 @@
       <div class="container page-head">
         <p class="eyebrow">Contact</p>
         <h1>Get in touch</h1>
-        <p>Official organiser contact information will be published here before registration opens. Please follow the official event announcements for verified updates.</p>
+        <p>Official organiser contact information will be published here when confirmed. Please follow the official event announcements for verified updates.</p>
       </div>
 
       <div class="container narrow section-tight">
         <div class="organizer">
           <h2>Contact the organisers</h2>
-          <p>Contact channels will be added after they are officially confirmed. Do not send payment details, passwords, PINs or OTPs through unofficial channels.</p>
+          <p>Contact channels will be added after they are officially confirmed. Do not send passwords, PINs or OTPs through any channel.</p>
         </div>
       </div>
     </section>
@@ -508,7 +508,7 @@
     (function () {
       function showCurrentView() {
         var route = (window.location.hash || "#home").slice(1).split(/[/?]/)[0];
-        var allowed = ["home", "events", "event", "register", "success", "announcements", "about", "contact", "id", "share"];
+        var allowed = ["home", "events", "event", "register", "success", "announcements", "about", "contact", "id", "share", "payment"];
         if (allowed.indexOf(route) < 0) route = "home";
         document.querySelectorAll("[data-view]").forEach(function (view) {
           view.hidden = view.getAttribute("data-view") !== route;
