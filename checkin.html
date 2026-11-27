@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1d3b"><title>Participant Check-in · EVENTORA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#1e2d43;font:16px/1.6 system-ui,Arial,sans-serif}.top{background:#0a1d3b;color:white;padding:18px}.top a{color:#fff}.wrap{max-width:760px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:20px;margin:14px 0}h1,h2{color:#0a1d3b}label{display:block;font-weight:650;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}button{border:0;border-radius:8px;background:#0a1d3b;color:#fff;padding:11px 15px;font:inherit;cursor:pointer;margin:8px 6px 0 0}button:disabled{opacity:.55}.secondary{background:#eaf0f7;color:#0a1d3b}.notice{padding:12px;border-radius:9px;background:#eef3f8;margin:12px 0}.error{background:#fff0ed;color:#8e3029}.success{background:#e8f5ee;color:#17583d}#reader{max-width:480px;margin:12px auto}small{color:#66758a}
+</style></head><body>
+<header class="top"><strong>EVENTORA · GATE CHECK-IN</strong> <span style="float:right"><a href="./admin.html">Dashboard</a></span></header>
+<main class="wrap">
+<section id="loginPanel" class="panel"><h1>Organizer sign in</h1><p>Use your own approved EVENTORA account to check in participants.</p>
+<form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">Sign in</button></form>
+<div id="loginMessage" class="notice" hidden></div></section>
+<section id="checkinPanel" class="panel" hidden><h1>Participant check-in</h1><p>Scan the QR code printed on the participant ID, or enter the token manually.</p>
+<div id="reader"></div><button id="startScanner">Start camera scanner</button><button id="stopScanner" class="secondary" hidden>Stop scanner</button>
+<form id="manualForm"><label for="token">QR token</label><input id="token" autocomplete="off" placeholder="Paste or enter participant token" required><button type="submit">Check in participant</button></form>
+<div id="result" class="notice" role="status" aria-live="polite" hidden></div><button id="signOut" class="secondary">Sign out</button></section>
+</main>
+<script src="./config.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { Html5QrcodeScanner } from "https://esm.sh/html5-qrcode@2.3.8";
+const cfg=window.EVENTORA_SUPABASE||{},$=s=>document.querySelector(s);
+let db=null,scanner=null;
+function message(el,text,kind=""){el.hidden=false;el.textContent=text;el.className="notice"+(kind?" "+kind:"");}
+function tokenFromValue(value){const raw=String(value||"").trim();try{const u=new URL(raw);return u.searchParams.get("token")||raw;}catch{return raw;}}
+async function checkIn(raw){
+ const token=tokenFromValue(raw);if(!token){message($("#result"),"No QR token found.","error");return;}
+ const {data,error}=await db.rpc("eventora_checkin_participant",{p_token:token});
+ if(error){message($("#result"),error.message||"Check-in failed.","error");return;}
+ const line=(data.already_checked_in?"Already checked in: ":"Checked in: ")+data.participant_name+" · "+data.participant_id+" · "+data.reference;
+ message($("#result"),line,data.success?"success":"");
+ $("#token").value="";
+}
+async function activate(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){$("#loginPanel").hidden=false;$("#checkinPanel").hidden=true;return;}
+ const {data:role,error}=await db.rpc("eventora_my_role");
+ if(error||!["main_admin","payment_verifier","staff"].includes(role)){await db.auth.signOut();message($("#loginMessage"),"This account has no active EVENTORA access.","error");return;}
+ $("#loginPanel").hidden=true;$("#checkinPanel").hidden=false;
+}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error)throw error;await activate();}catch(err){message($("#loginMessage"),err.message||"Sign in failed.","error");}finally{b.disabled=false;}});
+$("#manualForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await checkIn($("#token").value);}finally{b.disabled=false;}});
+$("#startScanner").addEventListener("click",async()=>{if(scanner)return;try{scanner=new Html5QrcodeScanner("reader",{fps:10,qrbox:{width:250,height:250},rememberLastUsedCamera:true});scanner.render(async decoded=>{await checkIn(decoded);},()=>{});$("#startScanner").hidden=true;$("#stopScanner").hidden=false;}catch(err){message($("#result"),"Camera unavailable. Use manual token entry instead.","error");}});
+$("#stopScanner").addEventListener("click",async()=>{if(scanner){await scanner.clear();scanner=null;}$("#startScanner").hidden=false;$("#stopScanner").hidden=true;});
+$("#signOut").addEventListener("click",async()=>{if(scanner){await scanner.clear();scanner=null;}await db.auth.signOut();await activate();});
+if(cfg.url&&cfg.publishableKey){db=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});await activate();}else message($("#loginMessage"),"EVENTORA service is not configured.","error");
+</script></body></html>
