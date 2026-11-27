@@ -39,6 +39,26 @@
         <button class="button primary" type="submit">Sign in securely</button>
         <button id="forgotPassword" class="button secondary" type="button">Forgot password?</button>
       </form>
+      <details class="staff-signup">
+        <summary>New staff member? Create an EVENTORA account</summary>
+        <form id="staffSignupForm" class="form">
+          <label>Full name<input id="signupName" type="text" minlength="2" maxlength="120" required></label>
+          <label>Email address<input id="signupEmail" type="email" required></label>
+          <label>Create password<input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+          <button class="button secondary" type="submit">Create account &amp; verify email</button>
+        </form>
+        <p class="muted">Email verification is required. Dashboard access starts only after Main Admin approval.</p>
+      </details>
+    </section>
+    <section id="staffRequestPanel" class="panel" hidden>
+      <p class="eyebrow">STAFF ACCESS REQUEST</p><h2>Request EVENTORA staff access</h2>
+      <p class="muted">Your email is verified. Submit your name to receive a Staff ID. Main Admin will review your request.</p>
+      <form id="staffRequestForm" class="form">
+        <label for="staffRequestName">Full name<input id="staffRequestName" type="text" minlength="2" maxlength="120" required></label>
+        <button class="button primary" type="submit">Submit access request</button>
+      </form>
+      <div id="staffRequestStatus" class="notice" role="status" aria-live="polite" hidden></div>
+      <button id="staffRequestSignOut" class="button secondary" type="button">Sign out</button>
     </section>
     <section id="dashboard" hidden>
       <div class="dashboard-head">
@@ -78,7 +98,7 @@
       </section>
       <section id="staffAccessPanel" class="panel staff-access-panel" hidden>
         <div class="table-head"><div><p class="eyebrow">ACCESS CONTROL</p><h3>Staff access management</h3>
-          <p class="muted">Assign access to an existing verified account. Staff self-registration and approval workflow will be added separately.</p></div></div>
+          <p class="muted">Staff members create their own account, verify email and submit an access request. Main Admin approves the role here.</p></div></div>
         <form id="staffRoleForm" class="role-form">
           <label for="staffUserId">Auth User UUID</label>
           <input id="staffUserId" type="text" autocomplete="off" placeholder="Paste Auth User UUID" required>
@@ -93,6 +113,9 @@
         <div id="staffRoleMessage" class="notice" role="status" aria-live="polite" hidden></div>
         <div class="table-wrap"><table><thead><tr><th>Auth User UUID</th><th>Role</th><th>Access</th></tr></thead>
           <tbody id="staffRoleRows"><tr><td colspan="3" class="empty">No staff roles loaded.</td></tr></tbody></table></div>
+        <h3>Pending staff applications</h3>
+        <div class="table-wrap"><table><thead><tr><th>Staff ID</th><th>Name / Email</th><th>Requested</th><th>Decision</th></tr></thead>
+          <tbody id="staffApplicationRows"><tr><td colspan="4" class="empty">Loading staff applications…</td></tr></tbody></table></div>
       </section>
       <section id="paymentPanel" class="panel payment-panel" hidden>
         <div class="table-head">
