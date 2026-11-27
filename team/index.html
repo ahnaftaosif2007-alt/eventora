@@ -1,37 +1,29 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1d3b"><title>EVENTORA · Team Control Hub</title>
 <style>
-:root{--navy:#0a1d3b;--blue:#1b426f;--gold:#d3a64d;--ink:#1e2d43;--muted:#66758a;--line:#dce4ed;--paper:#f3f6fa;--green:#e8f5ee;--yellow:#fff5dc;--red:#fff0ed}
+:root{--navy:#0a1d3b;--blue:#1b426f;--gold:#d3a64d;--ink:#1e2d43;--muted:#66758a;--line:#dce4ed;--paper:#f3f6fa}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.68 system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif}
 header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:30px 18px 35px}header>div,main{max-width:980px;margin:auto}header .brand{font-size:12px;letter-spacing:.14em;color:#f2ca78;font-weight:800}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:10px 0}header p{color:#dce7f4;max-width:760px;margin:0}
 main{padding:20px 16px 55px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin:15px 0}h2{color:var(--navy);font-size:22px;margin:0 0 12px}h3{color:var(--blue);font-size:18px;margin:0 0 5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.choice{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfe}.choice a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:8px 12px;margin-top:8px}.choice p{font-size:14px;color:var(--muted);margin:5px 0}.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#edf2f8;color:var(--blue)}.warn,.bad,.good{padding:13px 15px;border-radius:10px;margin:10px 0}.warn{background:var(--yellow);border:1px solid #eedba5}.bad{background:var(--red);border:1px solid #edc7c0}.good{background:var(--green);border:1px solid #bfdfca}
-.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.person{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}
+.grid,.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.choice,.person{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfe}.choice a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:8px 12px;margin-top:8px}.choice p{font-size:14px;color:var(--muted);margin:5px 0}.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#edf2f8;color:var(--blue)}
 ol,ul{padding-left:22px}li{margin:6px 0}.muted{color:var(--muted);font-size:14px}footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
 </style></head><body>
-<header><div><div class="brand">EVENTORA · TEAM CONTROL HUB</div><h1>একটি লিংক, পুরো টিমের কাজ</h1><p>Main Admin ও দুই Staff-এর জন্য এক জায়গায় Live Website, Organizer Dashboard এবং টিমের কাজের নির্দেশিকা।</p></div></header>
+<header><div><div class="brand">EVENTORA · TEAM CONTROL HUB</div><h1>একটি লিংক, পুরো টিমের কাজ</h1><p>Main Admin ও দুই Staff-এর জন্য Live Website, Organizer Dashboard এবং কাজের নির্দেশিকা—সব এক জায়গায়।</p></div></header>
 <main>
 <section class="panel"><h2>প্রবেশের জায়গা</h2><div class="grid">
-
-<div class="choice"><span class="pill">Public Website</span><h3>Live Website</h3><p>জনসাধারণের website preview। বর্তমানে official registration submission বন্ধ; এটি Live registration চালু করার switch নয়।</p><a href="../index.html">Public Website খুলুন</a></div>
-<div class="choice"><span class="pill">অনুমোদিত সংগঠক</span><h3>Organizer Dashboard</h3><p>Main Admin ও অনুমোদিত Staff নিজেদের আলাদা account দিয়ে প্রবেশ করবে।</p><a href="../admin.html">Dashboard Login</a></div>
-<div class="choice"><span class="pill">শেখার গাইড</span><h3>সম্পূর্ণ নির্দেশিকা</h3><p>তিনজনের গল্প, কাজের ভাগ, participant journey, payment ও ID ব্যবস্থার ব্যাখ্যা।</p><a href="./guide.html">Team Workflow Guide</a></div>
+<div class="choice"><span class="pill">Public</span><h3>Live Website</h3><p>Participant registration, live fee calculator এবং payment details submission.</p><a href="../index.html">Website খুলুন</a></div>
+<div class="choice"><span class="pill">Restricted</span><h3>Organizer Dashboard</h3><p>Main Admin ও অনুমোদিত Staff-এর আলাদা account, registration records এবং payment review.</p><a href="../admin.html">Dashboard খুলুন</a></div>
+<div class="choice"><span class="pill">Guide</span><h3>Team Workflow Guide</h3><p>Staff account তৈরি, access approval, payment review ও participant record পরিচালনা।</p><a href="./guide.html">নির্দেশিকা পড়ুন</a></div>
 </div></section>
-
-<section class="panel"><h2>তিনজনের গল্প: এক ইভেন্ট, একসঙ্গে কাজ</h2><div class="people">
-<div class="person"><h3>আরিফ — Main Admin</h3><p>সিস্টেমের মালিকানাধীন নিয়ন্ত্রণ: account/role, event readiness, চূড়ান্ত approval, access বন্ধ করা ও escalation।</p></div>
-<div class="person"><h3>নাবিলা — General Staff</h3><p>Participant support, incoming registration পর্যবেক্ষণ, তথ্য অসম্পূর্ণ হলে follow-up এবং দৈনিক report।</p></div>
-<div class="person"><h3>রায়হান — Payment Verifier</h3><p>Payment queue-তে transaction reference ও amount মিলিয়ে verified/rejected সিদ্ধান্ত; সন্দেহ হলে Main Admin-কে জানায়।</p></div>
+<section class="panel"><h2>তিনজনের কাজ</h2><div class="people">
+<div class="person"><h3>Main Admin</h3><p>Pricing, staff access, registration records এবং participant status পরিচালনা।</p></div>
+<div class="person"><h3>General Staff</h3><p>Participant support, registration পর্যবেক্ষণ এবং তথ্য follow-up।</p></div>
+<div class="person"><h3>Payment Verifier</h3><p>Payment queue-তে জমা হওয়া method, reference ও amount দেখে verified/rejected সিদ্ধান্ত।</p></div>
 </div>
-<ol><li>আরিফ নিজের Main Admin account দিয়ে Dashboard-এ প্রবেশ করে।</li><li>নাবিলা ও রায়হান প্রত্যেকে আলাদা Staff account পাবে; কাউকে password বা account share করতে হবে না।</li><li>তারা Live registration ও payment submission dashboard-এ পর্যবেক্ষণ করবে।</li><li>আরিফ Dashboard-এ Payment Verifier payment queue থেকে payment claim যাচাই করবে।</li><li>প্রকৃত launch-এর আগে event details, fees, payment instructions, privacy ও institutional approval যাচাই হবে। তারপরই Live registration চালুর আলাদা অনুমোদিত release হবে।</li></ol>
-<div class="warn"><strong>বর্তমান সীমাবদ্ধতা:</strong> Staff ID + email OTP দিয়ে নিজে account activate করার নতুন ব্যবস্থা এখনো deploy হয়নি। বর্তমান পদ্ধতিতে Supabase Auth account আগে তৈরি করতে হয়, তারপর Main Admin UUID দিয়ে role assign করেন। Dashboard-এ Test/Live toggle নেই।</div>
+<ol><li>Staff নিজের email দিয়ে account তৈরি করে এবং email verification সম্পন্ন করে।</li><li>Staff ID request জমা দেয়; Main Admin Dashboard থেকে General Staff বা Payment Verifier হিসেবে approve করে।</li><li>Participant website-এ registration করলে unique reference ও server-calculated fee পায়।</li><li>Participant payment details জমা দিলে তা Dashboard-এর payment queue-তে আসে।</li><li>Payment Verifier বাহ্যিকভাবে payment মিলিয়ে review করে; Main Admin registration record পরিচালনা করে।</li></ol>
 </section>
-
-<section class="panel"><h2>Participant থেকে Entry পর্যন্ত — প্রস্তাবিত পূর্ণ যাত্রা</h2>
-<ol><li>তিনজন public website-এর event link ও QR code প্রচার করবে। QR code শুধু official website/event registration URL-এ নিয়ে যাবে; QR নিজে registration নয়।</li><li>Participant event details, eligibility, segment ও fee দেখে online form পূরণ করবে। Submit হলে system-generated unique Registration Reference পাবে।</li><li>Participant reference ব্যবহার করে নির্ধারিত payment channel-এ টাকা পাঠিয়ে transaction reference জমা দেবে। PIN/OTP/password কখনো website বা organizer-কে দেবে না।</li><li>Payment Verifier queue-তে submission দেখে amount ও transaction reference মিলিয়ে verified/rejected করবে; mismatch হলে note দিয়ে Main Admin-কে জানাবে।</li><li>Main Admin registration details ও payment status যাচাই করে final approve/reject করবে। Participant-কে confirmation পাঠানো হবে।</li><li>Approved participant-এর জন্য system-generated unique Participant ID ও QR/check-in credential তৈরি হবে। Gate-এ ID/reference মিলিয়ে check-in হবে।</li><li>সব participant-এর ID এক পৃষ্ঠায় print করার roster/print sheet তৈরি করা হবে; প্রয়োজনে আলাদা ID card-ও print করা যাবে।</li></ol>
-<div class="bad"><strong>এখনো তৈরি নয়:</strong> Public live registration submission, participant payment submission-এর live end-to-end journey, auto Participant ID/QR card generation, bulk printable ID sheet এবং gate check-in। বর্তমান TEST system-এ TEST reference ও token তৈরি হয়; সেটি official participant ID নয়।</div>
+<section class="panel"><h2>Participant workflow</h2>
+<ol><li>Participant division ও segment বেছে form পূরণ করে। Live fee calculator subtotal, membership fee ও applicable discount দেখায়।</li><li>Registration submit হলে unique reference তৈরি হয়।</li><li>Participant payment method, optional transaction reference ও note জমা দেয়। Cash/physical payment-এর ক্ষেত্রেও transaction reference বাধ্যতামূলক নয়।</li><li>Main Admin ও Payment Verifier Dashboard থেকে payment submission দেখতে পারে; General Staff payment details দেখতে পারে না।</li><li>Payment review এবং participant record management Dashboard থেকেই করা হয়।</li></ol>
+<p class="muted">EVENTORA কোনো payment gateway নয়। PIN, OTP, password বা account credential কখনো website-এ দেওয়া যাবে না।</p>
 </section>
-
-<section class="panel"><h2>আজকের তিনজনের Trial Checklist</h2><ul><li>□ Main Admin নিজের বিদ্যমান account দিয়ে Dashboard-এ ঢুকবে।</li><li>□ দুই Staff-এর Auth account আগে থেকে তৈরি ও Main Admin কর্তৃক role-assigned থাকতে হবে।</li><li>□ General Staff ও Payment Verifier আলাদা account দিয়ে sign in করবে।</li><li>□ একজন Live registration record dashboard-এ এসেছে কি না দেখবে।</li><li>□ Payment Verifier payment queue থেকে verify/reject করবে।</li><li>□ Main Admin registration list ও payment audit পর্যবেক্ষণ করবে।</li><li>□ সবাই শেষে logout করবে এবং কোনো বাস্তব participant তথ্য/টাকা ব্যবহার করবে না।</li></ul>
-<div class="good"><strong>Live registration → payment claim → payment review → registration management।</div></section>
-</main><footer>EVENTORA · One-link Team Control Hub · Internal operations reference</footer></body></html>
+</main><footer>EVENTORA · Team Control Hub</footer></body></html>
