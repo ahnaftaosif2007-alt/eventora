@@ -17,14 +17,14 @@ function msg(t,e=false){$("#message").hidden=false;$("#message").textContent=t;$
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadIds(){
  $("#status").textContent="Loading approved participants…";$("#cards").innerHTML="";
- const {data,error}=await db.from("registrations").select("participant_id,checkin_token,participant_name,institution,division,selected_segments,reference,status").eq("status","approved").order("participant_id");
+ const {data,error}=await db.from("eventora_participant_cards").select("participant_id,checkin_token,participant_name,institution,division,selected_segments,reference,event_name,team_name,registration_status").eq("registration_status","approved").order("participant_id");
  if(error){$("#status").textContent=error.message;return;}
  if(!data?.length){$("#status").textContent="No approved participants with issued IDs yet.";return;}
  $("#status").textContent=data.length+" participant ID(s) loaded.";
  for(const p of data){
   if(!p.participant_id||!p.checkin_token)continue;
   const card=document.createElement("article");card.className="idcard";
-  card.innerHTML='<div><div class="brand">EVENTORA</div><div class="tag">Official Participant ID</div><div class="pid">'+esc(p.participant_id)+'</div><h3>'+esc(p.participant_name)+'</h3><p>'+esc(p.institution||"")+'</p><p>Division '+esc(p.division||"—")+'</p><p>'+esc((p.selected_segments||[]).join(", "))+'</p><p class="tag">'+esc(p.reference)+'</p></div><img alt="Participant QR code">';
+  card.innerHTML='<div><div class="brand">EVENTORA</div><div class="tag">Official Participant ID</div><div class="pid">'+esc(p.participant_id)+'</div><h3>'+esc(p.participant_name)+'</h3><p>'+esc(p.institution||"")+'</p><p>Division '+esc(p.division||"—")+'</p><p>'+esc(p.event_name||"")+'</p><p>'+esc((p.selected_segments||[]).join(", "))+'</p><p class="tag">'+esc(p.reference)+'</p></div><img alt="Participant QR code">';
   $("#cards").appendChild(card);
   const img=card.querySelector("img");img.src=await QRCode.toDataURL(p.checkin_token,{width:240,margin:1,errorCorrectionLevel:"M"});
  }
