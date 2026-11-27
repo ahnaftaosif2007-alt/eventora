@@ -9,9 +9,10 @@ function showMessage(text, type = "") {
   message.className = "notice" + (type ? " " + type : "");
   message.hidden = !text;
 }
-function showLoggedOut() { loginPanel.hidden = false; dashboard.hidden = true; }
+function showLoggedOut() { loginPanel.hidden = false; dashboard.hidden = true; $("#staffRequestPanel").hidden = true; }
 function showDashboard(email) {
   loginPanel.hidden = true;
+  $("#staffRequestPanel").hidden = true;
   dashboard.hidden = false;
   const roleNames = { main_admin: "Main Admin", payment_verifier: "Payment Verifier", staff: "General Staff" };
   $("#signedInAs").textContent = "Signed in as " + email + " · " + (roleNames[currentRole] || "Staff");
@@ -30,10 +31,34 @@ async function isAdministrator() {
   currentRole = role;
   return ["main_admin", "payment_verifier", "staff"].includes(role);
 }
+async function showStaffRequest(user) {
+  loginPanel.hidden = true;
+  dashboard.hidden = true;
+  $("#staffRequestPanel").hidden = false;
+  $("#staffRequestName").value = user.user_metadata?.full_name || "";
+  const form = $("#staffRequestForm");
+  const status = $("#staffRequestStatus");
+  const { data, error } = await supabase.rpc("eventora_get_my_staff_application");
+  if (error) throw error;
+  if (data?.exists) {
+    form.hidden = true;
+    status.hidden = false;
+    if (data.status === "pending") status.textContent = "Staff ID: " + data.staff_id + " · Your request is awaiting Main Admin review.";
+    else if (data.status === "approved") status.textContent = "Staff ID: " + data.staff_id + " · Your previous request was approved, but this account currently has no active access. Contact Main Admin.";
+    else status.textContent = "Staff ID: " + data.staff_id + " · Your request was not approved. Contact Main Admin if you need another review.";
+  } else {
+    form.hidden = false;
+    status.hidden = true;
+  }
+}
 async function guardSession() {
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error) throw error;
   if (!session) { showLoggedOut(); return; }
+  const { data: role, error: roleError } = await supabase.rpc("eventora_my_role");
+  if (roleError) throw roleError;
+  currentRole = role;
+  if (!role) { await showStaffRequest(session.user); return; }
   if (!(await isAdministrator())) {
     await supabase.auth.signOut();
     showLoggedOut();
@@ -42,8 +67,8 @@ async function guardSession() {
   }
   showDashboard(session.user.email || "Administrator");
   await loadRegistrations();
-  if (["main_admin", "payment_verifier"].includes(currentRole)) { await loadPaymentQueue(); }
-  if (currentRole === "main_admin") { await loadStaffRoles(); await loadPaymentAudit(); }
+  if (["main_admin", "payment_verifier"].includes(currentRole)) await loadPaymentQueue();
+  if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); await loadPaymentAudit(); }
 }
 function formatDate(value) {
   if (!value) return "—";
@@ -265,6 +290,94 @@ function showRoleMessage(text, type = "") {
   el.className = "notice" + (type ? " " + type : "");
   el.hidden = !text;
 }
+async function handleStaffSignup(event) {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  showMessage("");
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: $("#signupEmail").value.trim(),
+      password: $("#signupPassword").value,
+      options: {
+        data: { full_name: $("#signupName").value.trim() },
+        emailRedirectTo: new URL("admin.html", window.location.href).toString()
+      }
+    });
+    if (error) throw error;
+    if (data.session) {
+      showMessage("Account created. Submit the staff access request below.", "success");
+      await guardSession();
+    } else {
+      showMessage("Account created. Check your email, complete verification, then sign in and submit your Staff ID request.", "success");
+    }
+    $("#staffSignupForm").reset();
+  } catch (error) {
+    showMessage(error.message || "Could not create the staff account.", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+async function handleStaffRequest(event) {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const { data, error } = await supabase.rpc("eventora_request_staff_access", {
+      p_full_name: $("#staffRequestName").value.trim()
+    });
+    if (error) throw error;
+    $("#staffRequestForm").hidden = true;
+    const status = $("#staffRequestStatus");
+    status.hidden = false;
+    status.textContent = "Staff ID: " + data.staff_id + " · Request submitted. Main Admin approval is pending.";
+  } catch (error) {
+    showMessage(error.message || "Could not submit the staff access request.", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+async function loadStaffApplications() {
+  const body = $("#staffApplicationRows");
+  if (!body) return;
+  const { data, error } = await supabase.rpc("eventora_get_staff_applications");
+  if (error) {
+    body.innerHTML = '<tr><td colspan="4" class="empty">Could not load staff applications.</td></tr>';
+    showRoleMessage(error.message, "error");
+    return;
+  }
+  const items = data || [];
+  body.innerHTML = items.length ? items.map(item => {
+    const actions = item.status === "pending"
+      ? '<div class="payment-actions"><button class="button primary" type="button" data-staff-application="' + escapeHtml(item.application_id) + '" data-staff-decision="staff">Approve Staff</button><button class="button secondary" type="button" data-staff-decision="payment_verifier" data-staff-application="' + escapeHtml(item.application_id) + '">Approve Verifier</button><button class="button secondary" type="button" data-staff-decision="rejected" data-staff-application="' + escapeHtml(item.application_id) + '">Reject</button></div>'
+      : '<span class="pill">' + escapeHtml(item.status) + '</span>';
+    return '<tr><td><strong>' + escapeHtml(item.staff_id) + '</strong></td><td>' + escapeHtml(item.full_name) + '<br><span class="muted">' + escapeHtml(item.email) + '</span></td><td>' + escapeHtml(formatDate(item.created_at)) + '</td><td>' + actions + '</td></tr>';
+  }).join("") : '<tr><td colspan="4" class="empty">No staff applications yet.</td></tr>';
+}
+async function handleStaffApplicationClick(event) {
+  const button = event.target.closest("[data-staff-application]");
+  if (!button || currentRole !== "main_admin") return;
+  const decision = button.dataset.staffDecision;
+  const role = decision === "rejected" ? null : decision;
+  const note = decision === "rejected" ? (window.prompt("Optional reason for rejection:") || null) : null;
+  if (!window.confirm(decision === "rejected" ? "Reject this staff request?" : "Approve this staff member as " + (role === "staff" ? "General Staff" : "Payment Verifier") + "?")) return;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.rpc("eventora_review_staff_application", {
+      p_application_id: button.dataset.staffApplication,
+      p_decision: decision === "rejected" ? "rejected" : "approved",
+      p_role: role,
+      p_note: note
+    });
+    if (error) throw error;
+    showRoleMessage("Staff application updated.");
+    await loadStaffApplications();
+    await loadStaffRoles();
+  } catch (error) {
+    showRoleMessage(error.message || "Could not review staff application.", "error");
+    button.disabled = false;
+  }
+}
 async function loadStaffRoles() {
   const body = $("#staffRoleRows");
   if (!body) return;
@@ -349,6 +462,10 @@ async function init() {
   $("#refreshPayments")?.addEventListener("click", loadPaymentQueue);
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
   $("#staffRoleForm")?.addEventListener("submit", saveStaffRole);
+  $("#staffSignupForm")?.addEventListener("submit", handleStaffSignup);
+  $("#staffRequestForm")?.addEventListener("submit", handleStaffRequest);
+  $("#staffApplicationRows")?.addEventListener("click", handleStaffApplicationClick);
+  $("#staffRequestSignOut")?.addEventListener("click", async () => { await supabase.auth.signOut(); showLoggedOut(); showMessage("You have signed out."); });
   supabase.auth.onAuthStateChange((_event, session) => { if (!session) showLoggedOut(); });
   try { await guardSession(); }
   catch (error) { showLoggedOut(); showMessage(error.message || "Could not verify this session.", "error"); }
