@@ -36,7 +36,7 @@ const EVENTS = [
     fee: "See segment-wise fee schedule",
     capacity: null,
     deadline: null,
-    eventStatus: "registration_setup",
+    eventStatus: "registration_open",
     summary: "A collegiate debate championship organised by the Bangla Version Boys and Bangla Version Girls debating wings of MPSC.",
     description: "The Inter-Wing Collegiate Debate Championship will take place on 13–14 December 2026. Further details, including the venue, schedule, rules and registration instructions, will be published here.",
     rules: [
@@ -96,6 +96,7 @@ function daysUntil(iso) {
 // Returns the registration status text and whether registration is open.
 function eventStatus(ev) {
   if (ev.eventStatus === "under_construction") return { open: false, text: "Under Construction", label: "Under Construction" };
+  if (ev.eventStatus === "registration_open") return { open: true, text: "Registration open", label: "Registration open" };
   if (ev.eventStatus === "registration_setup") return { open: false, text: "Registration opening soon", label: "Registration opening soon" };
   if (!ev.deadline) return { open: false, text: "Details to be announced", label: "Details to be announced" };
   const days = daysUntil(ev.deadline);
@@ -130,7 +131,8 @@ const NAV_KEY = {
   about: "about",
   contact: "contact",
   id: "id",
-  share: "share"
+  share: "share",
+  payment: "payment"
 };
 const ROUTE_TITLES = {
   home: "Home",
@@ -142,7 +144,8 @@ const ROUTE_TITLES = {
   about: "About",
   contact: "Contact",
   id: "Digital ID preview",
-  share: "QR code & link"
+  share: "QR code & link",
+  payment: "Payment submission"
 };
 const VALID_ROUTES = Object.keys(ROUTE_TITLES);
 
@@ -369,7 +372,7 @@ const CLUB_DISCOUNT_RATE = 0.15;
 const EARLY_BIRD_DISCOUNT_RATE = 0.20;
 
 const SUPABASE_CONFIG = window.EVENTORA_SUPABASE || {};
-const PUBLIC_REGISTRATION_ENABLED = false; // Keep closed until the organisers approve launch.
+const PUBLIC_REGISTRATION_ENABLED = true; // Live-only registration; no mode switch.
 let liveSegmentFees = null;
 let liveMembershipFee = 100;
 let liveClubDiscountRate = CLUB_DISCOUNT_RATE;
@@ -527,25 +530,9 @@ function updateFeePreview() {
     <div class="fee-grand-total"><span>Total payable</span><strong>${formatTaka(totalPayable)}</strong></div>`;
   feeLine.textContent = "";
 }
-function lockRegistrationPreview(form) {
-  // Only division and segment selection remain interactive for fee preview.
-  form.querySelectorAll("input, select, textarea, button").forEach((control) => {
-    const isPreviewControl = control.id === "fDivision" ||
-      (control.name === "segments" && control.type === "checkbox");
-    if (!isPreviewControl) control.disabled = true;
-  });
-  const submitButton = form.querySelector('button[type="submit"]');
-  if (submitButton) {
-    submitButton.disabled = true;
-    submitButton.setAttribute("aria-disabled", "true");
-    submitButton.textContent = "Registration opening soon";
-  }
-}
-
 function setupRegistrationForm() {
   const form = $("#registerForm");
   if (!form) return;
-  if (!PUBLIC_REGISTRATION_ENABLED) lockRegistrationPreview(form);
   form.addEventListener("change", (e) => {
     if (["division","club","member2Club","member3Club","mysteryMateClub","segments"].includes(e.target.name)) updateRegistrationFields();
   });
@@ -610,7 +597,8 @@ function setupRegistrationForm() {
         eventDate: ev ? displayEventDate(ev) : "13–14 December 2026",
         segments,
         fee: formatTaka(Number(result.total_payable)),
-        ref: result.reference
+        ref: result.reference,
+        email: payload.email
       };
       form.reset();
       prepareRegister();
@@ -634,6 +622,49 @@ function renderSuccess() {
   $("#successDate").textContent = lastRegistration.eventDate;
   $("#successSegments").textContent = lastRegistration.segments.join(", ");
   $("#successFee").textContent = lastRegistration.fee;
+  if ($("#paymentReference")) $("#paymentReference").value = lastRegistration.ref;
+  if ($("#paymentEmail")) $("#paymentEmail").value = lastRegistration.email;
+}
+
+function setupPaymentClaimForm() {
+  const form = $("#paymentClaimForm");
+  if (!form) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const errorBox = $("#paymentClaimError");
+    const resultBox = $("#paymentClaimResult");
+    const button = form.querySelector('button[type="submit"]');
+    errorBox.hidden = true;
+    resultBox.hidden = true;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Submitting…";
+    try {
+      const result = await supabaseRequest("/rest/v1/rpc/eventora_submit_payment_claim", {
+        method: "POST",
+        body: JSON.stringify({
+          p_reference: $("#paymentReference").value.trim(),
+          p_email: $("#paymentEmail").value.trim(),
+          p_payment_method: $("#paymentMethod").value,
+          p_transaction_reference: $("#paymentTransaction").value.trim() || null,
+          p_participant_note: $("#paymentNote").value.trim() || null
+        })
+      });
+      if (!result || result.success !== true) throw new Error("Payment details could not be recorded.");
+      resultBox.textContent = "Payment details submitted for " + result.reference + ". Recorded amount: " + formatTaka(Number(result.amount)) + ".";
+      resultBox.hidden = false;
+      form.reset();
+    } catch (error) {
+      errorBox.textContent = error.message || "Could not submit payment details. Please check the reference and email.";
+      errorBox.hidden = false;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit payment details";
+    }
+  });
 }
 
 /* ----- QR and share page ----- */
@@ -797,6 +828,7 @@ function init() {
   safely("navigation menu", setupNav);
   safely("events page", setupEventsPage);
   safely("registration form", setupRegistrationForm);
+  safely("payment claim form", setupPaymentClaimForm);
   safely("share tools", setupShare);
 
   // Native hash links plus delegated routing make every navigation link reliable.
