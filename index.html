@@ -34,7 +34,8 @@
           <li><a href="#contact" data-nav="contact">Contact</a></li>
           <li><a href="#id" data-nav="id">Digital ID</a></li>
           <li><a href="#share" data-nav="share">QR &amp; Share</a></li>
-          <li><a href="test.html" class="admin-nav-link">Public Test Mode</a></li>\n          <li><a href="admin.html" class="admin-nav-link">Organizer Login</a></li>
+          <li><a href="#payment" data-nav="payment">Payment Submission</a></li>
+          <li><a href="admin.html" class="admin-nav-link">Organizer Login</a></li>
         </ul>
         <a href="#register" class="btn btn-gold nav-cta">Register</a>
       </nav>
@@ -42,7 +43,7 @@
   </header>
 
   <div class="demo-banner" role="note">
-    EVENTORA event portal. The Inter-Wing Collegiate Debate Championship is scheduled for 13–14 December 2026. Registration setup is in progress; other event listings are under construction.
+    EVENTORA event portal. The Inter-Wing Collegiate Debate Championship is scheduled for 13–14 December 2026. Registration is open; other event listings are under construction.
   </div>
 
   <main id="main" tabindex="-1">
@@ -138,11 +139,9 @@
     <!-- ============ REGISTER ============ -->
     <section class="view" data-view="register" id="view-register" hidden>
       <div class="container narrow page-head">
-        <p class="eyebrow">Registration setup</p>
+        <p class="eyebrow">Registration open</p>
         <h1>Inter-Wing Collegiate Debate Championship</h1>
-        <p class="note">
-          Registration is not open yet. This is a fee-preview only: choose a division and segments to view the estimated fee. Participant detail fields and submission are disabled; this page does not accept or store registration entries. Please wait for the official opening announcement.
-        </p>
+        <p class="note">Complete the form below to register. Your fee is calculated from the current published segment prices and applicable discount.</p>
         <p class="event-date-line"><strong>13–14 December 2026</strong> · Venue and schedule to be announced</p>
       </div>
 
@@ -264,7 +263,7 @@
 
           <p class="error" id="formError" role="alert" hidden></p>
           <div class="form-actions">
-            <button type="submit" class="btn btn-gold" disabled aria-disabled="true">Registration opening soon</button>
+            <button type="submit" class="btn btn-gold">Submit registration</button>
           </div>
         </form>
       </div>
@@ -291,9 +290,35 @@
         </p>
 
         <div class="hero-actions center-actions">
+          <a class="btn btn-gold" href="#payment">Submit payment details</a>
           <a class="btn btn-navy" href="#events">Back to events</a>
           <a class="btn btn-ghost" href="#home">Go to home</a>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ PAYMENT SUBMISSION ============ -->
+    <section class="view" data-view="payment" id="view-payment" hidden>
+      <div class="container narrow page-head">
+        <p class="eyebrow">Payment details</p>
+        <h1>Submit payment information</h1>
+        <p class="note">First complete your registration. Then submit the payment method and transaction reference, if available. Cash or physical payment can also be recorded without a transaction reference. EVENTORA does not collect PINs, OTPs, passwords or account credentials.</p>
+      </div>
+      <div class="container narrow section-tight">
+        <form class="form" id="paymentClaimForm" novalidate>
+          <div class="field"><label for="paymentReference">Registration reference *</label><input id="paymentReference" required minlength="6" autocomplete="off"></div>
+          <div class="field"><label for="paymentEmail">Registration email *</label><input id="paymentEmail" type="email" required autocomplete="email"></div>
+          <div class="field"><label for="paymentMethod">Payment method *</label>
+            <select id="paymentMethod" required>
+              <option value="">Choose method…</option><option>Cash / Physical</option><option>bKash</option><option>Nagad</option><option>Bank Transfer</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label for="paymentTransaction">Transaction reference (if available)</label><input id="paymentTransaction" minlength="4" maxlength="100" placeholder="Optional for cash / physical payment"></div>
+          <div class="field"><label for="paymentNote">Additional note (optional)</label><textarea id="paymentNote" maxlength="300" rows="3" placeholder="Optional payment context"></textarea></div>
+          <p class="error" id="paymentClaimError" role="alert" hidden></p>
+          <button class="btn btn-gold" type="submit">Submit payment details</button>
+        </form>
+        <div id="paymentClaimResult" class="note" role="status" aria-live="polite" hidden></div>
       </div>
     </section>
 
@@ -472,7 +497,7 @@
 
     <div class="container footer-bottom">
       <p>© <span id="year"></span> EVENTORA · Official event information portal</p>
-      <p><a href="#about">About EVENTORA</a> · Registration is currently closed</p>
+      <p><a href="#about">About EVENTORA</a> · Registration is open</p>
     </div>
   </footer>
 
