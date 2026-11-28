@@ -8,24 +8,27 @@ main{padding:20px 16px 55px}.panel{background:white;border:1px solid var(--line)
 .grid,.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.choice,.person{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfe}.choice a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:8px 12px;margin-top:8px}.choice p{font-size:14px;color:var(--muted);margin:5px 0}.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:#edf2f8;color:var(--blue)}
 ol,ul{padding-left:22px}li{margin:6px 0}.muted{color:var(--muted);font-size:14px}footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
 </style></head><body>
-<header><div><div class="brand">EVENTORA · TEAM CONTROL HUB</div><h1>একটি লিংক, পুরো টিমের কাজ</h1><p>Main Admin ও দুই Staff-এর জন্য Live Website, Organizer Dashboard এবং কাজের নির্দেশিকা—সব এক জায়গায়।</p></div></header>
+<header><div><div class="brand">EVENTORA · TEAM CONTROL HUB</div><h1>একটি লিংক, পুরো টিমের কাজ</h1><p>Main Admin আগে প্রবেশ করবে, এরপর দুই Staff-এর আলাদা account তৈরি ও access দেবে। Registration, payment review, participant ID এবং gate check-in—সব link ও সম্পূর্ণ working circle guide এখানে।</p></div></header>
 <main>
 <section class="panel"><h2>প্রবেশের জায়গা</h2><div class="grid">
 <div class="choice"><span class="pill">Public</span><h3>Live Website</h3><p>Participant registration, live fee calculator এবং payment details submission.</p><a href="../index.html">Website খুলুন</a></div>
 <div class="choice"><span class="pill">Restricted</span><h3>Organizer Dashboard</h3><p>Main Admin ও অনুমোদিত Staff-এর আলাদা account, registration records এবং payment review.</p><a href="../admin.html">Dashboard খুলুন</a></div>
-<div class="choice"><span class="pill">Guide</span><h3>Team Workflow Guide</h3><p>Staff account তৈরি, access approval, payment review ও participant record পরিচালনা।</p><a href="./guide.html">নির্দেশিকা পড়ুন</a></div>
+<div class="choice"><span class="pill">Start here</span><h3>Three-Person Working Circle</h3><p>Main Admin প্রথম login থেকে দুই Staff account, role assignment, practice, payment review ও event-day check-in—ধাপে ধাপে পুরো নির্দেশিকা।</p><a href="./guide.html">সম্পূর্ণ নির্দেশিকা পড়ুন</a></div>
 <div class="choice"><span class="pill">On-site</span><h3>Gate Check-in</h3><p>Approved participant-এর QR scan অথবা token manually enter করে check-in.</p><a href="../checkin.html">Check-in খুলুন</a></div>
 <div class="choice"><span class="pill">Printing</span><h3>Participant ID Sheets</h3><p>Approved participant-দের ID একসঙ্গে A4-এ print.</p><a href="../print-ids.html">ID Print খুলুন</a></div>
+<div class="choice"><span class="pill">Manual</span><h3>Organizer Manual</h3><p>Dashboard operations, payment review, record management ও troubleshooting.</p><a href="../organizer-manual/">Manual খুলুন</a></div>
+<div class="choice"><span class="pill">Account recovery</span><h3>Password Recovery</h3><p>Account password recovery page.</p><a href="../reset-password.html">Recovery খুলুন</a></div>
 </div></section>
-<section class="panel"><h2>তিনজনের কাজ</h2><div class="people">
-<div class="person"><h3>Main Admin</h3><p>Pricing, staff access, registration records এবং participant status পরিচালনা।</p></div>
-<div class="person"><h3>General Staff</h3><p>Participant support, registration পর্যবেক্ষণ এবং তথ্য follow-up।</p></div>
-<div class="person"><h3>Payment Verifier</h3><p>Payment queue-তে জমা হওয়া method, reference ও amount দেখে verified/rejected সিদ্ধান্ত।</p></div>
+<section class="panel"><h2>তিনজনের কাজের ভাগ</h2><div class="people">
+<div class="person"><h3>Main Admin</h3><p>সবার আগে login, Supabase থেকে দুই Staff account তৈরি, UUID দিয়ে role assign, Early Bird control, payment audit ও final registration approval.</p></div>
+<div class="person"><h3>Payment Verifier</h3><p>নিজের account দিয়ে payment queue দেখা, বাহ্যিকভাবে payment মিলিয়ে Verify বা কারণসহ Reject করা।</p></div>
+<div class="person"><h3>General Staff</h3><p>Registration records দেখা, participant details যাচাইয়ে সাহায্য, practice ও event-day support.</p></div>
 </div>
-<ol><li>Staff নিজের email দিয়ে account তৈরি করে এবং email verification সম্পন্ন করে।</li><li>Staff ID request জমা দেয়; Main Admin Dashboard থেকে General Staff বা Payment Verifier হিসেবে approve করে।</li><li>Participant website-এ registration করলে unique reference ও server-calculated fee পায়।</li><li>Participant payment details জমা দিলে তা Dashboard-এর payment queue-তে আসে।</li><li>Payment Verifier বাহ্যিকভাবে payment মিলিয়ে review করে; Main Admin registration record পরিচালনা করে।</li></ol>
+<p class="muted">প্রস্তাবিত role split: একজন Payment Verifier, অন্যজন General Staff. Staff self-signup-এর email OTP এখনো SMTP-এর অপেক্ষায়; account setup-এর জন্য Working Circle Guide অনুসরণ করো।</p>
+<a href="./guide.html">তিনজনের সম্পূর্ণ Working Circle Guide পড়ুন →</a>
 </section>
 <section class="panel"><h2>Participant workflow</h2>
-<ol><li>Participant division ও segment বেছে form পূরণ করে। Live fee calculator subtotal, membership fee ও applicable discount দেখায়।</li><li>Registration submit হলে unique reference তৈরি হয়।</li><li>Participant payment method, optional transaction reference ও note জমা দেয়। Cash/physical payment-এর ক্ষেত্রেও transaction reference বাধ্যতামূলক নয়।</li><li>Main Admin ও Payment Verifier Dashboard থেকে payment submission দেখতে পারে; General Staff payment details দেখতে পারে না।</li><li>Payment review এবং participant record management Dashboard থেকেই করা হয়। Approved হলে Participant ID ও QR token তৈরি হয়; gate-এ scan করে check-in করা যায়।</li></ol>
+<ol><li>Participant School (A) বা College (B) division এবং segment বেছে form পূরণ করে। AP শুধু College-এ, Team of 3; Baroari ও GK Quiz দুই division-এই আছে। Live fee calculator subtotal, membership fee ও applicable discount দেখায়।</li><li>Registration submit হলে unique reference তৈরি হয়।</li><li>Participant payment method, optional transaction reference ও note জমা দেয়। Cash/physical payment-এর ক্ষেত্রেও transaction reference বাধ্যতামূলক নয়।</li><li>Main Admin ও Payment Verifier Dashboard থেকে payment submission দেখতে পারে; General Staff payment details দেখতে পারে না।</li><li>Payment review ও registration approval আলাদা ধাপ। Main Admin registration Approved করলে Participant ID ও QR token তৈরি হয়। Approved হলে Participant ID ও QR token তৈরি হয়; gate-এ scan করে check-in করা যায়।</li></ol>
 <p class="muted">EVENTORA কোনো payment gateway নয়। PIN, OTP, password বা account credential কখনো website-এ দেওয়া যাবে না।</p>
 </section>
 </main><footer>EVENTORA · Team Control Hub</footer></body></html>
