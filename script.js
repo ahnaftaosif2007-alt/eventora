@@ -630,7 +630,7 @@ async function loadPublicComments(){
 async function postPublicComment(event){
  event.preventDefault();const form=event.currentTarget,button=event.submitter,message=$("#publicCommentMessage");message.hidden=true;button.disabled=true;
  try{
-  await supabaseRequest("/rest/v1/rpc/eventora_post_public_comment",{method:"POST",body:JSON.stringify({p_author_name:$("#publicCommentName").value.trim(),p_body:$("#publicCommentBody").value.trim(),p_parent_id:null,p_honeypot:$("#commentWebsite").value})});
+  await supabaseRequest("/functions/v1/eventora-send-email",{method:"POST",body:JSON.stringify({action:"post_comment",author_name:$("#publicCommentName").value.trim(),body:$("#publicCommentBody").value.trim(),parent_id:null,honeypot:$("#commentWebsite").value})});
   form.reset();message.textContent="Your comment has been posted publicly.";message.hidden=false;await loadPublicComments();
  }catch(error){message.textContent=error.message||"Could not post your comment.";message.hidden=false;}
  finally{button.disabled=false;}
