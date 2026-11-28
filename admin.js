@@ -93,7 +93,6 @@ function detailList(r) {
     ["AP member 2", team.member2],
     ["AP member 2 institution", team.member2Institution],
     ["AP member 3", team.member3],
-    ["AP member 3 institution", team.member3Institution],
     ["AP member 3 institution", team.member3Institution]
   ].filter(([, value]) => value !== undefined && value !== null && value !== "");
   return lines.map(([label, value]) =>
