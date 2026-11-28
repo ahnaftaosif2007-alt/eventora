@@ -1,16 +1,133 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EVENTORA · Team Workflow Guide</title><style>body{max-width:850px;margin:30px auto;padding:0 18px;font:16px/1.7 system-ui;color:#243247}h1,h2{color:#0a1d3b}a{color:#155ca8}.note{background:#eef3f8;padding:12px;border-radius:9px}</style></head><body>
-<p><a href="./index.html">← Team Control Hub</a></p><h1>EVENTORA Team Workflow Guide</h1>
-<p class="note"><strong>Email OTP setup:</strong> Staff self-registration requires email verification. Supabase Auth SMTP is not yet configured for external staff addresses, so staff email verification will become available after a verified sender/SMTP provider is configured. The Main Admin account remains unchanged and can sign in normally.</p>
-<h2>১. Staff account ও access</h2>
-<ol><li>Staff Dashboard-এর Sign in পৃষ্ঠায় “New staff member?” খুলে নিজের নাম, email ও password দিয়ে account তৈরি করবে।</li><li>Email verification সম্পন্ন করে Dashboard-এ sign in করবে।</li><li>Staff ID request জমা দিলে একটি unique Staff ID তৈরি হবে।</li><li>Main Admin Pending Staff Applications থেকে আবেদন দেখে General Staff বা Payment Verifier হিসেবে approve করবে। Approval না হওয়া পর্যন্ত Dashboard access পাওয়া যাবে না।</li><li>প্রত্যেকে নিজের account ব্যবহার করবে; password share করবে না।</li></ol>
-<h2>২. Participant registration</h2>
-<ol><li>Participant public website-এ School Division (A) বা College Division (B) নির্বাচন করে। AP Debate শুধু College Division-এ; এক Team-এ অবশ্যই তিনজনের তথ্য দিতে হবে।</li><li>Fee calculator live database price ও Early Bird discount অনুযায়ী total দেখায়।</li><li>Form submit হলে registration reference তৈরি হয় এবং record Dashboard-এ আসে।</li></ol>
-<h2>৩. Payment details</h2>
-<ol><li>Participant reference ও registration email দিয়ে payment details submit করে।</li><li>Payment method নির্বাচন করে; transaction reference থাকলে দেয়। Cash/physical payment-এর ক্ষেত্রে reference optional।</li><li>Payment Verifier Dashboard queue থেকে submission দেখে বাহ্যিকভাবে payment মিলিয়ে Verify বা Reject করে।</li><li>General Staff payment queue দেখতে পায় না। Main Admin payment audit দেখতে পারে।</li></ol>
-<h2>৪. Registration management</h2>
-<p>Main Admin participant records দেখে status পরিবর্তন করতে পারে। Payment review এবং participant registration status আলাদা record হিসেবে থাকে; Dashboard-এ দুটোই পরিচালনা করা যায়। Registration approved হলে unique Participant ID ও QR check-in token তৈরি হয়।</p>
-<h2>৫. Participant ID ও Gate Check-in</h2><ol><li>Main Admin participant status Approved করলে system unique Participant ID ও QR token তৈরি করে।</li><li><a href="../print-ids.html">Print Participant IDs</a> পেজে approved participant-দের A4 ID sheet তৈরি ও print করা যায়।</li><li>Gate staff <a href="../checkin.html">Gate Check-in</a> পেজে নিজের approved account দিয়ে login করে QR scan করবে; camera কাজ না করলে token manually enter করতে পারবে।</li><li>একবার check-in হয়ে গেলে একই token দ্বিতীয়বার ব্যবহার করলে already checked-in দেখাবে।</li></ol><h2>৬. নিরাপত্তা</h2>
-<ul><li>PIN, OTP, password, card details বা account login information website-এ জমা দেওয়া যাবে না।</li><li>Payment gateway সংযুক্ত নেই; EVENTORA শুধু participant-এর payment claim সংরক্ষণ করে।</li><li>Staff role changes ও payment review audit log-এ সংরক্ষিত হয়।</li></ul>
-<p class="note">একটি Staff account তৈরি করার পর email verification এবং Main Admin approval সম্পন্ন না হওয়া পর্যন্ত account দিয়ে dashboard পরিচালনা করা যাবে না।</p>
-<p><a href="./index.html">Team Control Hub</a> · <a href="../index.html">Live Website</a> · <a href="../admin.html">Organizer Dashboard</a> · <a href="../checkin.html">Gate Check-in</a> · <a href="../print-ids.html">Print IDs</a></p>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1d3b">
+<title>EVENTORA · Three-Person Working Circle</title>
+<style>
+:root{--navy:#0a1d3b;--blue:#214a78;--gold:#d3a64d;--ink:#233247;--muted:#65758b;--line:#dce4ed;--paper:#f3f6fa;--pale:#edf3fa}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif}
+header{background:linear-gradient(125deg,var(--navy),var(--blue));color:#fff;padding:30px 18px 36px}header>div,main{max-width:900px;margin:auto}header .eyebrow{color:#f2ca78;font-size:12px;font-weight:800;letter-spacing:.13em}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:8px 0 12px}header p{color:#dce7f4;margin:0;max-width:760px}
+main{padding:18px 15px 55px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;margin:14px 0;box-shadow:0 4px 18px #0a1d3b08}
+h2{font-size:22px;color:var(--navy);margin:0 0 10px}h3{font-size:18px;color:var(--blue);margin:0 0 6px}
+a{color:#155ca8}.links{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.links a{display:inline-block;text-decoration:none;color:#fff;border:1px solid #ffffff66;border-radius:9px;padding:7px 11px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}.person,.step{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fbfcfe}.tag{display:inline-block;border-radius:99px;padding:2px 9px;background:var(--pale);color:var(--blue);font-size:12px;font-weight:800;margin-bottom:7px}
+.note{background:#edf3fa;border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;margin:12px 0}.warn{background:#fff6df;border-left:4px solid #d6a33c;padding:12px 14px;border-radius:8px;margin:12px 0}
+ol,ul{padding-left:23px}li{margin:7px 0}.muted{color:var(--muted);font-size:14px}.flow{display:grid;gap:10px}.flow .step strong{color:var(--navy)}.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:9px 13px;margin:5px 5px 0 0}.btn.alt{background:#eef3f8;color:var(--navy);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--navy)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+</style></head>
+<body>
+<header><div>
+<div class="eyebrow">EVENTORA · TEAM PLAYBOOK</div>
+<h1>তিনজন, এক টিম—Registration থেকে Payment পর্যন্ত</h1>
+<p>এই গাইডটা একবার পড়ে নিলেই Main Admin এবং দুই Staff বুঝে যাবে কে কখন কী করবে, কীভাবে একে অন্যকে সাহায্য করবে, আর Participant-এর কাজ কোথায় গিয়ে শেষ হবে।</p>
+<div class="links"><a href="./index.html">← Team Control Hub</a><a href="../index.html">Live Website</a><a href="../admin.html">Organizer Dashboard</a></div>
+</div></header>
+<main>
+<section class="panel"><h2>শুরু করার আগে: তিনজনের ভূমিকা</h2>
+<div class="grid">
+<div class="person"><span class="tag">Person 01</span><h3>Main Admin — Team Lead</h3><p>সবার আগে Dashboard-এ ঢুকবে। Staff account তৈরি ও access দেবে, Early Bird/fee settings দেখবে, payment audit দেখবে এবং Registration-এর final Approved/Rejected সিদ্ধান্ত নেবে।</p></div>
+<div class="person"><span class="tag">Person 02</span><h3>Payment Verifier</h3><p>নিজের account দিয়ে Dashboard-এ ঢুকে Payment Queue দেখবে। bKash/Nagad/Bank/Cash payment বাইরে থেকে মিলিয়ে Verify বা কারণসহ Reject করবে।</p></div>
+<div class="person"><span class="tag">Person 03</span><h3>General Staff</h3><p>নিজের account দিয়ে Dashboard-এ ঢুকে Registration records দেখবে, participant details যাচাইয়ে সাহায্য করবে এবং Main Admin-কে সমস্যা জানাবে। Payment decision বা participant status বদলাবে না।</p></div>
+</div>
+<p class="note"><strong>গুরুত্বপূর্ণ:</strong> একজন Staff-কে Payment Verifier এবং অন্যজনকে General Staff হিসেবে যুক্ত করাই এই তিনজনের practice-এর প্রস্তাবিত ভাগ। Main Admin চাইলে পরে role পরিবর্তন করতে পারবে। প্রত্যেকে নিজের account ব্যবহার করবে—কোনো shared login নয়।</p>
+</section>
+
+<section class="panel"><h2>পর্ব ১ — Main Admin প্রথমে প্রবেশ করবে</h2>
+<ol>
+<li><a href="../admin.html">Organizer Dashboard</a> খুলে আগে থেকে থাকা Main Admin email ও নিজের password দিয়ে Sign in করবে। Main Admin account নতুন করে বানানোর দরকার নেই।</li>
+<li>Dashboard-এ Main Admin হিসেবে ঢুকেছে কি না নিশ্চিত করবে। Pricing &amp; Early Bird এবং Staff Access Management panel দেখা যাওয়ার কথা।</li>
+<li>Staff দুজনের কাছ থেকে শুধু তাদের ব্যবহারের জন্য নির্ধারিত email address নেবে। তাদের Gmail password, OTP বা personal account password চাইবে না।</li>
+</ol>
+</section>
+
+<section class="panel"><h2>পর্ব ২ — দুই Staff-এর আলাদা account তৈরি</h2>
+<p class="warn"><strong>বর্তমান সীমাবদ্ধতা:</strong> Supabase-এর external email SMTP এখনো configure করা হয়নি। তাই Staff-এর Dashboard-এর “New staff member?” self-signup / email OTP পথটি এখন ব্যবহার কোরো না। Main Admin-কে আপাতত Supabase Dashboard থেকে account তৈরি করতে হবে।</p>
+<ol>
+<li>Main Admin নিজের Supabase project-এর <a href="https://supabase.com/dashboard/project/neczswruycyoaszwbkql/auth/users" target="_blank" rel="noopener">Authentication → Users</a> পেজ খুলবে। এই লিংকটি শুধু Main Admin ব্যবহার করবে।</li>
+<li><strong>Add user / Create new user</strong> নির্বাচন করে Staff 1-এর email address এবং তার জন্য আলাদা একটি শক্তিশালী EVENTORA password সেট করবে। Dashboard-এ email confirmation/auto-confirm-এর option থাকলে account তৈরির সময় সেটি confirm করবে।</li>
+<li>User তৈরি হলে Users তালিকা থেকে ওই ব্যক্তির <strong>User UID / UUID</strong> কপি করবে। এটি login ID নয়; EVENTORA-তে role assign করার জন্য Main Admin-এর প্রয়োজন হবে।</li>
+<li>একইভাবে Staff 2-এর জন্য দ্বিতীয় আলাদা account তৈরি করবে। দুইজনের email, UUID ও password একে অন্যের সঙ্গে share করবে না।</li>
+<li>প্রত্যেক Staff-কে তার নিজের email এবং password আলাদাভাবে ও ব্যক্তিগতভাবে জানাবে। Password কাউকে group chat-এ পাঠাবে না।</li>
+</ol>
+<div class="note"><strong>Login কী দিয়ে হবে?</strong> Staff Dashboard-এ email + password দিয়ে Sign in করবে। Auth UUID কেবল Main Admin-এর role assignment-এর জন্য। আলাদা Staff ID দিয়ে login করার ব্যবস্থা বর্তমানে নেই।</div>
+</section>
+
+<section class="panel"><h2>পর্ব ৩ — Main Admin Staff access চালু করবে</h2>
+<ol>
+<li>Main Admin <a href="../admin.html">Organizer Dashboard</a>-এ ফিরে Staff Access Management খুলবে।</li>
+<li>Staff 1-এর UUID বসিয়ে role হিসেবে <strong>Payment Verifier</strong> নির্বাচন করে Save staff access করবে।</li>
+<li>Staff 2-এর UUID বসিয়ে <strong>General Staff</strong> নির্বাচন করে Save staff access করবে।</li>
+<li>Staff Access তালিকায় দুজনের role Active হয়েছে কি না Main Admin যাচাই করবে। এরপরই তারা নিজেদের email/password দিয়ে Dashboard-এ ঢুকতে পারবে।</li>
+<li>দুজন একবার করে login করে নিজের role label ও কোন কোন panel দেখতে পাচ্ছে তা Main Admin-এর সঙ্গে মিলিয়ে নেবে।</li>
+</ol>
+<p class="muted">Staff-এর self-signup আবেদন/Staff ID pending queue-তে না থাকলেও সমস্যা নেই—এই manual account route-এ UUID দিয়ে সরাসরি role assign করা হয়।</p>
+</section>
+
+<section class="panel"><h2>পর্ব ৪ — তিনজনের একসঙ্গে Practice</h2>
+<div class="flow">
+<div class="step"><strong>১. General Staff — Registration দেখবে</strong><p>একটি স্পষ্টভাবে চিহ্নিত practice registration submit করো। Division, segment, participant details এবং AP হলে তিন সদস্যের তথ্য পূরণ করো। Dashboard-এ reference ও fee ঠিক এসেছে কি না দেখো।</p></div>
+<div class="step"><strong>২. Main Admin — হিসাব ও record যাচাই করবে</strong><p>Dashboard-এ record খুঁজে registration reference, division, selected segments, subtotal, discount ও payable amount মিলিয়ে দেখবে। Early Bird ON/OFF এবং deadline প্রয়োজনমতো নিয়ন্ত্রণ করবে।</p></div>
+<div class="step"><strong>৩. Participant side — Payment claim পাঠাবে</strong><p>Live Website-এর Payment Submission অংশে Registration Reference ও registration email দিয়ে payment method নির্বাচন করবে। Transaction reference থাকলে দেবে; Cash/Physical হলে reference optional।</p></div>
+<div class="step"><strong>৪. Payment Verifier — Payment review করবে</strong><p>নিজের Dashboard-এ Payment Queue খুলে method, amount ও reference দেখবে। বাস্তব payment হলে সংশ্লিষ্ট payment channel-এ মিলিয়ে Verify করবে; না মিললে কারণ লিখে Reject করবে। Practice-এর dummy claim-কে বাস্তব payment হিসেবে গণ্য করবে না।</p></div>
+<div class="step"><strong>৫. Main Admin — Registration-এর final decision নেবে</strong><p>Payment review আলাদা বিষয়; Participant Records থেকে Main Admin registration status Pending, Approved বা Rejected নির্ধারণ করবে। Approved হলে প্রত্যেক participant-এর ID ও QR token তৈরি হবে।</p></div>
+<div class="step"><strong>৬. General Staff + Main Admin — ID ও Gate test</strong><p><a href="../print-ids.html">Print IDs</a> থেকে A4 ID sheet তৈরি করো। <a href="../checkin.html">Gate Check-in</a>-এ অনুমোদিত account দিয়ে QR scan বা manual token দিয়ে check-in পরীক্ষা করো। একই QR দ্বিতীয়বার scan করলে duplicate check-in আটকানো উচিত।</p></div>
+</div>
+</section>
+
+<section class="panel"><h2>পর্ব ৫ — Fee ও Early Bird মনে রাখবে</h2>
+<table><thead><tr><th>Segment</th><th>School (A)</th><th>College (B)</th></tr></thead><tbody>
+<tr><td>Asian Parliamentary (AP), Team of 3</td><td>প্রযোজ্য নয়</td><td>৳১,০৫০ / Team</td></tr>
+<tr><td>Baroari Debate, Individual</td><td>৳১০০</td><td>৳১০০</td></tr>
+<tr><td>General Knowledge Quiz, Individual</td><td>৳৫০</td><td>৳৫০</td></tr>
+</tbody></table>
+<ul>
+<li>Club membership, membership fee বা club discount নেই।</li>
+<li>Early Bird discount শুধু Main Admin নিয়ন্ত্রণ করবে: ON/OFF, percentage ও deadline পরিবর্তন করা যাবে।</li>
+<li>Participant যে segment বেছে নেবে, server সেই অনুযায়ী payable amount হিসাব করবে।</li>
+<li>একটি Registration-এর মধ্যে একাধিক individual segment বাছলে তাদের fee যোগ হবে। AP Team fee ৳১,০৫০; তিনজনের তথ্য বাধ্যতামূলক।</li>
+</ul>
+</section>
+
+<section class="panel"><h2>পর্ব ৬ — Payment থেকে event-day close</h2>
+<ol>
+<li>Participant registration submit করে Reference সংরক্ষণ করবে।</li>
+<li>Participant payment details জমা দেবে; EVENTORA শুধু claim সংরক্ষণ করে, টাকা নেয় না এবং transaction auto-verify করে না।</li>
+<li>Payment Verifier বাইরের payment record/physical receipt মিলিয়ে Verify বা Reject করবে। Reject করলে সংক্ষিপ্ত কারণ লিখবে; participant সংশোধন করে claim আবার জমা দিতে পারবে।</li>
+<li>Main Admin registration-এর final status ঠিক করবে। Approved participant-এর ID/QR তৈরি হবে।</li>
+<li>Event day-তে Gate team QR scan করবে; duplicate check-in আটকানো হবে।</li>
+<li>শেষে Main Admin Dashboard থেকে প্রয়োজনীয় records ও payment audit review করবে।</li>
+</ol>
+</section>
+
+<section class="panel"><h2>Practice শেষ হলে কীভাবে পরিষ্কার করবে?</h2>
+<ol>
+<li>Practice-এর সব registration আগে থেকেই নামের শুরুতে <strong>PRACTICE</strong> লিখে রাখবে, যেন আসল participant-এর সঙ্গে গুলিয়ে না যায়।</li>
+<li>তিনজন মিলে নিশ্চিত হবে কোনগুলো শুধু practice record। Main Admin Participant Records থেকে শুধু সেগুলো Delete করবে।</li>
+<li>Delete করলে ওই registration-এর সঙ্গে যুক্ত payment submission এবং payment audit history-ও মুছে যায়। তাই বাস্তব participant-এর record কখনো practice ভেবে delete করবে না।</li>
+<li>Practice শেষে real registration শুরু করার আগে record list refresh করে নিশ্চিত হবে যে practice record বাকি নেই।</li>
+</ol>
+<div class="warn">এটি Live system—আলাদা sandbox নয়। Practice record বাস্তব database-এ তৈরি হবে। Practice-এ বাস্তব টাকা পাঠাবে না; dummy তথ্য ও স্পষ্ট PRACTICE label ব্যবহার করবে।</div>
+</section>
+
+<section class="panel"><h2>কাজের সময় জরুরি নিয়ম</h2>
+<ul>
+<li>কোনো Staff অন্য Staff-এর account ব্যবহার করবে না। Password, OTP বা reset link share করবে না।</li>
+<li>Payment Verifier payment claim review করতে পারবে; General Staff payment queue দেখতে বা payment decision দিতে পারবে না।</li>
+<li>Registration approve/reject, Early Bird settings, staff role এবং access control Main Admin-এর দায়িত্ব।</li>
+<li>কোনো participant-এর PIN, OTP, password, card details বা bank login কখনো চাইবে না।</li>
+<li>SMTP চালু না হওয়া পর্যন্ত email OTP/self-signup ও email-based password recovery নির্ভরযোগ্য নয়। Main Admin-এর বিদ্যমান login ঠিক আছে।</li>
+</ul>
+</section>
+<section class="panel"><h2>সব কাজের Shortcut</h2>
+<a class="btn" href="./index.html">এক-link Team Hub</a>
+<a class="btn alt" href="../index.html">Live Website</a>
+<a class="btn alt" href="../admin.html">Organizer Dashboard</a>
+<a class="btn alt" href="../checkin.html">Gate Check-in</a>
+<a class="btn alt" href="../print-ids.html">Print Participant IDs</a>
+<a class="btn alt" href="../reset-password.html">Password Recovery</a>
+<p class="muted">Team Hub: এই পেজটি তিনজনের জন্য bookmark করে রাখো। প্রয়োজনীয় সব public ও organizer link সেখানেই থাকবে।</p>
+</section>
+</main><footer>EVENTORA · Three-Person Working Circle · Keep participant data confidential.</footer>
 </body></html>
