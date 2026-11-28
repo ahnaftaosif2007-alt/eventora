@@ -255,7 +255,7 @@ function handleSelectAllRecords(event) {
 async function handleBulkDelete() {
   if (currentRole !== "main_admin") return;
   const ids=Array.from(selectedRegistrationIds); if(!ids.length)return;
-  if(!window.confirm("PERMANENTLY DELETE "+ids.length+" selected registration record(s)? Linked payment submissions, payment audit history, participant IDs and email logs will also be deleted. This cannot be undone."))return;
+  if(!window.confirm("Move "+ids.length+" selected registration record(s) to Recently Deleted? You can restore them later."))return;
   const button=$("#bulkDeleteRecords");button.disabled=true;button.textContent="Deleting…";
   try {
     const {data,error}=await supabase.rpc("eventora_bulk_delete_registrations",{p_registration_ids:ids});if(error)throw error;
