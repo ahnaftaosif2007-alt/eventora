@@ -673,6 +673,9 @@ async function init() {
   $("#bulkDeleteRecords")?.addEventListener("click", handleBulkDelete);
   $("#discussionAdminList")?.addEventListener("click", handleDiscussionClick);
   $("#refreshDiscussion")?.addEventListener("click", loadDiscussion);
+  $("#recentlyDeletedToggle")?.addEventListener("click", () => { const panel=$("#recentlyDeletedPanel"); const opening=panel.hidden; panel.hidden=!opening; $("#recentlyDeletedToggle").setAttribute("aria-expanded",String(opening)); if(opening)loadTrash(); });
+  $("#refreshTrash")?.addEventListener("click", loadTrash);
+  $("#trashRows")?.addEventListener("click", handleTrashClick);
   $("#paymentRows")?.addEventListener("click", handlePaymentReview);
   $("#refreshPayments")?.addEventListener("click", loadPaymentQueue);
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
