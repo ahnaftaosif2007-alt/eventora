@@ -17,7 +17,7 @@ function msg(t,e=false){$("#message").hidden=false;$("#message").textContent=t;$
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadIds(){
  $("#status").textContent="Loading approved participants…";$("#cards").innerHTML="";
- const {data,error}=await db.from("eventora_participant_cards").select("participant_id,checkin_token,participant_name,institution,division,selected_segments,reference,event_name,team_name,registration_status").eq("registration_status","approved").order("participant_id");
+ const {data,error}=await db.from("eventora_participant_cards").select("participant_id,checkin_token,participant_name,institution,division,selected_segments,reference,event_name,team_name,registration_status,registrations!inner(deleted_at)").eq("registration_status","approved").is("registrations.deleted_at",null).order("participant_id");
  if(error){$("#status").textContent=error.message;return;}
  if(!data?.length){$("#status").textContent="No approved participants with issued IDs yet.";return;}
  $("#status").textContent=data.length+" participant ID(s) loaded.";
