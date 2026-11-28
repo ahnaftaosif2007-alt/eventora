@@ -68,8 +68,8 @@ async function savePricingSettings(event) {
     pricingNotice("Choose a future deadline to enable Early Bird.", "warning");
     return;
   }
-  const deadline = new Date(value);
-  if (Number.isNaN(deadline.getTime())) {
+  const deadline = value ? new Date(value) : null;
+  if (value && Number.isNaN(deadline.getTime())) {
     pricingNotice("Please enter a valid date and time.", "error");
     return;
   }
@@ -86,7 +86,7 @@ async function savePricingSettings(event) {
     pricingNotice("Could not save settings: " + error.message, "error");
   } finally {
     button.disabled = false;
-    button.textContent = "Save deadline";
+    button.textContent = "Save Early Bird settings";
   }
 }
 
