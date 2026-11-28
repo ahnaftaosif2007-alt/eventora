@@ -375,10 +375,11 @@
         </section>
         <section class="community-panel">
           <p class="eyebrow">PUBLIC DISCUSSION</p><h2>EVENTORA Community</h2>
-          <p class="section-help">Approved participants can post using their Registration Reference and registered email. Their verified name and Participant ID will be visible publicly. Do not share phone numbers, passwords, OTPs or private information.</p>
+          <p class="section-help">Approved participants can post or reply using their Registration Reference, registered email and individual Participant ID. Their verified name and ID will be visible publicly. Do not share phone numbers, passwords, OTPs or private information.</p>
           <form id="publicCommentForm" class="form">
             <div class="field"><label for="communityReference">Registration Reference</label><input id="communityReference" required minlength="6" autocomplete="off" placeholder="Your EVENTORA reference"></div>
             <div class="field"><label for="communityEmail">Registered Email Address</label><input id="communityEmail" type="email" required autocomplete="email" placeholder="Email used during registration"></div>
+            <div class="field"><label for="communityParticipantId">Participant ID</label><input id="communityParticipantId" required autocomplete="off" placeholder="Your issued Participant ID"></div>
             <div class="field"><label for="publicCommentBody">Your Question / Comment</label><textarea id="publicCommentBody" required minlength="2" maxlength="1200" rows="3" placeholder="Write your question or comment…"></textarea></div>
             <div class="hp-field" aria-hidden="true"><label for="commentWebsite">Leave empty</label><input id="commentWebsite" tabindex="-1" autocomplete="off"></div>
             <button class="btn btn-gold" type="submit">Post Comment</button><p id="publicCommentMessage" class="note" role="status" aria-live="polite" hidden></p>
