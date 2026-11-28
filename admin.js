@@ -22,6 +22,8 @@ function showDashboard(email) {
   $("#staffAccessPanel").hidden = !isMain;
   $("#paymentPanel").hidden = !["main_admin", "payment_verifier"].includes(currentRole);
   $("#paymentAuditPanel").hidden = !isMain;
+  $("#recentlyDeletedToggle").hidden = !isMain;
+  $("#recentlyDeletedPanel").hidden = true;
 }
 async function isAdministrator() {
   const { data, error } = await supabase.rpc("is_eventora_admin");
@@ -69,6 +71,7 @@ async function guardSession() {
   showDashboard(session.user.email || "Administrator");
   await loadRegistrations();
   await loadDiscussion();
+  if (currentRole === "main_admin") await loadTrash();
   if (["main_admin", "payment_verifier"].includes(currentRole)) await loadPaymentQueue();
   if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); await loadPaymentAudit(); }
 }
@@ -117,7 +120,7 @@ function renderRows() {
   });
   const tbody = $("#registrationRows");
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="12" class="empty">No registration records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" class="empty">No registration records found.</td></tr>';
   } else {
     tbody.innerHTML = filtered.map(r => `<tr>
       <td>${currentRole === "main_admin" ? '<input type="checkbox" class="record-select" data-record-select="' + escapeHtml(r.id) + '" aria-label="Select registration ' + escapeHtml(r.reference) + '" ' + (selectedRegistrationIds.has(r.id) ? "checked" : "") + '>' : "—"}</td>
@@ -132,6 +135,7 @@ function renderRows() {
       <td><span class="pill ${escapeHtml(r.drive_archive_status || "not_configured")}">${escapeHtml(r.drive_archive_status || "not_configured")}</span></td>
       <td>${escapeHtml(formatDate(r.created_at))}</td>
       <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${r.decision_email_sent_at && r.decision_email_sent_status === r.status ? '<br><span class="muted">Decision email sent</span>' : ''}${currentRole === "main_admin" ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><input class="reason-input" type="text" maxlength="500" placeholder="Reason if rejected" aria-label="Rejection reason" data-reason-id="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.rejection_reason || "") + '"><button type="button" data-save-id="' + escapeHtml(r.id) + '">Save</button>' + (["approved","rejected"].includes(r.status) ? '<button type="button" data-send-email-id="' + escapeHtml(r.id) + '">Send Email</button>' : '') + '<button type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button></div>' : ''}</td>
+      <td><div class="contact-status-control"><select data-contact-status-id="${escapeHtml(r.id)}" aria-label="Contact status"><option value="contact_pending" ${(r.contact_status || "contact_pending") === "contact_pending" ? "selected" : ""}>Contact Pending</option><option value="contacted" ${r.contact_status === "contacted" ? "selected" : ""}>Contacted</option></select><button type="button" data-save-contact-id="${escapeHtml(r.id)}">Save</button></div></td>
     </tr>`).join("");
   }
   $("#recordCount").textContent = `Showing ${filtered.length} of ${records.length} records`;
@@ -256,23 +260,83 @@ async function handleBulkDelete() {
   try {
     const {data,error}=await supabase.rpc("eventora_bulk_delete_registrations",{p_registration_ids:ids});if(error)throw error;
     if(!data?.success)throw new Error("Bulk deletion was not confirmed by the database.");
-    selectedRegistrationIds.clear();showMessage(data.deleted_count+" registration record(s) permanently deleted.","success");
-    await loadRegistrations();if(canReviewPayments())await loadPaymentQueue();await loadPaymentAudit();
+    selectedRegistrationIds.clear();showMessage(data.deleted_count+" registration record(s) moved to Recently Deleted.","success");
+    await loadRegistrations(); await loadTrash();if(canReviewPayments())await loadPaymentQueue();await loadPaymentAudit();
   } catch(error){showMessage("Bulk delete failed: "+(error.message||"Please try again."),"error");button.disabled=false;button.textContent="Delete selected";}
 }
 async function loadRegistrations() {
-  $("#registrationRows").innerHTML = '<tr><td colspan="12" class="empty">Loading records…</td></tr>';
-  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
-  const { data, error } = await supabase.from("registrations").select(columns).order("created_at", { ascending: false }).limit(500);
+  $("#registrationRows").innerHTML = '<tr><td colspan="13" class="empty">Loading records…</td></tr>';
+  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status,contact_status";
+  const { data, error } = await supabase.from("registrations").select(columns).is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
-    $("#registrationRows").innerHTML = '<tr><td colspan="12" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
+    $("#registrationRows").innerHTML = '<tr><td colspan="13" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
     return;
   }
   records = data || [];
   renderRows();
   showMessage(records.length ? "" : "Your dashboard is ready. No registrations have been added yet.");
 }
+
+async function loadTrash() {
+  if (currentRole !== "main_admin") return;
+  const body = $("#trashRows");
+  if (!body) return;
+  body.innerHTML = '<tr><td colspan="5" class="empty">Loading Recently Deleted…</td></tr>';
+  const { data, error } = await supabase.from("registrations")
+    .select("id,reference,participant_name,email,status,deleted_at")
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false }).limit(500);
+  if (error) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">Could not load Recently Deleted.</td></tr>';
+    showMessage("Could not load Recently Deleted: " + error.message, "error");
+    return;
+  }
+  const items = data || [];
+  body.innerHTML = items.length ? items.map(item =>
+    '<tr><td><strong>' + escapeHtml(item.reference) + '</strong></td>' +
+    '<td>' + escapeHtml(item.participant_name) + '<br><span class="muted">' + escapeHtml(item.email) + '</span></td>' +
+    '<td><span class="pill ' + escapeHtml(item.status) + '">' + escapeHtml(item.status) + '</span></td>' +
+    '<td>' + escapeHtml(formatDate(item.deleted_at)) + '</td>' +
+    '<td><div class="trash-actions"><button class="button secondary" type="button" data-restore-registration="' + escapeHtml(item.id) + '">Restore</button>' +
+    '<button class="button danger" type="button" data-permanent-delete-registration="' + escapeHtml(item.id) + '">Delete permanently</button></div></td></tr>'
+  ).join("") : '<tr><td colspan="5" class="empty">Recently Deleted is empty.</td></tr>';
+  $("#trashRecordCount").textContent = items.length + " deleted registration record(s)";
+}
+async function handleTrashClick(event) {
+  if (currentRole !== "main_admin") return;
+  const restore = event.target.closest("[data-restore-registration]");
+  const remove = event.target.closest("[data-permanent-delete-registration]");
+  if (restore) {
+    restore.disabled = true;
+    try {
+      const { data, error } = await supabase.rpc("eventora_restore_registration", { p_registration_id: restore.dataset.restoreRegistration });
+      if (error) throw error;
+      showMessage("Registration " + data.reference + " restored.", "success");
+      await loadTrash(); await loadRegistrations();
+    } catch (error) {
+      showMessage("Restore failed: " + (error.message || "Please try again."), "error");
+      restore.disabled = false;
+    }
+    return;
+  }
+  if (remove) {
+    if (!window.confirm("PERMANENTLY DELETE this registration, its payment submissions and audit history, Participant IDs and email logs? This cannot be undone.")) return;
+    remove.disabled = true;
+    try {
+      const { data, error } = await supabase.rpc("eventora_permanently_delete_registration", { p_registration_id: remove.dataset.permanentDeleteRegistration });
+      if (error) throw error;
+      showMessage("Registration " + data.reference + " permanently deleted.", "success");
+      await loadTrash(); await loadRegistrations();
+      if (canReviewPayments()) await loadPaymentQueue();
+      if (currentRole === "main_admin") await loadPaymentAudit();
+    } catch (error) {
+      showMessage("Permanent deletion failed: " + (error.message || "Please try again."), "error");
+      remove.disabled = false;
+    }
+  }
+}
+
 async function handlePasswordRecovery() {
   const email = $("#email").value.trim();
   if (!email) {
@@ -469,25 +533,32 @@ async function saveStaffRole(event) {
 
 async function loadDiscussion() {
  const host=$("#discussionAdminList");if(!host||!supabase)return;host.innerHTML='<p class="muted">Loading public discussion…</p>';
- const {data,error}=await supabase.from("eventora_public_comments").select("id,parent_id,author_name,author_role,body,is_hidden,created_at").order("created_at",{ascending:true}).limit(400);
+ const {data,error}=await supabase.from("eventora_public_comments").select("id,parent_id,author_name,author_role,participant_id,body,is_hidden,created_at").order("created_at",{ascending:true}).limit(400);
  if(error){host.innerHTML='<p class="muted">Could not load discussion: '+escapeHtml(error.message)+'</p>';return;}
  const items=data||[],roots=items.filter(x=>!x.parent_id);
  if(!roots.length){host.innerHTML='<p class="muted">No public comments yet.</p>';return;}
  host.innerHTML=roots.map(root=>{
   const replies=items.filter(x=>x.parent_id===root.id);
-  return '<article class="discussion-admin-item '+(root.is_hidden?'is-hidden':'')+'"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong><time>'+escapeHtml(formatDate(root.created_at))+'</time><span class="pill '+(root.is_hidden?'rejected':'approved')+'">'+(root.is_hidden?'Hidden':'Public')+'</span></div><p>'+escapeHtml(root.body)+'</p>'+
+  return '<article class="discussion-admin-item '+(root.is_hidden?'is-hidden':'')+'"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong>'+(root.participant_id?'<span class="muted">'+escapeHtml(root.participant_id)+'</span>':'')+'<time>'+escapeHtml(formatDate(root.created_at))+'</time><span class="pill '+(root.is_hidden?'rejected':'approved')+'">'+(root.is_hidden?'Hidden':'Public')+'</span></div><p>'+escapeHtml(root.body)+'</p>'+
   replies.map(reply=>'<div class="discussion-admin-reply"><div class="comment-meta"><strong>'+escapeHtml(reply.author_name)+'</strong><time>'+escapeHtml(formatDate(reply.created_at))+'</time></div><p>'+escapeHtml(reply.body)+'</p></div>').join('')+
-  '<div class="discussion-admin-actions"><input type="text" maxlength="1200" placeholder="Reply publicly to this comment…" data-discussion-reply-input="'+escapeHtml(root.id)+'"><button class="button primary" type="button" data-discussion-reply="'+escapeHtml(root.id)+'">Reply</button><button class="button secondary" type="button" data-discussion-hide="'+escapeHtml(root.id)+'" data-hidden="'+String(root.is_hidden)+'">'+(root.is_hidden?'Restore':'Hide')+'</button></div></article>';
+  '<div class="discussion-admin-actions"><input type="text" maxlength="1200" placeholder="Reply publicly to this comment…" data-discussion-reply-input="'+escapeHtml(root.id)+'"><button class="button primary" type="button" data-discussion-reply="'+escapeHtml(root.id)+'">Reply</button><button class="button secondary" type="button" data-discussion-hide="'+escapeHtml(root.id)+'" data-hidden="'+String(root.is_hidden)+'">'+(root.is_hidden?'Restore':'Hide')+'</button><button class="button danger" type="button" data-discussion-delete="'+escapeHtml(root.id)+'">Delete</button></div></article>';
  }).join('');
 }
 async function handleDiscussionClick(event) {
- const reply=event.target.closest("[data-discussion-reply]"),hide=event.target.closest("[data-discussion-hide]");
+ const reply=event.target.closest("[data-discussion-reply]"),hide=event.target.closest("[data-discussion-hide]"),del=event.target.closest("[data-discussion-delete]");
  if(reply){
   const id=reply.dataset.discussionReply,input=document.querySelector('[data-discussion-reply-input="'+CSS.escape(id)+'"]'),body=input?.value.trim();
   if(!body){showMessage("Write a reply first.","warning");input?.focus();return;}
   reply.disabled=true;
   try{const {data,error}=await supabase.functions.invoke("eventora-send-email",{body:{action:"post_comment",body,parent_id:id,honeypot:""}});if(error)throw error;if(data?.error)throw new Error(data.error);showMessage("Your public reply has been posted.","success");await loadDiscussion();}
   catch(error){showMessage("Reply failed: "+(error.message||"Please try again."),"error");reply.disabled=false;}
+  return;
+ }
+ if(del){
+  if(!window.confirm("Permanently delete this comment and all its replies?")) return;
+  del.disabled=true;
+  try{const {error}=await supabase.from("eventora_public_comments").delete().eq("id",del.dataset.discussionDelete);if(error)throw error;showMessage("Comment and its replies deleted.","success");await loadDiscussion();}
+  catch(error){showMessage("Comment deletion failed: "+(error.message||"Please try again."),"error");del.disabled=false;}
   return;
  }
  if(hide){
@@ -497,6 +568,23 @@ async function handleDiscussionClick(event) {
 }
 
 async function handleTableClick(event) {
+  const contactButton = event.target.closest("[data-save-contact-id]");
+  if (contactButton) {
+    const id = contactButton.dataset.saveContactId;
+    const select = document.querySelector('[data-contact-status-id="' + CSS.escape(id) + '"]');
+    if (!select) return;
+    contactButton.disabled = true;
+    try {
+      const { error } = await supabase.rpc("eventora_set_contact_status", { p_registration_id: id, p_contact_status: select.value });
+      if (error) throw error;
+      showMessage("Contact status updated.", "success");
+      await loadRegistrations();
+    } catch (error) {
+      showMessage("Could not update contact status: " + (error.message || "Please try again."), "error");
+      contactButton.disabled = false;
+    }
+    return;
+  }
   if (currentRole !== "main_admin") return;
   const emailButton = event.target.closest("[data-send-email-id]");
   if (emailButton) {
@@ -516,13 +604,13 @@ async function handleTableClick(event) {
   const deleteButton = event.target.closest("[data-delete-id]");
   if (deleteButton) {
     const id = deleteButton.dataset.deleteId;
-    if (!window.confirm("Permanently delete this registration and its linked payment submission/audit history? This cannot be undone.")) return;
+    if (!window.confirm("Move this registration to Recently Deleted? You can restore it later.")) return;
     deleteButton.disabled = true;
     try {
       const { data, error } = await supabase.rpc("eventora_delete_registration", { p_registration_id: id });
       if (error) throw error;
-      showMessage("Registration " + data.reference + " deleted.", "success");
-      await loadRegistrations();
+      showMessage("Registration " + data.reference + " moved to Recently Deleted.", "success");
+      await loadRegistrations(); await loadTrash();
       if (canReviewPayments()) await loadPaymentQueue();
       if (currentRole === "main_admin") await loadPaymentAudit();
     } catch (error) {
