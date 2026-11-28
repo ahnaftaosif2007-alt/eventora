@@ -8,7 +8,7 @@
   <title>Organizer Dashboard · EVENTORA</title>
   <link rel="stylesheet" href="admin.css?v=payment-audit-20261108">
   <script src="config.js"></script>
-  <script type="module" src="admin.js?v=live-config-20261128"></script>
+  <script type="module" src="admin.js?v=participant-communication-20261128"></script>
   <script type="module" src="admin-pricing.js?v=earlybird-controls-20261128"></script>
 </head>
 <body>
@@ -146,6 +146,10 @@
             <tbody id="paymentAuditRows"><tr><td colspan="5" class="empty">Audit log not loaded.</td></tr></tbody></table>
         </div>
         <p id="paymentAuditCount" class="muted table-foot"></p>
+      </section>
+      <section id="discussionPanel" class="panel discussion-admin-panel">
+        <div class="table-head"><div><p class="eyebrow">PUBLIC COMMUNICATION</p><h3>EVENTORA Discussion</h3><p class="muted">Public comments are visible to everyone. Admin and Staff can reply to a specific comment or hide inappropriate posts.</p></div><button id="refreshDiscussion" class="button secondary" type="button">Refresh discussion</button></div>
+        <div id="discussionAdminList" class="discussion-admin-list"><p class="muted">Discussion will load after sign-in.</p></div>
       </section>
       <section class="panel">
         <div class="table-head">
