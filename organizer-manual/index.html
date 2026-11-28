@@ -40,13 +40,23 @@
 </ol>
 <div class="warning">Email পাঠাতে Supabase → Edge Function Secrets-এ <code>RESEND_API_KEY</code> এবং <code>EVENTORA_FROM_EMAIL</code> configure করতে হবে। Sender domain verify না করা পর্যন্ত Resend-এর test sender দিয়ে অন্য Participant-কে email পাঠানো যাবে না। API key কখনো GitHub বা website-এর public code-এ রাখা যাবে না।</div>
 </section>
-<section class="panel"><h2>৬. Record delete</h2>
+<section class="panel"><h2>৬. Participant contact &amp; bulk record deletion</h2>
+<ol>
+<li>নতুন Registration Form-এ Full Name, Email ও Bangladesh Mobile Number বাধ্যতামূলক। Participant-এর নম্বর Admin Dashboard-এর Participant Records-এ দেখা যাবে; Public Status বা Discussion-এ প্রকাশ হবে না। নম্বরটি শুধু Registration সংক্রান্ত প্রয়োজনে যোগাযোগের জন্য ব্যবহার করবে।</li>
+<li>আগের Registration-গুলোতে ফোন নম্বর সংগ্রহ করা হয়নি, তাই পুরোনো রেকর্ডে নম্বর ফাঁকা থাকবে। Participant-এর কাছ থেকে আলাদাভাবে না পাওয়া পর্যন্ত সেখানে নম্বর দেখাবে না।</li>
+<li>Participant Records-এর Select checkbox দিয়ে এক বা একাধিক রেকর্ড বাছাই করা যাবে। <strong>Select all visible records</strong> বর্তমান Filter/Search অনুযায়ী দৃশ্যমান রেকর্ডগুলো নির্বাচন করে।</li>
+<li><strong>Delete selected</strong> শুধু Main Admin দেখতে ও ব্যবহার করতে পারবে। Confirmation ছাড়া কোনো রেকর্ড মুছবে না। Bulk Delete-এ Registration-এর সঙ্গে সংশ্লিষ্ট Payment Submission, Payment Audit, Participant ID ও Email Log-ও মুছে যায়; কাজটি স্থায়ী এবং Undo করা যায় না।</li>
+<li>Bulk Delete RPC-ও Database-এ Main Admin role যাচাই করে; Staff বা Payment Verifier সরাসরি RPC ডাকলেও মুছতে পারবে না। একবারে সর্বোচ্চ ৫০০টি রেকর্ড নির্বাচন করা যায়।</li>
+</ol>
+<div class="warning">Test/duplicate records মুছতে আগে Search বা Status Filter দিয়ে যাচাই করে তারপর Select করো। Real Participant-এর record নির্বাচন করা হয়েছে কি না Delete confirmation দেওয়ার আগে আবার দেখে নাও।</div>
+</section>
+<section class="panel"><h2>৭. Record delete</h2>
 <p>Main Admin Participant Records থেকে ভুল/rough registration delete করতে পারে। Delete করার আগে confirmation দেখায়। Delete করলে সংশ্লিষ্ট payment submission ও payment audit history-ও স্থায়ীভাবে মুছে যায়। তাই শুধু নিশ্চিতভাবে অপ্রয়োজনীয় record-ই delete করবে।</p>
 </section>
-<section class="panel"><h2>৭. Security ও troubleshooting</h2>
+<section class="panel"><h2>৮. Security ও troubleshooting</h2>
 <ul><li>প্রত্যেকে নিজস্ব account ব্যবহার করবে; password, OTP বা reset link share করবে না।</li><li>Payment review queue শুধু Main Admin ও Payment Verifier-এর জন্য। Pricing ও staff management শুধু Main Admin-এর জন্য।</li><li>Staff access বন্ধ করতে Main Admin Staff Access Management থেকে Disable access করতে পারে।</li><li>Email verification code না এলে Spam/Junk folder ও Auth email configuration দেখো।</li><li>Camera QR scanner কাজ না করলে manual token entry ব্যবহার করো।</li><li>Website update সঙ্গে সঙ্গে না এলে GitHub Pages deployment শেষ হওয়া পর্যন্ত অপেক্ষা করে refresh করো।</li><li>কোনো service error হলে exact error text, page ও সময় লিখে Main Admin/technical maintainer-কে জানাও; কোনো secret পাঠিও না।</li></ul>
 </section>
-<section class="panel"><h2>৮. Live launch configuration যা একবার যাচাই করতে হবে</h2>
+<section class="panel"><h2>৯. Live launch configuration যা একবার যাচাই করতে হবে</h2>
 <ul><li>Supabase Auth-এ Confirm Email enabled এবং Confirm Signup template-এ OTP token ({{ .Token }}) আছে কি না।</li><li>External staff email-এ OTP পাঠাতে custom SMTP configured কি না; Supabase-এর built-in sender শুধু project team-এর অনুমোদিত email-এ পাঠায় এবং rate limit খুব কম।</li><li>Auth password policy-তে minimum 8 characters সেট করা আছে কি না। Leaked-password protection plan অনুযায়ী available কি না যাচাই করতে হবে।</li><li>Supabase Auth password security-তে leaked password protection enabled কি না।</li><li>GitHub Pages-এ latest commits deploy হয়েছে কি না।</li><li>দুই Staff-এর Auth account তৈরি করে UUID দিয়ে role assign করার পর আলাদা login ও role access পরীক্ষা।</li><li>নিজেদের নিয়ন্ত্রিত sample registration দিয়ে registration → payment claim → review → approve → ID print → QR check-in end-to-end পরীক্ষা।</li></ul>
 </section>
 </main><footer>EVENTORA · Organizer Operations Manual · Live-only workflow</footer></body></html>
