@@ -626,13 +626,13 @@ function renderPublicComments(items){
 }
 async function loadPublicComments(){
  const host=$("#publicCommentsList");if(!host)return;host.innerHTML='<p class="muted">Loading discussion…</p>';
- try{const items=await supabaseRequest("/rest/v1/eventora_public_comments?select=id,parent_id,author_name,author_role,body,created_at&order=created_at.asc&limit=400");renderPublicComments(Array.isArray(items)?items:[]);}
+ try{const items=await supabaseRequest("/rest/v1/eventora_public_comments?select=id,parent_id,author_name,author_role,participant_id,body,created_at&order=created_at.asc&limit=400");renderPublicComments(Array.isArray(items)?items:[]);}
  catch(error){host.innerHTML='<p class="muted">The discussion is temporarily unavailable. Please refresh later.</p>';console.error("EVENTORA discussion:",error);}
 }
 async function postPublicComment(event){
  event.preventDefault();const form=event.currentTarget,button=event.submitter,message=$("#publicCommentMessage");message.hidden=true;button.disabled=true;
  try{
-  await supabaseRequest("/functions/v1/eventora-send-email",{method:"POST",body:JSON.stringify({action:"post_comment",author_name:$("#publicCommentName").value.trim(),body:$("#publicCommentBody").value.trim(),parent_id:null,honeypot:$("#commentWebsite").value})});
+  await supabaseRequest("/functions/v1/eventora-send-email",{method:"POST",body:JSON.stringify({action:"post_comment",registration_reference:$("#communityReference").value.trim(),registration_email:$("#communityEmail").value.trim(),body:$("#publicCommentBody").value.trim(),parent_id:null,honeypot:$("#commentWebsite").value})});
   form.reset();message.textContent="Your comment has been posted publicly.";message.hidden=false;await loadPublicComments();
  }catch(error){message.textContent=error.message||"Could not post your comment.";message.hidden=false;}
  finally{button.disabled=false;}
