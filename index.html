@@ -35,6 +35,7 @@
           <li><a href="#id" data-nav="id">Digital ID</a></li>
           <li><a href="#share" data-nav="share">QR &amp; Share</a></li>
           <li><a href="#payment" data-nav="payment">Payment Submission</a></li>
+          <li><a href="#community" data-nav="community">Status &amp; Community</a></li>
           <li><a href="admin.html" class="admin-nav-link">Organizer Login</a></li>
         </ul>
         <a href="#register" class="btn btn-gold nav-cta">Register</a>
@@ -236,6 +237,7 @@
         <p class="eyebrow">Registration received</p>
         <h1>Thank you, <span id="successName">participant</span>.</h1>
         <p>Your registration has been received. Please keep this reference for follow-up with the organisers.</p>
+        <p id="successEmailNotice" class="note" role="status" aria-live="polite">Preparing your confirmation email…</p>
 
         <div class="ticket">
           <p><strong>Reference:</strong> <span id="successRef"></span></p>
@@ -251,6 +253,7 @@
 
         <div class="hero-actions center-actions">
           <a class="btn btn-gold" href="#payment">Submit payment details</a>
+          <a class="btn btn-ghost" href="#community">Check registration status</a>
           <a class="btn btn-navy" href="#events">Back to events</a>
           <a class="btn btn-ghost" href="#home">Go to home</a>
         </div>
@@ -346,6 +349,33 @@
       </div>
     </section>
 
+    <section class="view" data-view="community" id="view-community" hidden>
+      <div class="container page-head"><p class="eyebrow">Participant services</p><h1>Registration Status &amp; Community</h1><p>Check your registration decision any time, or ask a question in the public EVENTORA discussion.</p></div>
+      <div class="container narrow section-tight">
+        <section class="community-panel">
+          <p class="eyebrow">PRIVATE STATUS LOOKUP</p><h2>Check your registration status</h2>
+          <p class="section-help">Enter the Reference and Email Address used during registration. Your details are not displayed publicly.</p>
+          <form id="statusLookupForm" class="form">
+            <div class="field"><label for="statusReference">Registration Reference</label><input id="statusReference" required minlength="6" autocomplete="off" placeholder="e.g. EVT-XXXXXXXXXX"></div>
+            <div class="field"><label for="statusEmail">Registration Email</label><input id="statusEmail" type="email" required autocomplete="email"></div>
+            <button class="btn btn-gold" type="submit">Check Status</button>
+          </form><div id="statusLookupResult" class="status-result" role="status" aria-live="polite" hidden></div>
+        </section>
+        <section class="community-panel">
+          <p class="eyebrow">PUBLIC DISCUSSION</p><h2>EVENTORA Community</h2>
+          <p class="section-help">Ask questions and share relevant comments. Posts and replies are public. Do not share phone numbers, passwords, OTPs or private information.</p>
+          <form id="publicCommentForm" class="form">
+            <div class="field"><label for="publicCommentName">Display Name</label><input id="publicCommentName" required minlength="2" maxlength="60" placeholder="Your name"></div>
+            <div class="field"><label for="publicCommentBody">Your Question / Comment</label><textarea id="publicCommentBody" required minlength="2" maxlength="1200" rows="3" placeholder="Write your question or comment…"></textarea></div>
+            <div class="hp-field" aria-hidden="true"><label for="commentWebsite">Leave empty</label><input id="commentWebsite" tabindex="-1" autocomplete="off"></div>
+            <button class="btn btn-gold" type="submit">Post Comment</button><p id="publicCommentMessage" class="note" role="status" aria-live="polite" hidden></p>
+          </form>
+          <div class="discussion-toolbar"><strong>Recent discussion</strong><button id="refreshPublicComments" class="btn btn-ghost btn-small" type="button">Refresh</button></div>
+          <div id="publicCommentsList" class="public-comments" aria-live="polite"><p class="muted">Loading discussion…</p></div>
+        </section>
+      </div>
+    </section>
+
     <!-- ============ PARTICIPANT ID ============ -->
     <section class="view" data-view="id" id="view-id" hidden>
       <div class="container page-head">
@@ -421,6 +451,7 @@
         <ul>
           <li><a href="#about">About</a></li>
           <li><a href="#contact">Contact</a></li>
+          <li><a href="#community">Status &amp; Community</a></li>
           <li><a href="#id">Digital ID</a></li>
         </ul>
       </nav>
@@ -442,13 +473,13 @@
   </footer>
 
   <script src="config.js"></script>
-  <script src="script.js?v=live-school-college-20261128"></script>
+  <script src="script.js?v=participant-communication-20261128"></script>
   <script>
     // Lightweight route fallback: keeps pages accessible if an optional app script fails.
     (function () {
       function showCurrentView() {
         var route = (window.location.hash || "#home").slice(1).split(/[/?]/)[0];
-        var allowed = ["home", "events", "event", "register", "success", "announcements", "about", "contact", "id", "share", "payment"];
+        var allowed = ["home", "events", "event", "register", "success", "announcements", "about", "contact", "community", "id", "share", "payment"];
         if (allowed.indexOf(route) < 0) route = "home";
         document.querySelectorAll("[data-view]").forEach(function (view) {
           view.hidden = view.getAttribute("data-view") !== route;
