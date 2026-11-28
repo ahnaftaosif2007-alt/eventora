@@ -28,7 +28,7 @@ function renderPriceRows(rows) {
     body.innerHTML = '<tr><td colspan="3" class="empty">No segment prices found.</td></tr>';
     return;
   }
-  const names = { A: "Division A · Class 5–7", B: "Division B · Class 8–10", C: "Division C · Class 11–12" };
+  const names = { A: "School Division", B: "College Division" };
   const sorted = [...rows].sort((a,b) => a.segment.localeCompare(b.segment) || a.division.localeCompare(b.division));
   body.innerHTML = sorted.map(row => `<tr>
     <td>${escapePriceText(row.segment)}</td>
@@ -39,18 +39,18 @@ function renderPriceRows(rows) {
 
 async function loadPricingSettings() {
   const [{ data: settings, error: settingsError }, { data: prices, error: pricesError }] = await Promise.all([
-    pricingClient.from("eventora_settings").select("early_bird_deadline,club_member_discount,early_bird_discount,membership_fee").eq("id", 1).single(),
-    pricingClient.from("event_segment_prices").select("segment,division,price")
+    pricingClient.from("eventora_settings").select("early_bird_deadline,early_bird_discount,early_bird_enabled").eq("id", 1).single(),
+    pricingClient.from("eventora_registration_segment_prices").select("segment,division,price")
   ]);
   if (settingsError) throw settingsError;
   if (pricesError) throw pricesError;
 
   $("#earlyBirdDeadline").value = toLocalInput(settings.early_bird_deadline);
-  $("#memberDiscount").textContent = Number(settings.club_member_discount) + "%";
   $("#earlyBirdDiscount").textContent = Number(settings.early_bird_discount) + "%";
-  $("#membershipFee").textContent = "৳" + Number(settings.membership_fee).toLocaleString("en-BD");
+  $("#earlyBirdDiscountInput").value = Number(settings.early_bird_discount);
+  $("#earlyBirdEnabled").checked = settings.early_bird_enabled === true;
   renderPriceRows(prices || []);
-  const active = settings.early_bird_deadline && new Date() < new Date(settings.early_bird_deadline);
+  const active = settings.early_bird_enabled === true && settings.early_bird_deadline && new Date() < new Date(settings.early_bird_deadline);
   $("#earlyBirdStatus").textContent = active ? "Active" : "Inactive";
   $("#earlyBirdStatus").className = "status-value " + (active ? "active" : "inactive");
 }
@@ -59,8 +59,13 @@ async function savePricingSettings(event) {
   event.preventDefault();
   const button = $("#savePricing");
   const value = $("#earlyBirdDeadline").value;
-  if (!value) {
-    pricingNotice("Choose a deadline, or use Clear deadline to turn Early Bird off.", "warning");
+  const discount = Number($("#earlyBirdDiscountInput").value);
+  if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
+    pricingNotice("Enter a discount between 0 and 100 percent.", "warning");
+    return;
+  }
+  if ($("#earlyBirdEnabled").checked && !value) {
+    pricingNotice("Choose a future deadline to enable Early Bird.", "warning");
     return;
   }
   const deadline = new Date(value);
@@ -72,11 +77,11 @@ async function savePricingSettings(event) {
   button.textContent = "Saving…";
   try {
     const { error } = await pricingClient.from("eventora_settings")
-      .update({ early_bird_deadline: deadline.toISOString(), updated_at: new Date().toISOString() })
+      .update({ early_bird_enabled: $("#earlyBirdEnabled").checked, early_bird_discount: discount, early_bird_deadline: deadline ? deadline.toISOString() : null, updated_at: new Date().toISOString() })
       .eq("id", 1);
     if (error) throw error;
     await loadPricingSettings();
-    pricingNotice("Early Bird deadline saved. The public site receives only the active/inactive status.");
+    pricingNotice("Early Bird settings saved.");
   } catch (error) {
     pricingNotice("Could not save settings: " + error.message, "error");
   } finally {
@@ -90,11 +95,12 @@ async function clearPricingDeadline() {
   button.disabled = true;
   try {
     const { error } = await pricingClient.from("eventora_settings")
-      .update({ early_bird_deadline: null, updated_at: new Date().toISOString() })
+      .update({ early_bird_enabled: false, early_bird_deadline: null, updated_at: new Date().toISOString() })
       .eq("id", 1);
     if (error) throw error;
     await loadPricingSettings();
-    pricingNotice("Early Bird is now inactive. No deadline is set.");
+    $("#earlyBirdEnabled").checked = false;
+    pricingNotice("Early Bird is now OFF. You can enable it again at any time.");
   } catch (error) {
     pricingNotice("Could not clear deadline: " + error.message, "error");
   } finally {
