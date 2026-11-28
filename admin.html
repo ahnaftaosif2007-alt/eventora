@@ -82,24 +82,25 @@
           <span id="earlyBirdStatus" class="status-value inactive">Inactive</span>
         </div>
         <div class="pricing-facts">
-          <article><span>Club member discount</span><strong id="memberDiscount">15%</strong></article>
           <article><span>Early Bird discount</span><strong id="earlyBirdDiscount">20%</strong></article>
-          <article><span>Membership fee</span><strong id="membershipFee">৳100</strong></article>
         </div>
         <form id="earlyBirdForm" class="deadline-form">
+          <label class="checkbox" for="earlyBirdEnabled"><input id="earlyBirdEnabled" type="checkbox"> <span>Enable Early Bird discount</span></label>
+          <label for="earlyBirdDiscountInput">Discount percentage</label>
+          <input id="earlyBirdDiscountInput" type="number" min="0" max="100" step="0.01" value="20" required>
           <label for="earlyBirdDeadline">Early Bird deadline (your local time)</label>
           <div class="deadline-controls">
             <input id="earlyBirdDeadline" type="datetime-local" required>
-            <button id="savePricing" class="button primary" type="submit">Save deadline</button>
-            <button id="clearEarlyBird" class="button secondary" type="button">Clear deadline</button>
+            <button id="savePricing" class="button primary" type="submit">Save Early Bird settings</button>
+            <button id="clearEarlyBird" class="button secondary" type="button">Turn OFF / Clear deadline</button>
           </div>
         </form>
         <div id="pricingMessage" class="notice" role="status" aria-live="polite" hidden></div>
-        <div class="table-head price-table-head"><div><h3>Segment fee schedule</h3><p class="muted">Current base fees, before any eligible discount. Membership fee is separate.</p></div></div>
+        <div class="table-head price-table-head"><div><h3>Segment fee schedule</h3><p class="muted">Current base fees. Early Bird is the only available discount.</p></div></div>
         <div class="table-wrap">
           <table><thead><tr><th>Segment</th><th>Division</th><th>Base fee</th></tr></thead><tbody id="priceRows"><tr><td colspan="3" class="empty">Loading prices…</td></tr></tbody></table>
         </div>
-        <p class="muted pricing-note">Early Bird replaces the club-member discount; the two discounts do not stack. AP Debate is available only in Division C.</p>
+        <p class="muted pricing-note">AP Debate is available only in the College Division (B).</p>
       </section>
       <section id="staffAccessPanel" class="panel staff-access-panel" hidden>
         <div class="table-head"><div><p class="eyebrow">ACCESS CONTROL</p><h3>Staff access management</h3>
