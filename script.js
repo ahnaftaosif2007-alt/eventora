@@ -132,7 +132,8 @@ const NAV_KEY = {
   contact: "contact",
   id: "id",
   share: "share",
-  payment: "payment"
+  payment: "payment",
+  community: "community"
 };
 const ROUTE_TITLES = {
   home: "Home",
@@ -145,7 +146,8 @@ const ROUTE_TITLES = {
   contact: "Contact",
   id: "Digital ID preview",
   share: "QR code & link",
-  payment: "Payment submission"
+  payment: "Payment submission",
+  community: "Registration status & community"
 };
 const VALID_ROUTES = Object.keys(ROUTE_TITLES);
 
@@ -561,8 +563,13 @@ function setupRegistrationForm() {
         segments,
         fee: formatTaka(Number(result.total_payable)),
         ref: result.reference,
-        email: payload.email
+        email: payload.email,
+        emailSent: false
       };
+      try {
+        await supabaseRequest("/functions/v1/eventora-send-email", { method: "POST", body: JSON.stringify({ action: "registration_confirmation", reference: result.reference, email: payload.email }) });
+        lastRegistration.emailSent = true;
+      } catch (mailError) { console.warn("EVENTORA confirmation email:", mailError); }
       form.reset();
       prepareRegister();
       location.hash = "#success";
@@ -587,6 +594,51 @@ function renderSuccess() {
   $("#successFee").textContent = lastRegistration.fee;
   if ($("#paymentReference")) $("#paymentReference").value = lastRegistration.ref;
   if ($("#paymentEmail")) $("#paymentEmail").value = lastRegistration.email;
+  const notice = $("#successEmailNotice");
+  if (notice) notice.textContent = lastRegistration.emailSent ? "A registration confirmation email has been sent to " + lastRegistration.email + "." : "Your registration is saved. The confirmation email could not be sent yet; keep your Reference ID and check your status here later.";
+}
+
+
+function statusLabel(status){return ({pending:"Pending review",approved:"Approved",rejected:"Rejected"})[status]||status;}
+async function lookupRegistrationStatus(event){
+ event.preventDefault();const box=$("#statusLookupResult"),button=event.submitter;box.hidden=false;box.className="status-result";box.textContent="Checking your registration…";button.disabled=true;
+ try{
+  const result=await supabaseRequest("/rest/v1/rpc/eventora_get_public_registration_status",{method:"POST",body:JSON.stringify({p_reference:$("#statusReference").value.trim(),p_email:$("#statusEmail").value.trim()})});
+  if(!result?.found){box.textContent="No matching registration was found. Check your Reference ID and registered email address.";box.classList.add("status-not-found");return;}
+  let html='<strong>'+escapeHtml(statusLabel(result.status))+'</strong><p>Reference: '+escapeHtml(result.reference)+'</p><p>Event: '+escapeHtml(result.event_name)+'</p>';
+  if(result.status==="rejected"&&result.rejection_reason)html+='<p><strong>Reason:</strong> '+escapeHtml(result.rejection_reason)+'</p>';
+  if(result.status==="approved"&&result.participant_id)html+='<p><strong>Participant ID:</strong> '+escapeHtml(result.participant_id)+'</p>';
+  if(result.status==="pending")html+='<p>Your registration is awaiting organiser review. Please check again later.</p>';
+  box.innerHTML=html;box.classList.add("status-"+result.status);
+ }catch(error){box.textContent=error.message||"Could not check your status. Please try again.";box.classList.add("status-not-found");}
+ finally{button.disabled=false;}
+}
+function renderPublicComments(items){
+ const host=$("#publicCommentsList");if(!host)return;const roots=items.filter(x=>!x.parent_id);
+ if(!roots.length){host.innerHTML='<p class="muted">No comments yet. Start the discussion with a question.</p>';return;}
+ host.innerHTML=roots.map(root=>{
+  const replies=items.filter(x=>x.parent_id===root.id);
+  return '<article class="public-comment"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong><time>'+escapeHtml(new Date(root.created_at).toLocaleString())+'</time></div><p>'+escapeHtml(root.body)+'</p>'+
+   (replies.length?'<div class="comment-replies">'+replies.map(reply=>'<article class="public-reply"><div class="comment-meta"><strong>'+escapeHtml(reply.author_name)+(reply.author_role==="staff"?' <span class="team-label">EVENTORA TEAM</span>':'')+'</strong><time>'+escapeHtml(new Date(reply.created_at).toLocaleString())+'</time></div><p>'+escapeHtml(reply.body)+'</p></article>').join("")+'</div>':'')+'</article>';
+ }).join("");
+}
+async function loadPublicComments(){
+ const host=$("#publicCommentsList");if(!host)return;host.innerHTML='<p class="muted">Loading discussion…</p>';
+ try{const items=await supabaseRequest("/rest/v1/eventora_public_comments?select=id,parent_id,author_name,author_role,body,created_at&order=created_at.asc&limit=400");renderPublicComments(Array.isArray(items)?items:[]);}
+ catch(error){host.innerHTML='<p class="muted">The discussion is temporarily unavailable. Please refresh later.</p>';console.error("EVENTORA discussion:",error);}
+}
+async function postPublicComment(event){
+ event.preventDefault();const form=event.currentTarget,button=event.submitter,message=$("#publicCommentMessage");message.hidden=true;button.disabled=true;
+ try{
+  await supabaseRequest("/rest/v1/rpc/eventora_post_public_comment",{method:"POST",body:JSON.stringify({p_author_name:$("#publicCommentName").value.trim(),p_body:$("#publicCommentBody").value.trim(),p_parent_id:null,p_honeypot:$("#commentWebsite").value})});
+  form.reset();message.textContent="Your comment has been posted publicly.";message.hidden=false;await loadPublicComments();
+ }catch(error){message.textContent=error.message||"Could not post your comment.";message.hidden=false;}
+ finally{button.disabled=false;}
+}
+function setupCommunity(){
+ $("#statusLookupForm")?.addEventListener("submit",lookupRegistrationStatus);
+ $("#publicCommentForm")?.addEventListener("submit",postPublicComment);
+ $("#refreshPublicComments")?.addEventListener("click",loadPublicComments);
 }
 
 function setupPaymentClaimForm() {
@@ -707,6 +759,7 @@ function render() {
   if (route.name === "register") prepareRegister(route.query.get("event"));
   if (route.name === "success") renderSuccess();
   if (route.name === "share") renderShare();
+  if (route.name === "community") loadPublicComments();
 
   document.title = `${ROUTE_TITLES[route.name]} · EVENTORA`;
   closeMenu();
@@ -792,6 +845,7 @@ function init() {
   safely("events page", setupEventsPage);
   safely("registration form", setupRegistrationForm);
   safely("payment claim form", setupPaymentClaimForm);
+  safely("community tools", setupCommunity);
   safely("share tools", setupShare);
 
   // Native hash links plus delegated routing make every navigation link reliable.
