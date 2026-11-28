@@ -541,6 +541,7 @@ function setupRegistrationForm() {
     const payload = {
       name: $("#fName").value.trim(),
       email: $("#fEmail").value.trim(),
+      phone: $("#fPhone").value.trim(),
       institution: $("#fInstitution").value.trim(),
       division: division.value,
       segments,
@@ -564,6 +565,7 @@ function setupRegistrationForm() {
         fee: formatTaka(Number(result.total_payable)),
         ref: result.reference,
         email: payload.email,
+        phone: payload.phone,
         emailSent: false
       };
       try {
