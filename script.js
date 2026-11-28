@@ -199,14 +199,9 @@ function renderHomeEventPreview() {
   if (!ev || !host) return;
 
   const segmentRows = [
-    ["AP Debate", "Team of 3 · Division C", "৳1,200 / team"],
-    ["Debate IQ Quiz", "Solo · Divisions A, B & C", "৳50 / ৳70 / ৳70"],
-    ["Movie Quiz", "Solo · Divisions A, B & C", "৳50 / ৳70 / ৳70"],
-    ["Mystery Case Challenge", "Team of 2 · Divisions A, B & C", "৳140 / ৳200 / ৳200"],
-    ["Creative Arguments", "Solo · Divisions A, B & C", "৳70 / ৳100 / ৳100"],
-    ["This or That", "Solo · Divisions A, B & C", "৳70 / ৳100 / ৳100"],
-    ["Extempore Speech", "Solo · Divisions A, B & C", "৳100 / ৳150 / ৳150"],
-    ["Baroari Debate", "Solo · Divisions A, B & C", "৳100 / ৳150 / ৳150"]
+    ["AP Debate", "Team of 3 · College Division", "৳1,050 / team"],
+    ["Baroari Debate", "Individual · School & College", "৳100"],
+    ["General Knowledge Quiz", "Individual · School & College", "৳50"]
   ];
   const segmentHtml = segmentRows.map(([name, format, fee]) => `
     <li class="home-segment-row">
@@ -226,17 +221,17 @@ function renderHomeEventPreview() {
         <div class="home-event-facts">
           <div><span class="fact-icon" aria-hidden="true">▦</span><span><small>DATE</small><strong>13–14 December 2026</strong></span></div>
           <div><span class="fact-icon" aria-hidden="true">⌖</span><span><small>VENUE</small><strong>MPSC Boys’ Wing campus</strong><em>Exact hall / room to be confirmed</em></span></div>
-          <div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,200</strong><em>Depends on segment and division</em></span></div>
+          <div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,050</strong><em>Depends on segment and division</em></span></div>
         </div>
         <div class="home-event-howto">
           <strong>How to participate</strong>
           <ol>
-            <li>Choose your division: A (Class 5–7), B (Class 8–10) or C (Class 11–12).</li>
+            <li>Choose your division: School (A) or College (B).</li>
             <li>Select one or more segments and check your combined fee.</li>
             <li>Complete the participant / team details in the registration form.</li>
           </ol>
         </div>
-        <div class="home-event-discount"><strong>Discounts:</strong> 15% Club Member Discount when eligible. A 20% Early Bird Discount may apply instead; discounts do not stack.</div>
+        <div class="home-event-discount"><strong>Early Bird:</strong> The active discount is applied automatically.</div>
         <div class="home-event-actions">
           <a class="btn btn-gold" href="#register">Explore segments &amp; register</a>
           <a class="btn btn-ghost" href="#event/${encodeURIComponent(ev.id)}">Full event information</a>
@@ -246,7 +241,7 @@ function renderHomeEventPreview() {
       <aside class="home-segment-list">
         <div class="home-segment-heading"><span>SEGMENT GUIDE</span><small>Base fee by division</small></div>
         <ul>${segmentHtml}</ul>
-        <p class="home-segment-key">For division-based fees, amounts are shown in A / B / C order. AP Debate is available only in Division C.</p>
+        <p class="home-segment-key">AP Debate is available only in the College Division (B).</p>
       </aside>
     </article>`;
 }
@@ -356,26 +351,17 @@ function renderDetail(id) {
 
 /* ----- Event-specific registration preview ----- */
 const SEGMENT_FEES = {
-  "AP Debate": { C: 1200 },
-  "Debate IQ Quiz": { A: 50, B: 70, C: 70 },
-  "Movie Quiz": { A: 50, B: 70, C: 70 },
-  "Mystery Case Challenge": { A: 140, B: 200, C: 200 },
-  "Creative Arguments": { A: 70, B: 100, C: 100 },
-  "This or That": { A: 70, B: 100, C: 100 },
-  "Extempore Speech": { A: 100, B: 150, C: 150 },
-  "Baroari Debate": { A: 100, B: 150, C: 150 }
+  "AP Debate": { B: 1050 },
+  "Baroari Debate": { A: 100, B: 100 },
+  "General Knowledge Quiz": { A: 50, B: 50 }
 };
-const CLUB_VALUES = ["boys", "girls"];
 // Temporary prototype switch. In the live registration system this will be read from Admin Dashboard settings.
 const EARLY_BIRD_ACTIVE = false; // Retained only as a fallback; live status is loaded from Supabase.
-const CLUB_DISCOUNT_RATE = 0.15;
 const EARLY_BIRD_DISCOUNT_RATE = 0.20;
 
 const SUPABASE_CONFIG = window.EVENTORA_SUPABASE || {};
 const PUBLIC_REGISTRATION_ENABLED = true; // Live-only registration; no mode switch.
 let liveSegmentFees = null;
-let liveMembershipFee = 100;
-let liveClubDiscountRate = CLUB_DISCOUNT_RATE;
 let liveEarlyBirdDiscountRate = EARLY_BIRD_DISCOUNT_RATE;
 let liveEarlyBirdActive = false;
 let lastRegistration = null;
@@ -407,18 +393,14 @@ async function loadLivePricing() {
     if (!Object.keys(mapped).length) throw new Error("No segment prices are configured.");
     liveSegmentFees = mapped;
     if (!pricing || typeof pricing !== "object") throw new Error("Registration pricing settings are unavailable.");
-    liveMembershipFee = Number(pricing.membership_fee);
-    liveClubDiscountRate = Number(pricing.club_member_discount) / 100;
     liveEarlyBirdDiscountRate = Number(pricing.early_bird_discount) / 100;
-    if (![liveMembershipFee, liveClubDiscountRate, liveEarlyBirdDiscountRate].every(Number.isFinite) ||
-        liveMembershipFee < 0 || liveClubDiscountRate < 0 || liveClubDiscountRate > 1 ||
-        liveEarlyBirdDiscountRate < 0 || liveEarlyBirdDiscountRate > 1) throw new Error("Registration pricing settings are invalid.");
+    if (!Number.isFinite(liveEarlyBirdDiscountRate) || liveEarlyBirdDiscountRate < 0 || liveEarlyBirdDiscountRate > 1) throw new Error("Registration pricing settings are invalid.");
     liveEarlyBirdActive = pricing.early_bird_active === true;
     updateFeePreview();
     const note = $("#discountPreview");
     if (note) note.textContent = liveEarlyBirdActive
-      ? `The ${Math.round(liveEarlyBirdDiscountRate * 100)}% Early Bird Discount applies to the full subtotal, including the ৳${liveMembershipFee} Membership Fee.`
-      : `A ${Math.round(liveClubDiscountRate * 100)}% Club Member Discount applies to the full subtotal when eligible. Membership Fee is included.`;
+      ? `The ${Math.round(liveEarlyBirdDiscountRate * 100)}% Early Bird Discount applies to your registration total.`
+      : "No discount is currently active.";
   } catch (error) {
     console.error("EVENTORA pricing:", error);
     const note = $("#discountPreview");
@@ -454,27 +436,16 @@ function selectedSegments() {
 function updateRegistrationFields() {
   const division = $("#fDivision").value;
   const apOption = $('input[name="segments"][value="AP Debate"]');
-  apOption.disabled = division !== "C";
-  if (division !== "C") apOption.checked = false;
-
-  const selected = selectedSegments();
-  const isAP = selected.includes("AP Debate");
-  const isMystery = selected.includes("Mystery Case Challenge");
+  apOption.disabled = division !== "B";
+  if (division !== "B") apOption.checked = false;
+  const isAP = selectedSegments().includes("AP Debate");
   setFieldsetActive("apTeamFields", isAP);
-  setFieldsetActive("mysteryFields", isMystery);
-
-  if (isAP && isMystery) {
-    $("#participantHeading").textContent = "Primary registrant · Team contact";
-    $("#participantHelp").textContent = "Enter the primary registrant's details. Complete the AP Debate and Mystery Case team details below.";
-  } else if (isAP) {
+  if (isAP) {
     $("#participantHeading").textContent = "AP Debate team contact · Member 1";
-    $("#participantHelp").textContent = "Enter the first member's details. Add the other two team members below. AP Debate is available only in Division C.";
-  } else if (isMystery) {
-    $("#participantHeading").textContent = "Mystery Case primary registrant";
-    $("#participantHelp").textContent = "Enter your details as the team's primary contact. Add only your teammate's name and club membership below.";
+    $("#participantHelp").textContent = "Enter the first member's details. Add the other two team members below. AP Debate is available only in the College Division.";
   } else {
     $("#participantHeading").textContent = "Participant details";
-    $("#participantHelp").textContent = "These details apply to all selected solo segments. Register the same participant once for this combined selection.";
+    $("#participantHelp").textContent = "These details apply to all selected individual segments.";
   }
   updateFeePreview();
 }
@@ -510,23 +481,16 @@ function updateFeePreview() {
     rowsBox.innerHTML = "";
     return;
   }
-  // Membership is optional: charge it only when the primary registrant selects a club.
-  const membershipFee = CLUB_VALUES.includes($("#fClub").value) ? liveMembershipFee : 0;
-  const subtotal = segmentSubtotal + membershipFee;
-  const clubSelections = [$("#fClub").value];
-  if (selected.includes("AP Debate")) clubSelections.push($("#fMember2Club").value, $("#fMember3Club").value);
-  if (selected.includes("Mystery Case Challenge")) clubSelections.push($("#fMysteryMateClub").value);
-  const hasClubMember = clubSelections.some((value) => CLUB_VALUES.includes(value));
-  const discountRate = liveEarlyBirdActive ? liveEarlyBirdDiscountRate : (hasClubMember ? liveClubDiscountRate : 0);
+  const subtotal = segmentSubtotal;
+  const discountRate = liveEarlyBirdActive ? liveEarlyBirdDiscountRate : 0;
   const discountTotal = roundTaka(subtotal * discountRate);
   const totalPayable = subtotal - discountTotal;
   const rowsHtml = rows.map((row) => `<div class="fee-row"><span>${escapeHtml(row.segment)}</span><strong>${formatTaka(row.base)}</strong></div>`).join("");
   rowsBox.innerHTML = `
     <p class="price-line">${rows.length} selected segment${rows.length === 1 ? "" : "s"}</p>
     ${rowsHtml}
-    <div class="fee-row"><span>Membership Fee</span><strong>${formatTaka(membershipFee)}</strong></div>
-    <div class="fee-total-row"><span>Total investment / Subtotal</span><strong>${formatTaka(subtotal)}</strong></div>
-    <div class="fee-total-row fee-savings"><span>${liveEarlyBirdActive ? `Early Bird discount (${Math.round(liveEarlyBirdDiscountRate * 100)}%)` : (hasClubMember ? `Club Member discount (${Math.round(liveClubDiscountRate * 100)}%)` : "No discount")}</span><strong>−${formatTaka(discountTotal)}</strong></div>
+    <div class="fee-total-row"><span>Subtotal</span><strong>${formatTaka(subtotal)}</strong></div>
+    <div class="fee-total-row fee-savings"><span>${liveEarlyBirdActive ? `Early Bird discount (${Math.round(liveEarlyBirdDiscountRate * 100)}%)` : "No discount"}</span><strong>−${formatTaka(discountTotal)}</strong></div>
     <div class="fee-grand-total"><span>Total payable</span><strong>${formatTaka(totalPayable)}</strong></div>`;
   feeLine.textContent = "";
 }
@@ -534,7 +498,7 @@ function setupRegistrationForm() {
   const form = $("#registerForm");
   if (!form) return;
   form.addEventListener("change", (e) => {
-    if (["division","club","member2Club","member3Club","mysteryMateClub","segments"].includes(e.target.name)) updateRegistrationFields();
+    if (["division","segments"].includes(e.target.name)) updateRegistrationFields();
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -548,7 +512,7 @@ function setupRegistrationForm() {
     }
     const division = $("#fDivision");
     const segments = selectedSegments();
-    division.setCustomValidity(segments.includes("AP Debate") && division.value !== "C" ? "AP Debate is available only in Division C." : "");
+    division.setCustomValidity(segments.includes("AP Debate") && division.value !== "B" ? "AP Debate is available only in the College Division." : "");
     if (!segments.length) {
       errorBox.textContent = "Please select at least one segment.";
       errorBox.hidden = false;
@@ -568,7 +532,7 @@ function setupRegistrationForm() {
       return;
     }
     const team = {};
-    ["teamName","member2","member2Institution","member2Club","member3","member3Institution","member3Club","mysteryMate","mysteryMateClub"].forEach((key) => {
+    ["teamName","member2","member2Institution","member3","member3Institution"].forEach((key) => {
       const field = form.elements.namedItem(key);
       if (field && !field.disabled) team[key] = field.value.trim();
     });
@@ -577,7 +541,6 @@ function setupRegistrationForm() {
       email: $("#fEmail").value.trim(),
       institution: $("#fInstitution").value.trim(),
       division: division.value,
-      club: $("#fClub").value,
       segments,
       team,
       consent: $("#fConsent").checked
