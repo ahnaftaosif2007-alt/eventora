@@ -1208,3 +1208,10 @@ input:focus, select:focus, textarea:focus {
 .comment-replies{margin:14px 0 0 18px;padding-left:15px;border-left:3px solid var(--gold-pale);display:grid;gap:10px}
 .public-reply{background:#f8f7f3;border-radius:10px;padding:12px 14px}.team-label{font-size:.62rem;letter-spacing:.08em;color:#8a6a15;background:#f6edcf;border-radius:999px;padding:3px 7px}
 @media(max-width:640px){.community-panel{padding:18px}.comment-replies{margin-left:6px;padding-left:10px}.comment-meta time{margin-left:0}}
+
+/* Homepage participant help desk callout */
+.home-support-panel{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px 28px;border:1px solid var(--line);border-radius:18px;background:#f7f5ef}
+.home-support-panel h2{font-family:var(--serif);font-size:1.5rem;color:var(--navy-900);margin:0 0 6px}
+.home-support-panel p:not(.eyebrow){color:var(--muted);margin:0}
+.home-support-actions{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:640px){.home-support-panel{align-items:stretch;flex-direction:column;padding:20px}.home-support-actions{display:grid}.home-support-actions .btn{text-align:center}}
