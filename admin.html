@@ -6,9 +6,9 @@
   <meta name="description" content="Restricted EVENTORA organizer dashboard.">
   <meta name="theme-color" content="#0a1d3b">
   <title>Organizer Dashboard · EVENTORA</title>
-  <link rel="stylesheet" href="admin.css?v=phone-bulk-delete-20261128payment-audit-20261108">
+  <link rel="stylesheet" href="admin.css?v=recycle-community-contact-20261129">
   <script src="config.js"></script>
-  <script type="module" src="admin.js?v=phone-bulk-delete-20261128"></script>
+  <script type="module" src="admin.js?v=recycle-community-contact-20261129"></script>
   <script type="module" src="admin-pricing.js?v=earlybird-controls-20261128"></script>
 </head>
 <body>
@@ -154,7 +154,7 @@
       <section class="panel">
         <div class="table-head">
           <div><h3>Participant records</h3><p class="muted">Registration details, team information, fee calculation and archive status are visible only to authorised administrators.</p></div>
-          <button id="refresh" class="button secondary" type="button">Refresh</button>
+          <div class="table-head-actions"><button id="recentlyDeletedToggle" class="button secondary" type="button" aria-expanded="false">🗑 Recently Deleted</button><button id="refresh" class="button secondary" type="button">Refresh</button></div>
         </div>
         <div class="filters">
           <input id="search" type="search" placeholder="Search name, email, phone, institution, team or segment">
@@ -169,11 +169,17 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Select</th><th>Reference</th><th>Participant ID / Check-in</th><th>Participant</th><th>Event</th><th>Institution</th><th>Division &amp; segments</th><th>Team details</th><th>Fee</th><th>Drive archive</th><th>Submitted</th><th>Status &amp; action</th></tr></thead>
-            <tbody id="registrationRows"><tr><td colspan="12" class="empty">Loading records…</td></tr></tbody>
+            <thead><tr><th>Select</th><th>Reference</th><th>Participant ID / Check-in</th><th>Participant</th><th>Event</th><th>Institution</th><th>Division &amp; segments</th><th>Team details</th><th>Fee</th><th>Drive archive</th><th>Submitted</th><th>Status &amp; action</th><th>Contact status</th></tr></thead>
+            <tbody id="registrationRows"><tr><td colspan="13" class="empty">Loading records…</td></tr></tbody>
           </table>
         </div>
         <p id="recordCount" class="muted table-foot"></p>
+      </section>
+
+      <section id="recentlyDeletedPanel" class="panel trash-panel" hidden>
+        <div class="table-head"><div><p class="eyebrow">MAIN ADMIN ONLY</p><h3>Recently Deleted</h3><p class="muted">Restore records or permanently remove them. Permanent deletion also removes linked payment history, participant cards and email logs.</p></div><button id="refreshTrash" class="button secondary" type="button">Refresh Trash</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Participant</th><th>Original status</th><th>Deleted at</th><th>Actions</th></tr></thead><tbody id="trashRows"><tr><td colspan="5" class="empty">Open Recently Deleted to load records.</td></tr></tbody></table></div>
+        <p id="trashRecordCount" class="muted table-foot"></p>
       </section>
       <section class="panel rulebook-panel">
         <p class="eyebrow">DASHBOARD GUIDELINES</p><h3>EVENTORA — Admin &amp; Staff Rulebook</h3>
