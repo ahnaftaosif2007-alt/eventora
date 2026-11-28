@@ -451,7 +451,7 @@ async function handleDiscussionClick(event) {
   const id=reply.dataset.discussionReply,input=document.querySelector('[data-discussion-reply-input="'+CSS.escape(id)+'"]'),body=input?.value.trim();
   if(!body){showMessage("Write a reply first.","warning");input?.focus();return;}
   reply.disabled=true;
-  try{const {error}=await supabase.rpc("eventora_post_public_comment",{p_author_name:"EVENTORA Team",p_body:body,p_parent_id:id,p_honeypot:""});if(error)throw error;showMessage("Your public reply has been posted.","success");await loadDiscussion();}
+  try{const {data,error}=await supabase.functions.invoke("eventora-send-email",{body:{action:"post_comment",body,parent_id:id,honeypot:""}});if(error)throw error;if(data?.error)throw new Error(data.error);showMessage("Your public reply has been posted.","success");await loadDiscussion();}
   catch(error){showMessage("Reply failed: "+(error.message||"Please try again."),"error");reply.disabled=false;}
   return;
  }
