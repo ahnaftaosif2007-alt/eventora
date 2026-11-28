@@ -67,6 +67,7 @@ async function guardSession() {
   }
   showDashboard(session.user.email || "Administrator");
   await loadRegistrations();
+  await loadDiscussion();
   if (["main_admin", "payment_verifier"].includes(currentRole)) await loadPaymentQueue();
   if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); await loadPaymentAudit(); }
 }
@@ -128,7 +129,7 @@ function renderRows() {
       <td><strong>${formatTaka(r.total_payable)}</strong><br><span class="muted">Subtotal ${formatTaka(r.fee_subtotal)} · Discount ${formatTaka(r.discount_amount)}</span><br><span class="muted">${escapeHtml(r.discount_type || "none")}</span></td>
       <td><span class="pill ${escapeHtml(r.drive_archive_status || "not_configured")}">${escapeHtml(r.drive_archive_status || "not_configured")}</span></td>
       <td>${escapeHtml(formatDate(r.created_at))}</td>
-      <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${currentRole === "main_admin" ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><button type="button" data-save-id="' + escapeHtml(r.id) + '">Save</button><button type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button></div>' : ''}</td>
+      <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${r.decision_email_sent_at && r.decision_email_sent_status === r.status ? '<br><span class="muted">Decision email sent</span>' : ''}${currentRole === "main_admin" ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><input class="reason-input" type="text" maxlength="500" placeholder="Reason if rejected" aria-label="Rejection reason" data-reason-id="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.rejection_reason || "") + '"><button type="button" data-save-id="' + escapeHtml(r.id) + '">Save</button>' + (["approved","rejected"].includes(r.status) ? '<button type="button" data-send-email-id="' + escapeHtml(r.id) + '">Send Email</button>' : '') + '<button type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button></div>' : ''}</td>
     </tr>`).join("");
   }
   $("#recordCount").textContent = `Showing ${filtered.length} of ${records.length} records`;
@@ -226,7 +227,7 @@ async function loadPaymentAudit() {
 }
 async function loadRegistrations() {
   $("#registrationRows").innerHTML = '<tr><td colspan="11" class="empty">Loading records…</td></tr>';
-  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,institution,event_name,team_name,status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
+  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
   const { data, error } = await supabase.from("registrations").select(columns).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
@@ -430,8 +431,53 @@ async function saveStaffRole(event) {
     button.disabled = false;
   }
 }
+
+async function loadDiscussion() {
+ const host=$("#discussionAdminList");if(!host||!supabase)return;host.innerHTML='<p class="muted">Loading public discussion…</p>';
+ const {data,error}=await supabase.from("eventora_public_comments").select("id,parent_id,author_name,author_role,body,is_hidden,created_at").order("created_at",{ascending:true}).limit(400);
+ if(error){host.innerHTML='<p class="muted">Could not load discussion: '+escapeHtml(error.message)+'</p>';return;}
+ const items=data||[],roots=items.filter(x=>!x.parent_id);
+ if(!roots.length){host.innerHTML='<p class="muted">No public comments yet.</p>';return;}
+ host.innerHTML=roots.map(root=>{
+  const replies=items.filter(x=>x.parent_id===root.id);
+  return '<article class="discussion-admin-item '+(root.is_hidden?'is-hidden':'')+'"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong><time>'+escapeHtml(formatDate(root.created_at))+'</time><span class="pill '+(root.is_hidden?'rejected':'approved')+'">'+(root.is_hidden?'Hidden':'Public')+'</span></div><p>'+escapeHtml(root.body)+'</p>'+
+  replies.map(reply=>'<div class="discussion-admin-reply"><div class="comment-meta"><strong>'+escapeHtml(reply.author_name)+'</strong><time>'+escapeHtml(formatDate(reply.created_at))+'</time></div><p>'+escapeHtml(reply.body)+'</p></div>').join('')+
+  '<div class="discussion-admin-actions"><input type="text" maxlength="1200" placeholder="Reply publicly to this comment…" data-discussion-reply-input="'+escapeHtml(root.id)+'"><button class="button primary" type="button" data-discussion-reply="'+escapeHtml(root.id)+'">Reply</button><button class="button secondary" type="button" data-discussion-hide="'+escapeHtml(root.id)+'" data-hidden="'+String(root.is_hidden)+'">'+(root.is_hidden?'Restore':'Hide')+'</button></div></article>';
+ }).join('');
+}
+async function handleDiscussionClick(event) {
+ const reply=event.target.closest("[data-discussion-reply]"),hide=event.target.closest("[data-discussion-hide]");
+ if(reply){
+  const id=reply.dataset.discussionReply,input=document.querySelector('[data-discussion-reply-input="'+CSS.escape(id)+'"]'),body=input?.value.trim();
+  if(!body){showMessage("Write a reply first.","warning");input?.focus();return;}
+  reply.disabled=true;
+  try{const {error}=await supabase.rpc("eventora_post_public_comment",{p_author_name:"EVENTORA Team",p_body:body,p_parent_id:id,p_honeypot:""});if(error)throw error;showMessage("Your public reply has been posted.","success");await loadDiscussion();}
+  catch(error){showMessage("Reply failed: "+(error.message||"Please try again."),"error");reply.disabled=false;}
+  return;
+ }
+ if(hide){
+  hide.disabled=true;try{const hidden=hide.dataset.hidden==="true";const {error}=await supabase.from("eventora_public_comments").update({is_hidden:!hidden}).eq("id",hide.dataset.discussionHide);if(error)throw error;showMessage(hidden?"Comment restored.":"Comment hidden from the public.","success");await loadDiscussion();}
+  catch(error){showMessage("Moderation failed: "+(error.message||"Please try again."),"error");hide.disabled=false;}
+ }
+}
+
 async function handleTableClick(event) {
   if (currentRole !== "main_admin") return;
+  const emailButton = event.target.closest("[data-send-email-id]");
+  if (emailButton) {
+    emailButton.disabled = true;
+    try {
+      const { data, error } = await supabase.functions.invoke("eventora-send-email", { body: { action: "decision_email", registration_id: emailButton.dataset.sendEmailId } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      showMessage("Decision email sent successfully.", "success");
+      await loadRegistrations();
+    } catch (error) {
+      showMessage("Email could not be sent: " + (error.message || "Check the email service configuration."), "error");
+      emailButton.disabled = false;
+    }
+    return;
+  }
   const deleteButton = event.target.closest("[data-delete-id]");
   if (deleteButton) {
     const id = deleteButton.dataset.deleteId;
@@ -456,8 +502,17 @@ async function handleTableClick(event) {
   const select = document.querySelector(`[data-status-id="${CSS.escape(id)}"]`);
   if (!select) return;
   button.disabled = true;
+  const reasonInput = document.querySelector('[data-reason-id="' + CSS.escape(id) + '"]');
+  const reason = reasonInput?.value.trim() || null;
+  if (select.value === "rejected" && !reason) {
+    showMessage("Write a rejection reason before rejecting this registration.", "warning");
+    reasonInput?.focus(); button.disabled = false; return;
+  }
   try {
-    const { error } = await supabase.from("registrations").update({ status: select.value }).eq("id", id);
+    const { error } = await supabase.from("registrations").update({
+      status: select.value, rejection_reason: select.value === "rejected" ? reason : null,
+      decision_email_sent_at: null, decision_email_sent_status: null
+    }).eq("id", id);
     if (error) throw error;
     showMessage("Registration status updated.");
     await loadRegistrations();
@@ -490,6 +545,8 @@ async function init() {
   $("#search").addEventListener("input", renderRows);
   $("#statusFilter").addEventListener("change", renderRows);
   $("#registrationRows").addEventListener("click", handleTableClick);
+  $("#discussionAdminList")?.addEventListener("click", handleDiscussionClick);
+  $("#refreshDiscussion")?.addEventListener("click", loadDiscussion);
   $("#paymentRows")?.addEventListener("click", handlePaymentReview);
   $("#refreshPayments")?.addEventListener("click", loadPaymentQueue);
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
