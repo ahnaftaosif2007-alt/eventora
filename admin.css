@@ -27,3 +27,12 @@
 .payment-actions .button{min-height:34px;padding:7px 10px}
 
 .payment-audit-panel{margin-top:20px}.payment-audit-panel .table-foot{margin:12px 0 0;font-size:12px}.payment-audit-panel code{font-size:11px;white-space:normal;overflow-wrap:anywhere}.payment-audit-panel td{max-width:280px;white-space:normal;overflow-wrap:anywhere}
+
+/* Public discussion moderation and participant email actions */
+.reason-input{width:170px;min-width:130px;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:12px}
+.discussion-admin-panel{margin:0 0 20px}.discussion-admin-list{display:grid;gap:12px}
+.discussion-admin-item{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.discussion-admin-item.is-hidden{background:#fff8f5;border-color:#e8c6bf}
+.discussion-admin-item>p,.discussion-admin-reply p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.discussion-admin-reply{margin:12px 0 0 16px;padding:10px 13px;border-left:3px solid var(--gold);background:#f7f7f4;border-radius:8px}
+.discussion-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.discussion-admin-actions input{flex:1 1 260px;min-height:40px;border:1px solid #d8dde6;border-radius:9px;padding:8px 10px;font:inherit}
+@media(max-width:760px){.reason-input{width:100%;min-width:0}.row-actions{flex-wrap:wrap}.discussion-admin-actions{display:grid}.discussion-admin-actions input,.discussion-admin-actions button{width:100%}}
