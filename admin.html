@@ -8,7 +8,7 @@
   <title>Organizer Dashboard · EVENTORA</title>
   <link rel="stylesheet" href="admin.css?v=payment-audit-20261108">
   <script src="config.js"></script>
-  <script type="module" src="admin.js?v=participant-communication-20261128"></script>
+  <script type="module" src="admin.js?v=phone-bulk-delete-20261128"></script>
   <script type="module" src="admin-pricing.js?v=earlybird-controls-20261128"></script>
 </head>
 <body>
@@ -157,15 +157,20 @@
           <button id="refresh" class="button secondary" type="button">Refresh</button>
         </div>
         <div class="filters">
-          <input id="search" type="search" placeholder="Search name, email, institution, team or segment">
+          <input id="search" type="search" placeholder="Search name, email, phone, institution, team or segment">
           <select id="statusFilter" aria-label="Filter by status">
             <option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
           </select>
         </div>
+        <div id="bulkActions" class="bulk-actions" hidden>
+          <label class="select-all-label"><input id="selectAllRecords" type="checkbox"> Select all visible records</label>
+          <span id="selectedRecordCount" class="muted">0 selected</span>
+          <button id="bulkDeleteRecords" class="button danger" type="button">Delete selected</button>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Reference</th><th>Participant ID / Check-in</th><th>Participant</th><th>Event</th><th>Institution</th><th>Division &amp; segments</th><th>Team details</th><th>Fee</th><th>Drive archive</th><th>Submitted</th><th>Status &amp; action</th></tr></thead>
-            <tbody id="registrationRows"><tr><td colspan="11" class="empty">Loading records…</td></tr></tbody>
+            <thead><tr><th>Select</th><th>Reference</th><th>Participant ID / Check-in</th><th>Participant</th><th>Event</th><th>Institution</th><th>Division &amp; segments</th><th>Team details</th><th>Fee</th><th>Drive archive</th><th>Submitted</th><th>Status &amp; action</th></tr></thead>
+            <tbody id="registrationRows"><tr><td colspan="12" class="empty">Loading records…</td></tr></tbody>
           </table>
         </div>
         <p id="recordCount" class="muted table-foot"></p>
