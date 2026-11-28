@@ -59,4 +59,34 @@
 <section class="panel"><h2>৯. Live launch configuration যা একবার যাচাই করতে হবে</h2>
 <ul><li>Supabase Auth-এ Confirm Email enabled এবং Confirm Signup template-এ OTP token ({{ .Token }}) আছে কি না।</li><li>External staff email-এ OTP পাঠাতে custom SMTP configured কি না; Supabase-এর built-in sender শুধু project team-এর অনুমোদিত email-এ পাঠায় এবং rate limit খুব কম।</li><li>Auth password policy-তে minimum 8 characters সেট করা আছে কি না। Leaked-password protection plan অনুযায়ী available কি না যাচাই করতে হবে।</li><li>Supabase Auth password security-তে leaked password protection enabled কি না।</li><li>GitHub Pages-এ latest commits deploy হয়েছে কি না।</li><li>দুই Staff-এর Auth account তৈরি করে UUID দিয়ে role assign করার পর আলাদা login ও role access পরীক্ষা।</li><li>নিজেদের নিয়ন্ত্রিত sample registration দিয়ে registration → payment claim → review → approve → ID print → QR check-in end-to-end পরীক্ষা।</li></ul>
 </section>
+
+<section class="manual-section" id="recycle-bin">
+  <h2>Recently Deleted / Recycle Bin</h2>
+  <ul>
+    <li>When Main Admin deletes one or more registrations from Participant Records, the records are moved to Recently Deleted instead of being erased immediately.</li>
+    <li>Open the 🗑 Recently Deleted button to view removed records.</li>
+    <li>Choose Restore to return a record to the active registration list. Its payment history and Participant IDs remain linked while it is in the Recycle Bin.</li>
+    <li>Choose Delete permanently only when you are certain. This permanently removes the registration and its linked payment submissions, payment audit history, Participant IDs and email logs. This cannot be undone.</li>
+    <li>Only Main Admin can open, restore or permanently delete records from this area.</li>
+  </ul>
+</section>
+<section class="manual-section" id="contact-status">
+  <h2>Participant Contact Status</h2>
+  <ul>
+    <li>Every registration starts as Contact Pending.</li>
+    <li>After an organiser has called the participant, select Contacted and save the status.</li>
+    <li>This is an internal work-tracking field only. It does not send SMS, email or notifications.</li>
+    <li>Authorised Staff, Payment Verifiers and Main Admin can update this field.</li>
+  </ul>
+</section>
+<section class="manual-section" id="community-portal">
+  <h2>Community Portal &amp; Moderation</h2>
+  <ul>
+    <li>Only participants whose registration is approved and whose Participant ID has been issued can post or reply.</li>
+    <li>To post, participants enter their Registration Reference and the email address used during registration. EVENTORA verifies both and publishes the registered name and Participant ID; the email address is never displayed publicly.</li>
+    <li>Participants can post comments and reply to existing top-level comments. EVENTORA Staff can post official replies.</li>
+    <li>Any active Staff, Payment Verifier or Main Admin can hide/restore a comment or permanently delete a comment and its replies from the Organizer Dashboard.</li>
+    <li>Do not publish private contact details, passwords, PINs or OTPs in public comments.</li>
+  </ul>
+</section>
 </main><footer>EVENTORA · Organizer Operations Manual · Live-only workflow</footer></body></html>
