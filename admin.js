@@ -83,26 +83,18 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[ch]));
 }
-function clubLabel(value) {
-  return ({ boys: "Preparatorian Debating Club (Boys’ Wing)", girls: "MPSC Debate Club (Girls’ Wing)", none: "Not a member" })[value] || "Not specified";
-}
 function detailList(r) {
   const data = r.registration_data || {};
   const team = data.team || {};
   const lines = [
     ["Division", r.division || data.division || "—"],
-    ["Membership fee", formatTaka(r.membership_fee)],
     ["Selected segments", (r.selected_segments || data.segments || []).join(", ") || "—"],
-    ["Primary club", clubLabel(data.club)],
     ["AP team name", team.teamName],
     ["AP member 2", team.member2],
     ["AP member 2 institution", team.member2Institution],
-    ["AP member 2 club", team.member2Club ? clubLabel(team.member2Club) : ""],
     ["AP member 3", team.member3],
     ["AP member 3 institution", team.member3Institution],
-    ["AP member 3 club", team.member3Club ? clubLabel(team.member3Club) : ""],
-    ["Mystery Case teammate", team.mysteryMate],
-    ["Mystery Case teammate club", team.mysteryMateClub ? clubLabel(team.mysteryMateClub) : ""]
+    ["AP member 3 institution", team.member3Institution]
   ].filter(([, value]) => value !== undefined && value !== null && value !== "");
   return lines.map(([label, value]) =>
     '<div class="registration-detail-line"><strong>' + escapeHtml(label) + ':</strong> ' + escapeHtml(value) + '</div>'
@@ -134,7 +126,7 @@ function renderRows() {
       <td>${escapeHtml(r.institution || "—")}</td>
       <td><strong>${escapeHtml(r.division || "—")}</strong><br><span class="muted">${escapeHtml((r.selected_segments || []).join(", ") || "—")}</span></td>
       <td><details><summary>View details</summary><div class="registration-detail-box">${detailList(r)}</div></details></td>
-      <td><strong>${formatTaka(r.total_payable)}</strong><br><span class="muted">Membership ${formatTaka(r.membership_fee)} · Subtotal ${formatTaka(r.fee_subtotal)} · Discount ${formatTaka(r.discount_amount)}</span><br><span class="muted">${escapeHtml(r.discount_type || "none")}</span></td>
+      <td><strong>${formatTaka(r.total_payable)}</strong><br><span class="muted">Subtotal ${formatTaka(r.fee_subtotal)} · Discount ${formatTaka(r.discount_amount)}</span><br><span class="muted">${escapeHtml(r.discount_type || "none")}</span></td>
       <td><span class="pill ${escapeHtml(r.drive_archive_status || "not_configured")}">${escapeHtml(r.drive_archive_status || "not_configured")}</span></td>
       <td>${escapeHtml(formatDate(r.created_at))}</td>
       <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${currentRole === "main_admin" ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><button type="button" data-save-id="' + escapeHtml(r.id) + '">Save</button><button type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button></div>' : ''}</td>
