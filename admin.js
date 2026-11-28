@@ -261,12 +261,12 @@ async function handleBulkDelete() {
   } catch(error){showMessage("Bulk delete failed: "+(error.message||"Please try again."),"error");button.disabled=false;button.textContent="Delete selected";}
 }
 async function loadRegistrations() {
-  $("#registrationRows").innerHTML = '<tr><td colspan="11" class="empty">Loading records…</td></tr>';
+  $("#registrationRows").innerHTML = '<tr><td colspan="12" class="empty">Loading records…</td></tr>';
   const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
   const { data, error } = await supabase.from("registrations").select(columns).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
-    $("#registrationRows").innerHTML = '<tr><td colspan="11" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
+    $("#registrationRows").innerHTML = '<tr><td colspan="12" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
     return;
   }
   records = data || [];
