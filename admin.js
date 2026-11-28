@@ -3,6 +3,7 @@ const config = window.EVENTORA_SUPABASE;
 const $ = (selector) => document.querySelector(selector);
 const loginPanel = $("#loginPanel"), dashboard = $("#dashboard"), message = $("#message");
 let supabase = null, records = [], currentRole = null;
+const selectedRegistrationIds = new Set();
 
 function showMessage(text, type = "") {
   message.textContent = text;
@@ -111,17 +112,18 @@ function renderRows() {
   const status = $("#statusFilter").value;
   const filtered = records.filter(r => {
     const segments = (r.selected_segments || []).join(" ");
-    const haystack = [r.reference, r.participant_name, r.email, r.event_name, r.institution, r.team_name, r.division, segments].join(" ").toLowerCase();
+    const haystack = [r.reference, r.participant_name, r.email, r.phone_number, r.event_name, r.institution, r.team_name, r.division, segments].join(" ").toLowerCase();
     return (!query || haystack.includes(query)) && (status === "all" || r.status === status);
   });
   const tbody = $("#registrationRows");
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="11" class="empty">No registration records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" class="empty">No registration records found.</td></tr>';
   } else {
     tbody.innerHTML = filtered.map(r => `<tr>
+      <td>${currentRole === "main_admin" ? '<input type="checkbox" class="record-select" data-record-select="' + escapeHtml(r.id) + '" aria-label="Select registration ' + escapeHtml(r.reference) + '" ' + (selectedRegistrationIds.has(r.id) ? "checked" : "") + '>' : "—"}</td>
       <td><strong>${escapeHtml(r.reference)}</strong></td>
-      <td><strong>${escapeHtml(r.participant_id || "Not issued")}</strong><br><span class="muted">${r.checked_in_at ? "Checked in · " + escapeHtml(formatDate(r.checked_in_at)) : "Not checked in"}</span></td>
-      <td>${escapeHtml(r.participant_name)}<br><span class="muted">${escapeHtml(r.email)}</span></td>
+      <td><strong>${escapeHtml(r.participant_id || "Not issued")}</strong><br><span class="muted">${r.checked_in_at ? "Checked in · " + escapeHtml(formatDate(r.checked_in_at)) : "Not checked in"}</span><br><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong></td>
+      <td><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong><br><span class="muted">${escapeHtml(r.email)}</span><br><span class="muted">${escapeHtml(r.phone_number || "Phone not provided")}</span></td>
       <td>${escapeHtml(r.event_name)}</td>
       <td>${escapeHtml(r.institution || "—")}</td>
       <td><strong>${escapeHtml(r.division || "—")}</strong><br><span class="muted">${escapeHtml((r.selected_segments || []).join(", ") || "—")}</span></td>
@@ -133,6 +135,7 @@ function renderRows() {
     </tr>`).join("");
   }
   $("#recordCount").textContent = `Showing ${filtered.length} of ${records.length} records`;
+  updateBulkSelectionUI(filtered);
   updateCounts(records);
 }
 function canReviewPayments() {
@@ -225,9 +228,41 @@ async function loadPaymentAudit() {
   ).join("") : '<tr><td colspan="5" class="empty">No payment audit entries yet.</td></tr>';
   $("#paymentAuditCount").textContent = items.length + " audit entr" + (items.length === 1 ? "y" : "ies") + " (latest 200)";
 }
+function updateBulkSelectionUI(filteredRecords) {
+  const panel = $("#bulkActions"); if (!panel) return;
+  panel.hidden = currentRole !== "main_admin"; if (currentRole !== "main_admin") return;
+  const visibleIds = filteredRecords.map(r => r.id), selectedVisible = visibleIds.filter(id => selectedRegistrationIds.has(id)).length;
+  const master = $("#selectAllRecords");
+  if (master) { master.checked = visibleIds.length > 0 && selectedVisible === visibleIds.length; master.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.length; master.disabled = visibleIds.length === 0; }
+  $("#selectedRecordCount").textContent = selectedRegistrationIds.size + " selected";
+  $("#bulkDeleteRecords").disabled = selectedRegistrationIds.size === 0;
+}
+function handleRecordSelectionChange(event) {
+  const checkbox = event.target.closest("[data-record-select]"); if (!checkbox || currentRole !== "main_admin") return;
+  if (checkbox.checked) selectedRegistrationIds.add(checkbox.dataset.recordSelect); else selectedRegistrationIds.delete(checkbox.dataset.recordSelect);
+  renderRows();
+}
+function handleSelectAllRecords(event) {
+  if (currentRole !== "main_admin") return;
+  const query = $("#search").value.trim().toLowerCase(), status = $("#statusFilter").value;
+  const visible = records.filter(r => { const segments=(r.selected_segments||[]).join(" "); const haystack=[r.reference,r.participant_name,r.email,r.phone_number,r.event_name,r.institution,r.team_name,r.division,segments].join(" ").toLowerCase(); return (!query||haystack.includes(query))&&(status==="all"||r.status===status); });
+  visible.forEach(r => event.target.checked ? selectedRegistrationIds.add(r.id) : selectedRegistrationIds.delete(r.id)); renderRows();
+}
+async function handleBulkDelete() {
+  if (currentRole !== "main_admin") return;
+  const ids=Array.from(selectedRegistrationIds); if(!ids.length)return;
+  if(!window.confirm("PERMANENTLY DELETE "+ids.length+" selected registration record(s)? Linked payment submissions, payment audit history, participant IDs and email logs will also be deleted. This cannot be undone."))return;
+  const button=$("#bulkDeleteRecords");button.disabled=true;button.textContent="Deleting…";
+  try {
+    const {data,error}=await supabase.rpc("eventora_bulk_delete_registrations",{p_registration_ids:ids});if(error)throw error;
+    if(!data?.success)throw new Error("Bulk deletion was not confirmed by the database.");
+    selectedRegistrationIds.clear();showMessage(data.deleted_count+" registration record(s) permanently deleted.","success");
+    await loadRegistrations();if(canReviewPayments())await loadPaymentQueue();await loadPaymentAudit();
+  } catch(error){showMessage("Bulk delete failed: "+(error.message||"Please try again."),"error");button.disabled=false;button.textContent="Delete selected";}
+}
 async function loadRegistrations() {
   $("#registrationRows").innerHTML = '<tr><td colspan="11" class="empty">Loading records…</td></tr>';
-  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
+  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status";
   const { data, error } = await supabase.from("registrations").select(columns).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
@@ -545,6 +580,9 @@ async function init() {
   $("#search").addEventListener("input", renderRows);
   $("#statusFilter").addEventListener("change", renderRows);
   $("#registrationRows").addEventListener("click", handleTableClick);
+  $("#registrationRows").addEventListener("change", handleRecordSelectionChange);
+  $("#selectAllRecords")?.addEventListener("change", handleSelectAllRecords);
+  $("#bulkDeleteRecords")?.addEventListener("click", handleBulkDelete);
   $("#discussionAdminList")?.addEventListener("click", handleDiscussionClick);
   $("#refreshDiscussion")?.addEventListener("click", loadDiscussion);
   $("#paymentRows")?.addEventListener("click", handlePaymentReview);
