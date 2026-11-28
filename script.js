@@ -620,8 +620,9 @@ function renderPublicComments(items){
  if(!roots.length){host.innerHTML='<p class="muted">No comments yet. Start the discussion with a question.</p>';return;}
  host.innerHTML=roots.map(root=>{
   const replies=items.filter(x=>x.parent_id===root.id);
-  return '<article class="public-comment"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong>'+(root.participant_id?'<span class="comment-participant-id">'+escapeHtml(root.participant_id)+'</span>':'')+'<time>'+escapeHtml(new Date(root.created_at).toLocaleString())+'</time></div><p>'+escapeHtml(root.body)+'</p>'+
-   (replies.length?'<div class="comment-replies">'+replies.map(reply=>'<article class="public-reply"><div class="comment-meta"><strong>'+escapeHtml(reply.author_name)+(reply.author_role==="staff"?' <span class="team-label">EVENTORA TEAM</span>':'')+'</strong><time>'+escapeHtml(new Date(reply.created_at).toLocaleString())+'</time></div><p>'+escapeHtml(reply.body)+'</p></article>').join("")+'</div>':'')+'</article>';
+  const identity=(item)=>'<div class="comment-meta"><strong>'+escapeHtml(item.author_name)+(item.author_role==="staff"?' <span class="team-label">EVENTORA TEAM</span>':'')+'</strong>'+(item.participant_id?'<span class="comment-participant-id">'+escapeHtml(item.participant_id)+'</span>':'')+'<time>'+escapeHtml(new Date(item.created_at).toLocaleString())+'</time></div>';
+  return '<article class="public-comment">'+identity(root)+'<p>'+escapeHtml(root.body)+'</p>'+
+   (replies.length?'<div class="comment-replies">'+replies.map(reply=>'<article class="public-reply">'+identity(reply)+'<p>'+escapeHtml(reply.body)+'</p></article>').join("")+'</div>':'')+'</article>';
  }).join("");
 }
 async function loadPublicComments(){
