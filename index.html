@@ -186,6 +186,11 @@
               <input id="fEmail" name="email" type="email" autocomplete="email" required>
             </div>
             <div class="field">
+              <label for="fPhone">Mobile number <span class="req" aria-hidden="true">*</span></label>
+              <input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})" maxlength="14" required aria-describedby="phoneHelp">
+              <small id="phoneHelp" class="field-help">Enter a valid Bangladesh mobile number. We may call you about your registration.</small>
+            </div>
+            <div class="field">
               <label for="fInstitution">School / College <span class="req" aria-hidden="true">*</span></label>
               <input id="fInstitution" name="institution" type="text" autocomplete="organization" required>
             </div>
