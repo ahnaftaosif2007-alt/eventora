@@ -43,3 +43,7 @@
 .bulk-actions .danger{background:#9b342d;color:#fff;border:0}.bulk-actions .danger:disabled{opacity:.45;cursor:not-allowed}
 .field-help{display:block;margin-top:5px;color:var(--muted);font-size:.78rem;line-height:1.45}
 @media(max-width:640px){.bulk-actions{align-items:flex-start;flex-direction:column}.bulk-actions button{width:100%}}
+
+/* Recently Deleted and contact tracking */
+.table-head-actions{display:flex;gap:8px;flex-wrap:wrap}.trash-panel{margin:0 0 20px;border-color:#e5d6d4}.trash-actions,.contact-status-control{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.trash-actions .button,.contact-status-control button{min-height:34px;padding:7px 10px}.contact-status-control select{min-height:34px;border:1px solid #d8dde6;border-radius:8px;padding:6px;background:#fff;color:var(--ink)}.button.danger{background:#9b342d;color:#fff;border:0}.discussion-admin-actions .danger{background:#9b342d;color:#fff;border:0}.comment-meta .muted{font-size:11px}.trash-panel td{white-space:normal}
+@media(max-width:760px){.table-head-actions{width:100%;display:grid}.table-head-actions button{width:100%}.trash-actions{display:grid}.contact-status-control{display:grid;min-width:150px}.contact-status-control button,.contact-status-control select{width:100%}}
