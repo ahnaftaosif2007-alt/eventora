@@ -6,7 +6,7 @@
   <meta name="description" content="EVENTORA event portal. Explore The Inter-Wing Collegiate Debate Championship, scheduled for 13–14 December 2026.">
   <meta name="theme-color" content="#0a1d3b">
   <title>EVENTORA · Event Discovery &amp; Management</title>
-  <link rel="stylesheet" href="style.css?v=community-identity-20261129">
+  <link rel="stylesheet" href="style.css?v=google-public-discussion-20261129">
 </head>
 <body>
 
@@ -82,10 +82,43 @@
         <div id="homeEventPreview"></div>
       </section>
 
+      <section class="container section-tight home-segment-tags-section" aria-labelledby="homeSegmentsTitle">
+        <div class="home-segment-tags-heading"><p class="eyebrow">EVENT SEGMENTS</p><h2 id="homeSegmentsTitle">Choose what interests you</h2></div>
+        <div class="home-segment-tags" aria-label="Championship segments">
+          <span>AP Debate</span><span>Baroari Debate</span><span>General Knowledge Quiz</span>
+        </div>
+      </section>
+
+      <section class="container section-tight" id="publicDiscussion" aria-labelledby="publicDiscussionTitle">
+        <div class="community-panel public-discussion-home">
+          <div class="section-head">
+            <div><p class="eyebrow">OPEN COMMUNITY</p><h2 id="publicDiscussionTitle">EVENTORA Public Discussion</h2>
+              <p class="section-help">Have a question or suggestion? Everyone can read the discussion. Sign in with Google to comment—event registration is not required.</p>
+            </div>
+          </div>
+          <div id="commentAuthPanel" class="comment-auth-panel">
+            <p>Continue with your Google account. Your Google profile name will appear with your comment.</p>
+            <button class="btn btn-gold" id="googleCommentSignIn" type="button">Continue with Google</button>
+          </div>
+          <div id="commentComposer" class="comment-composer" hidden>
+            <div class="comment-signed-in-line"><strong id="commentSignedInName">Google user</strong><span>Signed in with Google</span><button class="text-link" id="googleCommentSignOut" type="button">Sign out</button></div>
+            <form id="publicCommentForm" class="form">
+              <div class="field"><label for="publicCommentBody">Your Question / Comment</label><textarea id="publicCommentBody" required minlength="2" maxlength="1200" rows="3" placeholder="Write your question or comment…"></textarea></div>
+              <div class="hp-field" aria-hidden="true"><label for="commentWebsite">Leave empty</label><input id="commentWebsite" tabindex="-1" autocomplete="off"></div>
+              <button class="btn btn-gold" id="publicCommentSubmit" type="submit">Post Comment</button>
+              <p id="publicCommentMessage" class="note" role="status" aria-live="polite" hidden></p>
+            </form>
+          </div>
+          <div class="discussion-toolbar"><strong>Recent discussion</strong><button id="refreshPublicComments" class="btn btn-ghost btn-small" type="button">Refresh</button></div>
+          <div id="publicCommentsList" class="public-comments" aria-live="polite"><p class="muted">Loading discussion…</p></div>
+        </div>
+      </section>
+
+
       <section class="container section-tight">
         <div class="home-support-panel">
           <div><p class="eyebrow">PARTICIPANT HELP DESK</p><h2>Need an update or have a question?</h2><p>Check your registration decision or ask the EVENTORA team in the public discussion.</p></div>
-          <div class="home-support-actions"><a class="btn btn-gold" href="#community">Check Status</a><a class="btn btn-ghost" href="#community">Join Discussion</a></div>
+          <div class="home-support-actions"><a class="btn btn-gold" href="#community">Check Status</a></div>
         </div>
       </section>
 
@@ -362,7 +395,7 @@
     </section>
 
     <section class="view" data-view="community" id="view-community" hidden>
-      <div class="container page-head"><p class="eyebrow">Participant services</p><h1>Registration Status &amp; Community Portal</h1><p>Check your registration decision any time, or ask a question in the public EVENTORA discussion.</p></div>
+      <div class="container page-head"><p class="eyebrow">Participant services</p><h1>Registration Status</h1><p>Check your registration decision privately using your registration reference and registered email address.</p></div>
       <div class="container narrow section-tight">
         <section class="community-panel">
           <p class="eyebrow">PRIVATE STATUS LOOKUP</p><h2>Check your registration status</h2>
@@ -373,20 +406,7 @@
             <button class="btn btn-gold" type="submit">Check Status</button>
           </form><div id="statusLookupResult" class="status-result" role="status" aria-live="polite" hidden></div>
         </section>
-        <section class="community-panel">
-          <p class="eyebrow">PUBLIC DISCUSSION</p><h2>EVENTORA Community</h2>
-          <p class="section-help">Approved participants can post or reply using their Registration Reference, registered email and individual Participant ID. Their verified name and ID will be visible publicly. Do not share phone numbers, passwords, OTPs or private information.</p>
-          <form id="publicCommentForm" class="form">
-            <div class="field"><label for="communityReference">Registration Reference</label><input id="communityReference" required minlength="6" autocomplete="off" placeholder="Your EVENTORA reference"></div>
-            <div class="field"><label for="communityEmail">Registered Email Address</label><input id="communityEmail" type="email" required autocomplete="email" placeholder="Email used during registration"></div>
-            <div class="field"><label for="communityParticipantId">Participant ID</label><input id="communityParticipantId" required autocomplete="off" placeholder="Your issued Participant ID"></div>
-            <div class="field"><label for="publicCommentBody">Your Question / Comment</label><textarea id="publicCommentBody" required minlength="2" maxlength="1200" rows="3" placeholder="Write your question or comment…"></textarea></div>
-            <div class="hp-field" aria-hidden="true"><label for="commentWebsite">Leave empty</label><input id="commentWebsite" tabindex="-1" autocomplete="off"></div>
-            <button class="btn btn-gold" type="submit">Post Comment</button><p id="publicCommentMessage" class="note" role="status" aria-live="polite" hidden></p>
-          </form>
-          <div class="discussion-toolbar"><strong>Recent discussion</strong><button id="refreshPublicComments" class="btn btn-ghost btn-small" type="button">Refresh</button></div>
-          <div id="publicCommentsList" class="public-comments" aria-live="polite"><p class="muted">Loading discussion…</p></div>
-        </section>
+
       </div>
     </section>
 
@@ -487,7 +507,8 @@
   </footer>
 
   <script src="config.js"></script>
-  <script src="script.js?v=community-identity-20261129"></script>
+  <script src="script.js?v=google-public-discussion-20261129"></script>
+  <script type="module" src="community-auth.js?v=google-public-discussion-20261129"></script>
   <script>
     // Lightweight route fallback: keeps pages accessible if an optional app script fails.
     (function () {
