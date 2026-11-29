@@ -597,21 +597,6 @@ async function handleTableClick(event) {
     return;
   }
   if (currentRole !== "main_admin") return;
-  const emailButton = event.target.closest("[data-send-email-id]");
-  if (emailButton) {
-    emailButton.disabled = true;
-    try {
-      const { data, error } = await supabase.functions.invoke("eventora-send-email", { body: { action: "decision_email", registration_id: emailButton.dataset.sendEmailId } });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      showMessage("Decision email sent successfully.", "success");
-      await loadRegistrations();
-    } catch (error) {
-      showMessage("Email could not be sent: " + (error.message || "Check the email service configuration."), "error");
-      emailButton.disabled = false;
-    }
-    return;
-  }
   const deleteButton = event.target.closest("[data-delete-id]");
   if (deleteButton) {
     const id = deleteButton.dataset.deleteId;
