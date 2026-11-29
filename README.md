@@ -14,7 +14,7 @@ EVENTORA is a free event information and organizer portal built with HTML, CSS, 
 **Dates:** 13–14 December 2026  
 **Organisers:** Preparatorian Debating Club of Bangla Version Boys Wing and MPSC Debate Club of Bangla Version Girls Wing.
 
-The public site currently provides event information and a fee preview. In preview mode, only division and segment selection are interactive; participant detail fields and registration submission are disabled. Registration and payment submission remain intentionally closed until launch approval and confirmed payment instructions are in place. Do not announce registration as open until institutional approval, official contact details, participant privacy information, and confirmed payment instructions are in place.
+The public site accepts registration submissions for the Inter-Wing Collegiate Debate Championship. Registration data is submitted to Supabase through a validated server-side function and appears in the restricted organizer dashboard for manual review. Participants can check their decision privately using their registration reference and registered email. Email notifications are deferred; organisers will contact participants manually. Payment verification remains a separate manual organiser workflow. Use only genuine participant information with the participant's permission.
 
 ## Project structure
 
