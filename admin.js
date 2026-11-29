@@ -533,14 +533,14 @@ async function saveStaffRole(event) {
 
 async function loadDiscussion() {
  const host=$("#discussionAdminList");if(!host||!supabase)return;host.innerHTML='<p class="muted">Loading public discussion…</p>';
- const {data,error}=await supabase.from("eventora_public_comments").select("id,parent_id,author_name,author_role,participant_id,body,is_hidden,created_at").order("created_at",{ascending:true}).limit(400);
+ const {data,error}=await supabase.from("eventora_public_comments").select("id,parent_id,author_name,author_role,body,is_hidden,created_at").order("created_at",{ascending:true}).limit(400);
  if(error){host.innerHTML='<p class="muted">Could not load discussion: '+escapeHtml(error.message)+'</p>';return;}
  const items=data||[],roots=items.filter(x=>!x.parent_id);
  if(!roots.length){host.innerHTML='<p class="muted">No public comments yet.</p>';return;}
  host.innerHTML=roots.map(root=>{
   const replies=items.filter(x=>x.parent_id===root.id);
-  return '<article class="discussion-admin-item '+(root.is_hidden?'is-hidden':'')+'"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong>'+(root.participant_id?'<span class="muted">'+escapeHtml(root.participant_id)+'</span>':'')+'<time>'+escapeHtml(formatDate(root.created_at))+'</time><span class="pill '+(root.is_hidden?'rejected':'approved')+'">'+(root.is_hidden?'Hidden':'Public')+'</span></div><p>'+escapeHtml(root.body)+'</p>'+
-  replies.map(reply=>'<div class="discussion-admin-reply"><div class="comment-meta"><strong>'+escapeHtml(reply.author_name)+'</strong>'+(reply.participant_id?'<span class="muted">'+escapeHtml(reply.participant_id)+'</span>':'')+'<time>'+escapeHtml(formatDate(reply.created_at))+'</time></div><p>'+escapeHtml(reply.body)+'</p><button class="button danger" type="button" data-discussion-delete="'+escapeHtml(reply.id)+'">Delete reply</button></div>').join('')+
+  return '<article class="discussion-admin-item '+(root.is_hidden?'is-hidden':'')+'"><div class="comment-meta"><strong>'+escapeHtml(root.author_name)+'</strong>'+'<time>'+escapeHtml(formatDate(root.created_at))+'</time><span class="pill '+(root.is_hidden?'rejected':'approved')+'">'+(root.is_hidden?'Hidden':'Public')+'</span></div><p>'+escapeHtml(root.body)+'</p>'+
+  replies.map(reply=>'<div class="discussion-admin-reply"><div class="comment-meta"><strong>'+escapeHtml(reply.author_name)+'</strong>'+'<time>'+escapeHtml(formatDate(reply.created_at))+'</time></div><p>'+escapeHtml(reply.body)+'</p><button class="button danger" type="button" data-discussion-delete="'+escapeHtml(reply.id)+'">Delete reply</button></div>').join('')+
   '<div class="discussion-admin-actions"><input type="text" maxlength="1200" placeholder="Reply publicly to this comment…" data-discussion-reply-input="'+escapeHtml(root.id)+'"><button class="button primary" type="button" data-discussion-reply="'+escapeHtml(root.id)+'">Reply</button><button class="button secondary" type="button" data-discussion-hide="'+escapeHtml(root.id)+'" data-hidden="'+String(root.is_hidden)+'">'+(root.is_hidden?'Restore':'Hide')+'</button><button class="button danger" type="button" data-discussion-delete="'+escapeHtml(root.id)+'">Delete</button></div></article>';
  }).join('');
 }
