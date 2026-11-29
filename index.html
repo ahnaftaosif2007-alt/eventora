@@ -79,6 +79,47 @@
         <div class="grid" id="featuredGrid"></div>
       </div>
 
+      <div class="container section section-tight" aria-labelledby="homeSegmentsTitle">
+        <div class="section-head">
+          <div><p class="eyebrow">The championship</p><h2 id="homeSegmentsTitle">Explore the segments</h2></div>
+          <a href="#events" class="text-link">Event details</a>
+        </div>
+        <div class="home-segment-tags" aria-label="Championship segments">
+          <span>AP Debate</span><span>Debate IQ Quiz</span><span>Movie Quiz</span>
+          <span>Mystery Case Challenge</span><span>Creative Arguments</span>
+          <span>This or That</span><span>Extempore Speech</span><span>Baroari Debate</span>
+        </div>
+      </div>
+
+      <section class="container section section-tight public-comments-section" id="publicComments" aria-labelledby="publicCommentsTitle">
+        <div class="section-head">
+          <div><p class="eyebrow">Community conversation</p><h2 id="publicCommentsTitle">Public comments</h2>
+            <p class="section-intro">Share a question, thought or suggestion about EVENTORA. Everyone can read the discussion.</p>
+          </div>
+          <span class="comment-count" id="commentCount">Loading…</span>
+        </div>
+        <div class="comment-auth-panel" id="commentAuth">
+          <p>Sign in with your Google account to join the conversation. You do not need to register for an event.</p>
+          <button class="btn btn-gold" id="googleCommentSignIn" type="button">Continue with Google</button>
+        </div>
+        <div class="comment-signed-in" id="commentSignedIn" hidden>
+          <div class="comment-user-line"><span class="comment-avatar" id="commentAvatar">G</span>
+            <span>Signed in as <strong id="commentUserName">Google user</strong></span>
+            <button class="text-link" id="commentSignOut" type="button">Sign out</button>
+          </div>
+          <form id="publicCommentForm" class="public-comment-form">
+            <label class="sr-only" for="publicCommentInput">Write a public comment</label>
+            <textarea id="publicCommentInput" maxlength="1200" rows="3" placeholder="Write your comment…" required></textarea>
+            <div class="comment-form-foot"><span>Up to 1,200 characters</span><button class="btn btn-gold" type="submit">Post comment</button></div>
+          </form>
+        </div>
+        <p class="comment-status" id="commentStatus" role="status" aria-live="polite"></p>
+        <div class="public-comment-list" id="publicCommentList" aria-live="polite">
+          <p class="comment-empty">Loading the discussion…</p>
+        </div>
+      </section>
+
+
       <div class="container section section-tight">
         <div class="section-head">
           <div>
@@ -495,5 +536,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script type="module" src="public-comments.js"></script>
 </body>
 </html>
