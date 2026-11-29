@@ -93,12 +93,23 @@ function detailList(r) {
   const team = data.team || {};
   const lines = [
     ["Division", r.division || data.division || "—"],
+    ["Class", data.className ? "Class " + data.className : ""],
+    ["Section", data.section],
+    ["Student ID", data.studentId],
+    ["Club affiliation", data.club === "boys" ? "Preparatory Debating Club (Boys Wing)" : data.club === "girls" ? "MPSC Debate Club (Girls Wing)" : "None"],
     ["Selected segments", (r.selected_segments || data.segments || []).join(", ") || "—"],
     ["AP team name", team.teamName],
     ["AP member 2", team.member2],
     ["AP member 2 institution", team.member2Institution],
+    ["AP member 2 class", team.member2Class],
+    ["AP member 2 section", team.member2Section],
+    ["AP member 2 student ID", team.member2Id],
     ["AP member 3", team.member3],
-    ["AP member 3 institution", team.member3Institution]
+    ["AP member 3 institution", team.member3Institution],
+    ["AP member 3 class", team.member3Class],
+    ["AP member 3 section", team.member3Section],
+    ["AP member 3 student ID", team.member3Id],
+    ["Mystery Case partner", team.mysteryMate]
   ].filter(([, value]) => value !== undefined && value !== null && value !== "");
   return lines.map(([label, value]) =>
     '<div class="registration-detail-line"><strong>' + escapeHtml(label) + ':</strong> ' + escapeHtml(value) + '</div>'
