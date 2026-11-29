@@ -1223,3 +1223,26 @@ input:focus, select:focus, textarea:focus {
 .comment-participant-id{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;background:#edf1f7;color:#314866;font-size:11px;font-weight:700;letter-spacing:.02em}
 
 .comment-reply-action{margin-top:8px;border:0;background:transparent;color:#8a6a17;font:600 12px 'DM Sans',sans-serif;cursor:pointer;padding:4px 0}.comment-reply-action:hover{text-decoration:underline}
+
+
+/* Google-authenticated public discussion on the home page */
+.home-segment-tags-section{padding-top:18px}
+.home-segment-tags-heading{margin-bottom:14px}
+.home-segment-tags-heading h2{margin:0;color:var(--navy-900);font-family:var(--serif);font-size:1.65rem}
+.home-segment-tags{display:flex;flex-wrap:wrap;gap:10px}
+.home-segment-tags span{display:inline-flex;align-items:center;padding:9px 15px;border-radius:999px;border:1px solid rgba(201,162,39,.5);background:#fff;color:var(--navy-800);font-size:.88rem;font-weight:700}
+.public-discussion-home{margin-top:16px}
+.public-discussion-home .section-head{margin-bottom:18px}
+.public-discussion-home .section-help{max-width:65ch;margin-top:8px}
+.comment-auth-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.comment-auth-panel p{margin:0;color:var(--muted);max-width:60ch}
+.comment-composer{padding:16px 18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.comment-signed-in-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--muted);font-size:.88rem}
+.comment-signed-in-line strong{color:var(--navy-900)}
+.comment-signed-in-line .text-link{margin-left:auto;border:0;background:none;cursor:pointer}
+.comment-composer .form{padding:0;box-shadow:none;border:0}
+.comment-composer .field{margin:0}
+.comment-composer textarea{width:100%;min-height:88px;resize:vertical}
+.comment-composer .form .btn{justify-self:start}
+.comment-composer #publicCommentMessage{margin:0}
+@media(max-width:640px){.comment-auth-panel{align-items:stretch}.comment-auth-panel .btn{width:100%}.comment-composer .form .btn{width:100%}}
