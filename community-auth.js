@@ -62,7 +62,16 @@ async function submitComment(event) {
     showMessage("Your comment has been published.");
     window.dispatchEvent(new Event("eventora:refresh-discussion"));
   } catch (error) {
-    showMessage(error.message || "Could not post your comment.", true);
+    let message = error.message || "Could not post your comment.";
+    // Supabase FunctionsHttpError keeps the Edge Function response in error.context.
+    try {
+      const response = error.context;
+      if (response && typeof response.json === "function") {
+        const payload = await response.clone().json();
+        if (payload?.error) message = payload.error;
+      }
+    } catch { /* retain the original error message */ }
+    showMessage(message, true);
   } finally {
     button.disabled = false;
   }
