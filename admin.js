@@ -783,6 +783,11 @@ async function init() {
   $("#paymentRows")?.addEventListener("click", handlePaymentReview);
   $("#refreshPayments")?.addEventListener("click", loadPaymentQueue);
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
+  $("#quizSettingsForm")?.addEventListener("submit", saveQuizSettings);
+  $("#quizQuestionForm")?.addEventListener("submit", addQuizQuestion);
+  $("#quizQuestionRows")?.addEventListener("click", handleQuizQuestionAction);
+  $("#quizQuestionRows")?.addEventListener("change", handleQuizQuestionAction);
+  $("#refreshQuizResults")?.addEventListener("click", loadQuizResults);
   $("#staffRoleForm")?.addEventListener("submit", saveStaffRole);
   if (window.location.hash === "#staff-signup") {
     const signup = $("#staffSignupDetails");
