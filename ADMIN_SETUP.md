@@ -35,9 +35,9 @@ Never put a Supabase secret/service-role key, database password, Resend API key,
 1. Open the organizer dashboard and sign in with the Main Admin account.
 2. Only users with an active role in `eventora_user_roles` can access the dashboard.
 3. New staff can create an account, verify their email, and submit an access request from the dashboard.
-4. Main Admin reviews applications and assigns either General Staff or Payment Verifier access.
-5. The database enforces a maximum of two active non-admin staff accounts in total. Main Admin access is separate.
-6. Main Admin controls participant decisions, staff roles, Trash restoration, and permanent deletion. Payment Verifiers can review payment claims.
+4. Main Admin approves up to two active General Staff accounts. Together with the Main Admin, this is the three-person organiser workflow.
+5. Keep both additional accounts on the General Staff role for the planned setup. Main Admin retains registration approval/rejection, payment verification, pricing, staff access, Trash restoration and permanent deletion.
+6. The live database enforces a maximum of two active non-admin staff accounts in total. The Main Admin account is separate. Do not create extra staff accounts for routine operations.
 
 Do not share the Main Admin password. Use individual accounts and disable access when a staff member no longer needs it.
 
