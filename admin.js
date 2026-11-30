@@ -278,7 +278,7 @@ async function handleBulkDelete() {
 async function loadRegistrations() {
   $("#registrationRows").innerHTML = '<tr><td colspan="13" class="empty">Loading records…</td></tr>';
   const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status,contact_status";
-  const { data, error } = await supabase.from("registrations").select(columns).is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
+  const { data, error } = await supabase.from("registrations").select(columns).eq("is_test", false).is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
     $("#registrationRows").innerHTML = '<tr><td colspan="13" class="empty">Unable to load records. Check the database setup and access policies.</td></tr>';
