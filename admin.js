@@ -707,6 +707,8 @@ async function handleQuizQuestionAction(event){
 }
 async function loadQuizResults(){
  if(currentRole!=="main_admin")return;
+ const {error:finalizeError}=await supabase.rpc("eventora_quiz_finalize_expired");
+ if(finalizeError){showMessage("Could not finalize expired attempts: "+finalizeError.message,"error");return;}
  const body=$("#quizResultRows");if(!body)return;
  const {data:attempts,error}=await supabase.from("eventora_quiz_attempts").select("id,registration_id,started_at,ends_at,submitted_at,status,score").order("score",{ascending:false,nullsFirst:false}).order("submitted_at",{ascending:true});
  if(error){body.innerHTML='<tr><td colspan="8" class="empty">Unable to load results.</td></tr>';showMessage("Quiz results: "+error.message,"error");return;}
