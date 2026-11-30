@@ -703,7 +703,7 @@ async function handleQuizQuestionAction(event){
  const del=event.target.closest("[data-quiz-delete]");
  if(del){if(!confirm("Delete this question? Existing answers for this question will also be removed."))return;const {error}=await supabase.from("eventora_quiz_questions").delete().eq("id",del.dataset.quizDelete);if(error){showMessage(error.message,"error");return;}await loadQuizQuestions();return;}
  const toggle=event.target.closest("[data-quiz-toggle]");
- if(toggle){const {error}=await supabase.from("eventora_quiz_questions").update({is_active:toggle.checked,updated_at:new Date().toISOString()}).eq("id",toggle.dataset.quizToggle);if(error){showMessage(error.message,"error");toggle.checked=!toggle.checked;return;}await loadQuizQuestions();}
+ if(toggle && event.type==="change"){const {error}=await supabase.from("eventora_quiz_questions").update({is_active:toggle.checked,updated_at:new Date().toISOString()}).eq("id",toggle.dataset.quizToggle);if(error){showMessage(error.message,"error");toggle.checked=!toggle.checked;return;}await loadQuizQuestions();}
 }
 async function loadQuizResults(){
  if(currentRole!=="main_admin")return;
