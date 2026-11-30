@@ -20,7 +20,7 @@ EVENTORA is a public event information and registration portal built with HTML, 
 - **Baroari Debate:** Class 5–12; ৳100 per debater. One round; 3-minute speech.
 - **General Knowledge Quiz:** Class 5–12; ৳50 per competitor. School students participate online; college students in Class 11–12 participate offline. 20 MCQs, one round.
 
-There is no club membership fee, club discount, or early-bird discount for this event. One segment is submitted per registration; participants registering for more than one segment should submit a separate form for each segment.
+There is no club membership fee, club discount, or early-bird discount for this event. Participants may select multiple segments in one registration; the fixed fees are added together. AP team details are required whenever AP Debate is selected.
 
 ## Registration and payment workflow
 
