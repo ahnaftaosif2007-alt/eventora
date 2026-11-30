@@ -186,12 +186,11 @@
       </div>
       <div class="container narrow section-tight">
         <form class="form" id="registerForm" novalidate>
-          <div class="field"><label for="fSegment">Choose a segment *</label><select id="fSegment" name="segments" required>
-            <option value="">Choose segment…</option>
-            <option value="Asian Parliamentary Debate">Asian Parliamentary Debate · College only · ৳1,050/team</option>
-            <option value="Baroari Debate">Baroari Debate · Class 5–12 · ৳100/debater</option>
-            <option value="General Knowledge Quiz">General Knowledge Quiz · Class 5–12 · ৳50/competitor</option>
-          </select></div>
+          <fieldset class="form-section segment-picker"><legend>Choose your segment(s) *</legend><p class="section-help">You may register for more than one segment in the same form. Fees are added together.</p><div class="segment-options">
+            <label class="segment-option"><input type="checkbox" name="segments" value="Asian Parliamentary Debate"><span><strong>Asian Parliamentary Debate</strong><small>College students only · 8 team slots · ৳1,050/team</small></span></label>
+            <label class="segment-option"><input type="checkbox" name="segments" value="Baroari Debate"><span><strong>Baroari Debate</strong><small>Class 5–12 · One 3-minute speech · ৳100/debater</small></span></label>
+            <label class="segment-option"><input type="checkbox" name="segments" value="General Knowledge Quiz"><span><strong>General Knowledge Quiz</strong><small>Class 5–12 · 20 MCQs · ৳50/competitor</small></span></label>
+          </div></fieldset>
           <p class="section-help" id="segmentHelp">Choose one segment per registration. If you want to join multiple segments, submit a separate form for each.</p>
           <div class="form-section"><h2>Participant details</h2>
             <div class="field"><label for="fName">Full name *</label><input id="fName" name="name" type="text" autocomplete="name" minlength="2" maxlength="120" required></div>
