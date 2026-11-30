@@ -1,68 +1,80 @@
-# EVENTORA — Admin dashboard setup
+# EVENTORA — Production organizer guide
 
-This branch package adds a restricted organizer console at `admin.html`. It uses Supabase Auth for sign-in and PostgreSQL Row Level Security (RLS) to protect records.
+This guide describes the current Agnibina production setup. The public website is a static HTML/CSS/JavaScript frontend. Supabase provides Auth, PostgreSQL, Row Level Security (RLS), and the server-side registration/payment functions.
 
-## 1. Create your Supabase project
-1. Open https://supabase.com/dashboard and create a new project.
-2. Wait until the project is ready.
-3. In Project Settings → API Keys, copy the Project URL and the Publishable key (`sb_publishable_...`).
+## Live event configuration
 
-Only the Project URL and publishable key belong in the browser. Never place a Secret key, legacy `service_role` key, database password or private credential in this repository.
+**AGNIBINA – INTER-WING DEBATE COMPETITION 2026**  
+**Dates:** 13–14 December 2026  
+**Venue:** Mohammadpur Preparatory School & College, Boys’ Wing campus. The exact hall/room and session timetable must be confirmed by the organisers.
 
-## 2. Create the database
-1. Open SQL Editor → New query.
-2. Copy the complete contents of `supabase/schema.sql` into the editor and click Run.
-3. Confirm that `events`, `registrations` and `eventora_admins` were created.
-4. Run the complete contents of `supabase/pricing_early_bird_migration.sql` as a second query. It creates the pricing tables and Early Bird settings.
-5. Run the complete contents of `supabase/registration_intake_v1.sql` as a third query. It adds structured registration fields, segment-wise authoritative pricing, basic repeat-submission limits, and the secure `submit_eventora_registration` RPC.
-6. In the SQL Editor, verify that the function `submit_eventora_registration(jsonb)` exists before enabling live registration.
-7. Complete Section 3 to create the Main Admin Auth account and add its UUID to `eventora_admins`, then run `supabase/role_based_access_v1.sql`. Existing `eventora_admins` entries are migrated to the `main_admin` role.
-8. Sign in as Main Admin. Create the five staff Auth accounts in Supabase → Authentication → Users. In the dashboard's Staff access management panel, assign two users as `Payment Verifier` and three as `General Staff`. Use each account's Auth User UUID. The database enforces a maximum of two active verifiers and three active general staff.
-9. Staff can read registration records. Only Main Admin can change participant registration status or pricing. Payment verification roles are prepared in the database, but screenshot upload/review is not live until the separate payment evidence and storage workflow is implemented and tested.
+Official segments:
 
-RLS is enabled. Registration rows are not publicly readable or writable. The public registration form remains a demo until the matching client-side integration is deployed and tested. The migration creates the secure database endpoint but does not by itself switch the website form to live mode.
+- **Asian Parliamentary Debate:** College students in Class 11–12 only; maximum 8 teams; ৳1,050/team; three preliminary rounds and a final; constructive 5 minutes, reply 3 minutes.
+- **Baroari Debate:** Class 5–12; ৳100/debater; one round; 3-minute speech.
+- **General Knowledge Quiz:** Class 5–12; ৳50/competitor; school students participate online, college students in Class 11–12 participate offline; 20 MCQs, one round.
 
-## 3. Create your administrator account
-1. Open Authentication → Users in Supabase.
-2. Create/invite the email account that should administer EVENTORA.
-3. Copy that user's UUID.
-4. Run this in SQL Editor, replacing the example UUID with the exact user ID:
+A participant may select multiple segments in one registration. Fees are combined. There are no membership fees, club discounts, or early-bird discounts.
 
-```sql
-insert into public.eventora_admins (user_id)
-values ('PASTE-AUTH-USER-UUID-HERE')
-on conflict (user_id) do nothing;
-```
+## Public links
 
-Only add trusted organizers.
+- Public portal: https://ahnaftaosif2007-alt.github.io/eventora/
+- Organizer dashboard: https://ahnaftaosif2007-alt.github.io/eventora/admin.html
+- Password recovery: https://ahnaftaosif2007-alt.github.io/eventora/reset-password.html
 
-## 4. Configure the website
-1. Copy `config.example.js` to a new file named `config.js`.
-2. Replace the example URL and key with your Supabase Project URL and Publishable key.
-3. Add `config.js` to the branch used to host the site.
+The current GitHub Pages deployment is technically automated. Before promoting fee-based registration, review the hosting provider's acceptable-use policy. GitHub Pages states it is not intended or allowed as free hosting for sites primarily facilitating commercial transactions. A static host such as Cloudflare Pages can provide a `pages.dev` address without purchasing a custom domain. Any hosting account and operational responsibility should be held by an authorised adult organiser.
 
-The URL and publishable key are public browser configuration values. RLS protects the data. Never place a Secret key or service-role key in `config.js`.
+## Browser configuration and secrets
 
-## 5. Test the dashboard
-Open `admin.html` on the deployed site and sign in with the administrator account. The dashboard checks `is_eventora_admin()` before showing records. Accounts not on the allow-list are signed out.
+`config.js` contains only the Supabase project URL and publishable key. These are public browser configuration values; they are not admin credentials.
 
-To test the table, add a sample row through the Supabase Table Editor. Do not use real participant data for testing.
+Never put a Supabase secret/service-role key, database password, Resend API key, OAuth client secret, or other private credential in browser code or the public GitHub repository. Server-only credentials belong in Supabase Edge Function secrets.
 
-## Pricing and Early Bird setup
+## Organizer access
 
-The pricing values are seeded by `supabase/pricing_early_bird_migration.sql`. In the dashboard, the Early Bird deadline can be changed or cleared at any time. The date/time is interpreted in the admin browser's local timezone and stored as a timestamp. The current public registration form does not yet calculate or collect these fees; the migration provides the secured settings and fee schedule for the next registration-flow implementation.
+1. Open the organizer dashboard and sign in with the Main Admin account.
+2. Only users with an active role in `eventora_user_roles` can access the dashboard.
+3. New staff can create an account, verify their email, and submit an access request from the dashboard.
+4. Main Admin reviews applications and assigns either General Staff or Payment Verifier access.
+5. The database enforces a maximum of two active non-admin staff accounts in total. Main Admin access is separate.
+6. Main Admin controls participant decisions, staff roles, Trash restoration, and permanent deletion. Payment Verifiers can review payment claims.
 
-## Current scope
-- Admin sign-in and session persistence: implemented.
-- Role-based access: Main Admin, up to two Payment Verifiers and up to three General Staff; run `supabase/role_based_access_v1.sql` to activate the database rules.
-- Main Admin-only participant status changes, pricing controls and staff role assignment are enforced by database RLS / RPC checks.
-- Staff role assignments are recorded in `eventora_role_audit`.
-- Registration list, search, status filters and status updates: implemented.
-- Pricing schedule and Early Bird deadline controls in the admin dashboard: implemented in this branch; the SQL migration must be run before they can load.
-- Discount rules: 15% club-member discount or 20% Early Bird discount (Early Bird replaces the member discount; they do not stack). Membership fee is ৳100 and is separate from segment fees.
-- The Early Bird deadline is admin-only; the public-facing status function returns only active/inactive, not the date.
-- Event editing, password reset, full participant-action audit history and exports: not yet implemented.
-- Payment screenshot upload and review UI: not yet implemented. The Payment Verifier role and permission check are prepared, but no payment can be approved from the dashboard until the secure screenshot workflow is built and tested.
-- Public registration writes: only through the validating `submit_eventora_registration(jsonb)` RPC; direct anonymous table inserts remain disabled. The website form still needs its client integration and end-to-end testing before real registrations.
+Do not share the Main Admin password. Use individual accounts and disable access when a staff member no longer needs it.
 
-Supabase Auth issues the session JWT. The Supabase client automatically attaches the user's access token to database requests; the application does not manually embed or handle access tokens.
+## Registration and payment workflow
+
+- The public form sends registrations only through `submit_eventora_registration(jsonb)`.
+- The database validates required fields, consent, eligibility, fixed prices, and the 8-team AP capacity. Client-side checks are supplementary; the database is authoritative.
+- Multiple selected segments are stored in one registration and charged at their combined official fees.
+- Participants check status using their registration reference and registered email. The public status response is deliberately limited to the decision and relevant participant ID.
+- Payment claims are submitted separately. Organisers manually compare transaction details with their actual bKash, Nagad, bank, or cash records before verifying a claim. The website does not automatically collect or verify money.
+- Email notifications are currently deferred. Organisers should communicate decisions through their approved contact channel.
+- Test records are marked and excluded from live participant lists. Do not delete historical test/audit records unless the Main Admin has explicitly approved a retention decision.
+
+## Public discussion and Google sign-in
+
+The public discussion allows visitors to read comments. Posting requires a Google-authenticated session. The Edge Function independently validates the bearer token and checks the Google identity before accepting a public comment. Only authorised staff can reply as the EVENTORA team.
+
+If the website hostname changes, update all related settings together:
+
+1. Supabase Authentication → URL Configuration: Site URL and exact Redirect URLs.
+2. Google OAuth provider settings: authorised redirect URI remains the Supabase Auth callback URL; verify the configured client is still valid.
+3. The `eventora-send-email` Edge Function CORS allow-origin value.
+4. Any public links and cache-busting references in the frontend.
+
+Do not use broad wildcard redirect URLs for production.
+
+## Before public promotion
+
+- Confirm the exact venue/room, session times, registration deadline, and official organiser contact details.
+- Verify Supabase Auth email confirmation and password recovery settings.
+- Confirm the Google OAuth provider and exact redirect allowlist.
+- Review Supabase Security Advisor findings and keep RLS enabled on every exposed table.
+- Enable leaked-password protection if the Supabase plan supports it; Supabase currently documents this feature as available on Pro and above.
+- Test registration, combined fees, AP capacity, public status lookup, payment claim submission, staff permissions, Trash restore, and permanent deletion using clearly marked test records in a controlled test process.
+- Test the complete flow on a phone as well as a desktop browser.
+- Keep participant contact data and payment references accessible only to authorised organisers. Collect only information needed for the event, and obtain the appropriate participant/guardian consent before processing student information.
+
+## Important operational boundaries
+
+EVENTORA records registration and payment claims; it is not a payment gateway. No card number, PIN, OTP, wallet password, or banking password should ever be requested from a participant. An adult event organiser should own the hosting, Supabase project, payment accounts, and participant-data responsibilities.
