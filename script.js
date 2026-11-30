@@ -42,7 +42,7 @@ const EVENTS = [
     rules: [
       "Asian Parliamentary Debate: College students only; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final. Constructive speech: 5 minutes; reply speech: 3 minutes.",
       "Baroari Debate: Class 5–12; ৳100 per debater. One round; each speech is 3 minutes.",
-      "General Knowledge Quiz: Class 5–12; ৳50 per competitor. School students (Class 5–12) participate online; college students (Class 11–12) participate offline. 20 MCQs in one round."
+      "General Knowledge Quiz: Class 5–12; ৳50 per competitor. Eligible School and College participants take the 20-MCQ exam online."
     ]
   },
   // Only confirmed public event listings appear here. Add future events after their details are approved.
@@ -204,7 +204,7 @@ function renderHomeEventPreview() {
   const segmentRows = [
     ["Asian Parliamentary Debate", "College students only · 8 team slots", "৳1,050 / team"],
     ["Baroari Debate", "Class 5–12 · 3-minute speech", "৳100 / debater"],
-    ["General Knowledge Quiz", "School: online · College XI–XII: offline", "৳50 / competitor"]
+    ["General Knowledge Quiz", "School & College: online · Class 5–12", "৳50 / competitor"]
   ];
   const segmentHtml = segmentRows.map(([name, format, fee]) => `
     <li class="home-segment-row"><span class="home-segment-name">${escapeHtml(name)}<small>${escapeHtml(format)}</small></span><strong>${escapeHtml(fee)}</strong></li>`).join("");
@@ -481,7 +481,7 @@ function setupRegistrationForm() {
       return;
     }
     if (segments.includes("General Knowledge Quiz") && institutionType === "COLLEGE" && !["11","12"].includes(classValue)) {
-      errorBox.textContent = "The offline General Knowledge Quiz is for college students in Class 11–12 only.";
+      errorBox.textContent = "The online General Knowledge Quiz is available to eligible School and College students.";
       errorBox.hidden = false;
       return;
     }
