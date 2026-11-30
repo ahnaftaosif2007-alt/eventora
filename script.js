@@ -409,18 +409,18 @@ function updateRegistrationFields() {
   const hasQuiz = selected.includes("General Knowledge Quiz");
   setFieldsetActive("apTeamFields", hasAP);
 
-  const mode = hasQuiz ? (institutionType === "SCHOOL" ? "online" : institutionType === "COLLEGE" ? "offline" : "") : "";
+  const mode = hasQuiz ? (["SCHOOL","COLLEGE"].includes(institutionType) ? "online" : "") : "";
   $("#fParticipationMode").value = mode;
   const modeNote = $("#participationModeNote");
   if (modeNote) {
     modeNote.textContent = hasQuiz
-      ? (mode === "online" ? "Your school-student quiz registration will be recorded as online." : mode === "offline" ? "Your college-student quiz registration will be recorded as offline." : "Choose your institution type. School students participate online; college students (Class 11–12) participate offline.")
-      : "For the General Knowledge Quiz, school students (Class 5–12) participate online and college students (Class 11–12) participate offline.";
+      ? (mode === "online" ? "Your quiz registration will be recorded as online." : "Choose your institution type to continue.")
+      : "All eligible School and College participants take the General Knowledge Quiz online.";
   }
   const note = $("#segmentHelp");
   if (note) {
     if (hasAP) note.textContent = "AP Debate is for college students in Class 11–12 only. Complete the three-member team details below.";
-    else if (hasQuiz) note.textContent = "GK Quiz: 20 MCQs in one round. School students participate online; college students in Class 11–12 participate offline.";
+    else if (hasQuiz) note.textContent = "GK Quiz: 20 MCQs in one online round for eligible School and College participants.";
     else if (selected.includes("Baroari Debate")) note.textContent = "Baroari Debate is open to Class 5–12. One round; each speech is 3 minutes.";
     else note.textContent = "You may select one or more segments. Fees are added together.";
   }
