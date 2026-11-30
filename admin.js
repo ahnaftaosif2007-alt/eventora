@@ -24,6 +24,7 @@ function showDashboard(email) {
   $("#paymentAuditPanel").hidden = !isMain;
   $("#recentlyDeletedToggle").hidden = !isMain;
   $("#recentlyDeletedPanel").hidden = true;
+  $("#recentlyDeletedToggle").setAttribute("aria-expanded", "false");
 }
 async function isAdministrator() {
   const { data, error } = await supabase.rpc("is_eventora_admin");
@@ -71,7 +72,6 @@ async function guardSession() {
   showDashboard(session.user.email || "Administrator");
   await loadRegistrations();
   await loadDiscussion();
-  if (currentRole === "main_admin") await loadTrash();
   if (["main_admin", "payment_verifier"].includes(currentRole)) await loadPaymentQueue();
   if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); await loadPaymentAudit(); }
 }
@@ -271,8 +271,8 @@ async function handleBulkDelete() {
   try {
     const {data,error}=await supabase.rpc("eventora_bulk_delete_registrations",{p_registration_ids:ids});if(error)throw error;
     if(!data?.success)throw new Error("Bulk deletion was not confirmed by the database.");
-    selectedRegistrationIds.clear();showMessage(data.deleted_count+" registration record(s) moved to Recently Deleted.","success");
-    await loadRegistrations(); await loadTrash();if(canReviewPayments())await loadPaymentQueue();await loadPaymentAudit();
+    selectedRegistrationIds.clear();showMessage(data.deleted_count+" registration record(s) deleted.","success");
+    await loadRegistrations();if(!$("#recentlyDeletedPanel").hidden)await loadTrash();if(canReviewPayments())await loadPaymentQueue();await loadPaymentAudit();
   } catch(error){showMessage("Bulk delete failed: "+(error.message||"Please try again."),"error");button.disabled=false;button.textContent="Delete selected";}
 }
 async function loadRegistrations() {
@@ -296,6 +296,7 @@ async function loadTrash() {
   body.innerHTML = '<tr><td colspan="5" class="empty">Loading Recently Deleted…</td></tr>';
   const { data, error } = await supabase.from("registrations")
     .select("id,reference,participant_name,email,status,deleted_at")
+    .eq("is_test", false)
     .not("deleted_at", "is", null)
     .order("deleted_at", { ascending: false }).limit(500);
   if (error) {
@@ -605,8 +606,8 @@ async function handleTableClick(event) {
     try {
       const { data, error } = await supabase.rpc("eventora_delete_registration", { p_registration_id: id });
       if (error) throw error;
-      showMessage("Registration " + data.reference + " moved to Recently Deleted.", "success");
-      await loadRegistrations(); await loadTrash();
+      showMessage("Registration " + data.reference + " deleted.", "success");
+      await loadRegistrations(); if (!$("#recentlyDeletedPanel").hidden) await loadTrash();
       if (canReviewPayments()) await loadPaymentQueue();
       if (currentRole === "main_admin") await loadPaymentAudit();
     } catch (error) {
@@ -669,7 +670,26 @@ async function init() {
   $("#bulkDeleteRecords")?.addEventListener("click", handleBulkDelete);
   $("#discussionAdminList")?.addEventListener("click", handleDiscussionClick);
   $("#refreshDiscussion")?.addEventListener("click", loadDiscussion);
-  $("#recentlyDeletedToggle")?.addEventListener("click", () => { const panel=$("#recentlyDeletedPanel"); const opening=panel.hidden; panel.hidden=!opening; $("#recentlyDeletedToggle").setAttribute("aria-expanded",String(opening)); if(opening)loadTrash(); });
+  const openTrash = () => {
+    if (currentRole !== "main_admin") return;
+    $("#recentlyDeletedPanel").hidden = false;
+    $("#recentlyDeletedToggle").setAttribute("aria-expanded", "true");
+    loadTrash();
+    $("#closeTrash")?.focus();
+  };
+  const closeTrash = () => {
+    $("#recentlyDeletedPanel").hidden = true;
+    $("#recentlyDeletedToggle").setAttribute("aria-expanded", "false");
+    $("#recentlyDeletedToggle")?.focus();
+  };
+  $("#recentlyDeletedToggle")?.addEventListener("click", openTrash);
+  $("#closeTrash")?.addEventListener("click", closeTrash);
+  $("#recentlyDeletedPanel")?.addEventListener("click", event => {
+    if (event.target === $("#recentlyDeletedPanel")) closeTrash();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("#recentlyDeletedPanel").hidden) closeTrash();
+  });
   $("#refreshTrash")?.addEventListener("click", loadTrash);
   $("#trashRows")?.addEventListener("click", handleTrashClick);
   $("#paymentRows")?.addEventListener("click", handlePaymentReview);
