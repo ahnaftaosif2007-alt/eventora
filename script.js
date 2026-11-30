@@ -401,12 +401,6 @@ function updateRegistrationFields() {
   const classValue = $("#fClass")?.value || "";
   const isCollegeSenior = institutionType === "COLLEGE" && ["11","12"].includes(classValue);
   const apOption = $('input[name="segments"][value="Asian Parliamentary Debate"]');
-  const quizOption = $('input[name="segments"][value="General Knowledge Quiz"]');
-  const quizEligible = institutionType === "SCHOOL" || (institutionType === "COLLEGE" && ["11","12"].includes(classValue));
-  if (quizOption) {
-    quizOption.disabled = !quizEligible;
-    if (quizOption.disabled) quizOption.checked = false;
-  }
   if (apOption) apOption.disabled = !isCollegeSenior || apSlotsRemaining <= 0;
   if (apOption?.disabled) apOption.checked = false;
 
@@ -415,18 +409,18 @@ function updateRegistrationFields() {
   const hasQuiz = selected.includes("General Knowledge Quiz");
   setFieldsetActive("apTeamFields", hasAP);
 
-  const mode = hasQuiz ? (["SCHOOL","COLLEGE"].includes(institutionType) ? "online" : "") : "";
+  const mode = "";
   $("#fParticipationMode").value = mode;
   const modeNote = $("#participationModeNote");
   if (modeNote) {
     modeNote.textContent = hasQuiz
-      ? (mode === "online" ? "Your quiz registration will be recorded as online." : "Choose your institution type to continue.")
-      : "All eligible School and College participants take the General Knowledge Quiz online.";
+      ? "GK Quiz registration is open to all School and College participants. Online and offline exams will be recorded separately."
+      : "GK Quiz is open to all participants. You may select it along with other segments.";
   }
   const note = $("#segmentHelp");
   if (note) {
     if (hasAP) note.textContent = "AP Debate is for college students in Class 11–12 only. Complete the three-member team details below.";
-    else if (hasQuiz) note.textContent = "GK Quiz: 20 MCQs in one online round for eligible School and College participants.";
+    else if (hasQuiz) note.textContent = "GK Quiz is open to all participants. Online and offline exams will have separate records.";
     else if (selected.includes("Baroari Debate")) note.textContent = "Baroari Debate is open to Class 5–12. One round; each speech is 3 minutes.";
     else note.textContent = "You may select one or more segments. Fees are added together.";
   }
@@ -483,11 +477,6 @@ function setupRegistrationForm() {
     }
     if (segments.includes("Asian Parliamentary Debate") && !(institutionType === "COLLEGE" && ["11","12"].includes(classValue))) {
       errorBox.textContent = "Asian Parliamentary Debate is for college students in Class 11–12 only.";
-      errorBox.hidden = false;
-      return;
-    }
-    if (segments.includes("General Knowledge Quiz") && institutionType === "COLLEGE" && !["11","12"].includes(classValue)) {
-      errorBox.textContent = "The online General Knowledge Quiz is available to eligible School and College students.";
       errorBox.hidden = false;
       return;
     }
