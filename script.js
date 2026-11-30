@@ -609,11 +609,10 @@ async function loadPublicComments(triggerButton=null){
 function setupCommunity(){
  $("#statusLookupForm")?.addEventListener("submit",lookupRegistrationStatus);
  // Delegation remains active even if the discussion section is rerendered.
- document.addEventListener("click",(event)=>{
-  const button=event.target.closest("#refreshPublicComments");
-  if(!button)return;
+ const refreshButton=$("#refreshPublicComments");
+ if(refreshButton) refreshButton.addEventListener("click",(event)=>{
   event.preventDefault();
-  loadPublicComments(button);
+  loadPublicComments(refreshButton);
  });
  window.addEventListener("eventora:refresh-discussion",()=>loadPublicComments());
 }
