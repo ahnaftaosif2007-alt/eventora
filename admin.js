@@ -696,6 +696,13 @@ async function init() {
   $("#refreshPayments")?.addEventListener("click", loadPaymentQueue);
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
   $("#staffRoleForm")?.addEventListener("submit", saveStaffRole);
+  if (window.location.hash === "#staff-signup") {
+    const signup = $("#staffSignupDetails");
+    if (signup) {
+      signup.open = true;
+      signup.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
   $("#staffSignupForm")?.addEventListener("submit", handleStaffSignup);
   $("#staffOtpForm")?.addEventListener("submit", handleStaffOtp);
   $("#staffRequestForm")?.addEventListener("submit", handleStaffRequest);
