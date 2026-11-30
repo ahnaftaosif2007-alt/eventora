@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const config=window.EVENTORA_SUPABASE;
 const supabase=config?.url&&config?.publishableKey?createClient(config.url,config.publishableKey):null;
 const $=s=>document.querySelector(s);
-const state={reference:"",email:"",attemptId:null,endsAt:null,questions:[],index:0,answers:{},timerId:null,submitting:false,saveError:false};
+const state={reference:"",email:"",attemptId:null,endsAt:null,questions:[],index:0,answers:{},timerId:null,submitting:false,failedSaves:new Set()};
 function notice(message){const el=$("#notice");el.textContent=message;el.hidden=!message;}
 function show(id){["entryPanel","readyPanel","examPanel","finishedPanel"].forEach(x=>$("#"+x).hidden=x!==id);}
 function fmt(value){return value?new Date(value).toLocaleString():"—";}
@@ -57,8 +57,8 @@ function saveAnswer(questionId,selected){
  state.answers[questionId]=selected;$("#saveStatus").textContent="Saving…";renderExam();
  saveChain=saveChain.then(async()=>{
   const {error}=await supabase.rpc("eventora_quiz_save_answer",{p_reference:state.reference,p_email:state.email,p_attempt_id:state.attemptId,p_question_id:questionId,p_selected_option:selected});
-  if(error)throw error;state.saveError=false;$("#saveStatus").textContent="All changes saved";
- }).catch(err=>{state.saveError=true;$("#saveStatus").textContent="Save failed — "+(err.message||"retry by selecting again");});
+  if(error)throw error;state.failedSaves.delete(questionId);$("#saveStatus").textContent=state.failedSaves.size?"Some answers still need saving":"All changes saved";
+ }).catch(err=>{state.failedSaves.add(questionId);$("#saveStatus").textContent="Save failed — "+(err.message||"retry by selecting again");});
 }
 $("#previousQuestion").addEventListener("click",()=>{if(state.index>0){state.index--;renderExam();}});
 $("#nextQuestion").addEventListener("click",()=>{if(state.index<state.questions.length-1){state.index++;renderExam();}});
@@ -67,7 +67,7 @@ function tick(){const left=Math.max(0,Math.floor((new Date(state.endsAt).getTime
 async function finishExam(auto=false){
  if(state.submitting)return;state.submitting=true;clearInterval(state.timerId);$("#submitExam").disabled=true;
  await saveChain;
- if(state.saveError && !auto){state.submitting=false;$("#submitExam").disabled=false;notice("At least one answer could not be saved. Re-select that answer while the exam is open, then submit again.");return;}
+ if(state.failedSaves.size && !auto){state.submitting=false;$("#submitExam").disabled=false;notice("At least one answer could not be saved. Re-select that answer while the exam is open, then submit again.");return;}
  try{
   const {error}=await supabase.rpc("eventora_quiz_submit",{p_reference:state.reference,p_email:state.email,p_attempt_id:state.attemptId});
   if(error)throw error;
