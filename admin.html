@@ -8,8 +8,8 @@
   <title>Organizer Dashboard · EVENTORA</title>
   <link rel="stylesheet" href="admin.css?v=google-public-discussion-20261129">
   <script src="config.js"></script>
-  <script type="module" src="admin.js?v=google-public-discussion-20261129"></script>
-  <script type="module" src="admin-pricing.js?v=earlybird-controls-20261128"></script>
+  <script type="module" src="admin.js?v=agnibina-launch-20261130"></script>
+
 </head>
 <body>
   <header class="topbar">
@@ -77,30 +77,12 @@
         <article class="stat"><span>Rejected</span><strong id="rejectedCount">—</strong></article>
       </div>
       <section id="pricingPanel" class="panel pricing-panel" hidden>
-        <div class="table-head">
-          <div><p class="eyebrow">EVENT SETTINGS</p><h3>Pricing & Early Bird</h3><p class="muted">Set or clear the Early Bird deadline. The public website will not display the date.</p></div>
-          <span id="earlyBirdStatus" class="status-value inactive">Inactive</span>
-        </div>
-        <div class="pricing-facts">
-          <article><span>Early Bird discount</span><strong id="earlyBirdDiscount">20%</strong></article>
-        </div>
-        <form id="earlyBirdForm" class="deadline-form">
-          <label class="checkbox" for="earlyBirdEnabled"><input id="earlyBirdEnabled" type="checkbox"> <span>Enable Early Bird discount</span></label>
-          <label for="earlyBirdDiscountInput">Discount percentage</label>
-          <input id="earlyBirdDiscountInput" type="number" min="0" max="100" step="0.01" value="20" required>
-          <label for="earlyBirdDeadline">Early Bird deadline (your local time)</label>
-          <div class="deadline-controls">
-            <input id="earlyBirdDeadline" type="datetime-local" required>
-            <button id="savePricing" class="button primary" type="submit">Save Early Bird settings</button>
-            <button id="clearEarlyBird" class="button secondary" type="button">Turn OFF / Clear deadline</button>
-          </div>
-        </form>
-        <div id="pricingMessage" class="notice" role="status" aria-live="polite" hidden></div>
-        <div class="table-head price-table-head"><div><h3>Segment fee schedule</h3><p class="muted">Current base fees. Early Bird is the only available discount.</p></div></div>
-        <div class="table-wrap">
-          <table><thead><tr><th>Segment</th><th>Division</th><th>Base fee</th></tr></thead><tbody id="priceRows"><tr><td colspan="3" class="empty">Loading prices…</td></tr></tbody></table>
-        </div>
-        <p class="muted pricing-note">AP Debate is available only in the College Division (B).</p>
+        <div class="table-head"><div><p class="eyebrow">AGNIBINA EVENT SETTINGS</p><h3>Official registration fees</h3><p class="muted">These fixed prices are enforced by the database. No membership fee or discount applies.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Segment</th><th>Eligibility / category</th><th>Fee</th></tr></thead><tbody>
+          <tr><td>Asian Parliamentary Debate</td><td>College students · 8 teams maximum</td><td>৳1,050 / team</td></tr>
+          <tr><td>Baroari Debate</td><td>Class 5–12</td><td>৳100 / debater</td></tr>
+          <tr><td>General Knowledge Quiz</td><td>School: online · College XI–XII: offline</td><td>৳50 / competitor</td></tr>
+        </tbody></table></div>
       </section>
       <section id="staffAccessPanel" class="panel staff-access-panel" hidden>
         <div class="table-head"><div><p class="eyebrow">ACCESS CONTROL</p><h3>Staff access management</h3>
@@ -188,7 +170,7 @@
           <li>Payment submissions are visible only to the Main Admin and designated Payment Verifiers. General Staff must not access payment details.</li>
           <li>Payment decisions are reserved for the Main Admin and designated Payment Verifiers. Review the transaction reference and amount against the authorised payment record before deciding.</li>
           <li>General Staff may view records but cannot make payment decisions or change participant approval status.</li>
-          <li>The Main Admin alone controls pricing, Early Bird settings, staff roles and participant approval or rejection.</li>
+          <li>The Main Admin controls staff roles and participant approval or rejection. Registration fees are fixed for this event.</li>
           <li>Never share passwords. Each person must use their own account.</li>
           <li>Staff role assignments and changes are recorded for accountability.</li>
           <li>The Main Admin may correct participant decisions and disable or restore staff access.</li>
