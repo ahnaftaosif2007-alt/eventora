@@ -815,7 +815,7 @@ function init() {
     $("#year").textContent = new Date().getFullYear();
   });
   safely("event filters", buildChips);
-  safely("event options", populateEventOptions);
+  // Event selector population was removed when registration became segment-based.
   safely("announcements", renderAnnouncements);
   safely("navigation menu", setupNav);
   safely("events page", setupEventsPage);
