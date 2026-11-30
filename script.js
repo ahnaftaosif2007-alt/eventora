@@ -339,7 +339,6 @@ async function supabaseRequest(path, options = {}) {
     ...options,
     headers: {
       apikey: SUPABASE_CONFIG.publishableKey,
-      Authorization: "Bearer " + SUPABASE_CONFIG.publishableKey,
       "Content-Type": "application/json",
       ...(options.headers || {})
     }
