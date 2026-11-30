@@ -1,29 +1,26 @@
-# EVENTORA Payment Review — Isolated QA
+# EVENTORA — Production Source Checks
 
-This QA branch is intentionally separate from `main`. It is not published by the
-GitHub Pages site and contains no production data or credentials.
+These checks validate the current Agnibina live-site source and the payment-review safeguards. They do not connect to Supabase, submit participant data, create payment claims, or modify production records.
 
-## Run the source-level checks
+## Run the source checks
 
-From the repository root, with Node.js installed:
+From the repository root with Node.js 20 or later:
 
 ```bash
 node tests/payment-review-source-checks.mjs
+node tests/payment-review-sql-contract-checks.mjs
+node tests/registration-payment-integration-contracts.mjs
+node tests/public-site-content-checks.mjs
 ```
 
-The script checks that the current frontend and SQL migration retain the expected
-review safeguards: verifier authorization, valid decisions, required rejection
-notes, note length limit, pending-only updates, reviewer attribution, audit
-insertion, confirmation, and post-review refresh.
+The registration and public-content checks are aligned with the current live event:
+- Agnibina, 13–14 December 2026
+- Asian Parliamentary Debate, Baroari Debate, and General Knowledge Quiz
+- Combined segment selection and server-calculated fees
+- Private status lookup and manual payment-claim submission
 
-## Important test boundary
+## Test boundary
 
-These are static source checks, **not** an end-to-end database test. They do not
-connect to Supabase, create registrations, insert payment submissions, or change
-any production data.
+Passing these checks is not an end-to-end launch certification. Do not run synthetic registration/payment tests against the production Supabase project. Any end-to-end test must use an isolated staging project and synthetic data only.
 
-A later integration test must use a separate Supabase staging project with
-synthetic records and staging-only credentials. Never point test scripts at the
-production project. Keep public registration and payment submission disabled
-until an authorized adult/institutional owner approves launch and the complete
-staging test plus privacy review is finished.
+Before promoting the registration link widely, the authorised event organisers and institution should confirm the participant-data notice, public contact channel, payment instructions, staff permissions, and operational readiness. Keep payment verification manual; the website does not automatically receive or verify money transfers.
