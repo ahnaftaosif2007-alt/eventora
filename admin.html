@@ -81,8 +81,39 @@
         <div class="table-wrap"><table><thead><tr><th>Segment</th><th>Eligibility / category</th><th>Fee</th></tr></thead><tbody>
           <tr><td>Asian Parliamentary Debate</td><td>College students · 8 teams maximum</td><td>৳1,050 / team</td></tr>
           <tr><td>Baroari Debate</td><td>Class 5–12</td><td>৳100 / debater</td></tr>
-          <tr><td>General Knowledge Quiz</td><td>School: online · College XI–XII: offline</td><td>৳50 / competitor</td></tr>
+          <tr><td>General Knowledge Quiz</td><td>School &amp; College: online</td><td>৳50 / competitor</td></tr>
         </tbody></table></div>
+      </section>
+      <section id="quizAdminPanel" class="panel" hidden>
+        <div class="table-head"><div><p class="eyebrow">GK QUIZ CONTROL ROOM</p><h3>Online examination management</h3><p class="muted">Main Admin only · Set the exam schedule, manage the 20 MCQs and review results. The answer key is never sent to participants.</p></div><a href="quiz.html" target="_blank" rel="noopener">Open participant portal ↗</a></div>
+        <form id="quizSettingsForm" class="form">
+          <label><input id="quizEnabled" type="checkbox"> Publish / enable exam access</label>
+          <div class="role-form"><label for="quizStartsAt">Exam start (local time)<input id="quizStartsAt" type="datetime-local"></label><label for="quizEndsAt">Exam closing time<input id="quizEndsAt" type="datetime-local"></label><label for="quizDuration">Duration (minutes)<input id="quizDuration" type="number" min="5" max="180" value="40" required></label></div>
+          <label for="quizInstructions">Participant instructions<textarea id="quizInstructions" rows="3" maxlength="2000"></textarea></label>
+          <label><input id="quizResultsPublished" type="checkbox"> Publish scores to participants</label>
+          <button class="button primary" type="submit">Save exam settings</button>
+        </form>
+        <p id="quizSettingsStatus" class="muted"></p>
+        <hr>
+        <h3>Question bank <span id="quizQuestionCount" class="muted"></span></h3>
+        <p class="muted">Add 20 MCQs. Each question has four options and one correct answer. Correct answers remain private to Main Admin.</p>
+        <form id="quizQuestionForm" class="form">
+          <label for="quizQuestionText">Question<input id="quizQuestionText" maxlength="1500" required></label>
+          <div class="role-form">
+            <label>Option A<input id="quizOption0" maxlength="500" required></label>
+            <label>Option B<input id="quizOption1" maxlength="500" required></label>
+            <label>Option C<input id="quizOption2" maxlength="500" required></label>
+            <label>Option D<input id="quizOption3" maxlength="500" required></label>
+            <label for="quizCorrectOption">Correct option<select id="quizCorrectOption"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+            <label for="quizQuestionPoints">Points<input id="quizQuestionPoints" type="number" min="0.25" max="100" step="0.25" value="1" required></label>
+            <label for="quizQuestionOrder">Order<input id="quizQuestionOrder" type="number" min="1" max="100" value="1" required></label>
+          </div>
+          <button class="button primary" type="submit">Add question</button>
+        </form>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Question</th><th>Options / key</th><th>Points</th><th>Active</th><th>Action</th></tr></thead><tbody id="quizQuestionRows"><tr><td colspan="6" class="empty">Questions not loaded.</td></tr></tbody></table></div>
+        <hr>
+        <div class="table-head"><div><h3>Quiz results &amp; merit list</h3><p class="muted">Main Admin only. Scores are calculated on the server from saved answers.</p></div><button id="refreshQuizResults" class="button secondary" type="button">Refresh results</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Participant</th><th>Registration</th><th>Institution</th><th>Started</th><th>Submitted</th><th>Score</th><th>Status</th></tr></thead><tbody id="quizResultRows"><tr><td colspan="8" class="empty">Results not loaded.</td></tr></tbody></table></div>
       </section>
       <section id="staffAccessPanel" class="panel staff-access-panel" hidden>
         <div class="table-head"><div><p class="eyebrow">ACCESS CONTROL</p><h3>Staff access management</h3>
