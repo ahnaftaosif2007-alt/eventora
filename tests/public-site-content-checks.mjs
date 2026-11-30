@@ -10,12 +10,41 @@ new Script(script, { filename: "script.js" });
 assert.match(script, /const ACTIVE_EVENT_ID = "inter-wing-collegiate-debate-championship"/);
 assert.match(script, /date: "2026-12-13"/);
 assert.match(script, /dateEnd: "2026-12-14"/);
-assert.match(script, /eventStatus: "registration_setup"/);
-assert.match(script, /const PUBLIC_REGISTRATION_ENABLED = false/);
-assert.match(script, /function lockRegistrationPreview\(form\)/);
-assert.match(script, /control.id === "fDivision"/);
-assert.match(script, /control.name === "segments" && control.type === "checkbox"/);
-assert.match(script, /submitButton.disabled = true/);
+assert.match(script, /eventStatus: "registration_open"/);
+assert.match(script, /const PUBLIC_REGISTRATION_ENABLED = true/);
+assert.match(script, /function selectedSegments\(\)/);
+assert.match(script, /function updateRegistrationFields\(\)/);
+assert.match(script, /function updateFeePreview\(\)/);
+assert.match(script, /eventora_get_agnibina_pricing/);
+assert.match(script, /eventora_ap_slots_remaining/);
+assert.match(script, /submit_eventora_registration/);
+
+for (const segment of [
+  "Asian Parliamentary Debate",
+  "Baroari Debate",
+  "General Knowledge Quiz"
+]) {
+  assert.ok(html.includes(segment), `Missing official segment: ${segment}`);
+}
+assert.ok(html.includes("13–14 December 2026"));
+assert.ok(html.includes("৳1,050/team"));
+assert.ok(html.includes("৳100/debater"));
+assert.ok(html.includes("৳50/competitor"));
+assert.ok(html.includes('id="registerForm"'));
+assert.ok(html.includes('name="segments"'));
+assert.ok(html.includes('id="fConsent"'));
+assert.ok(html.includes("authorised event organisers will use these details"));
+assert.ok(html.includes("Registration is open"));
+assert.ok(html.includes('script.js?v=agnibina-startup-fix-20261130'));
+
+for (const obsolete of [
+  "Mystery Case Challenge",
+  "Early Bird",
+  "club discount",
+  "membership fee applies"
+]) {
+  assert.ok(!script.includes(obsolete), `Obsolete registration model remains in frontend: ${obsolete}`);
+}
 
 for (const sampleEvent of [
   "Design Thinking Workshop",
@@ -27,14 +56,9 @@ for (const sampleEvent of [
   assert.ok(!script.includes(sampleEvent), `Unexpected fictional event listing: ${sampleEvent}`);
 }
 
-assert.ok(html.includes("Preparatorian Debating Club of the Bangla Version Boys’ Wing"));
-assert.ok(html.includes("MPSC Debate Club of the Bangla Version Girls’ Wing"));
-assert.ok(html.includes("does not accept or store registration entries"));
-assert.ok(html.includes("fee-preview only"));
-assert.match(html, /id="registerForm"[\s\S]*?Registration opening soon<\/button>/);
 assert.ok(!html.includes("hello@example.com"));
 assert.ok(!html.includes("Sample Street"));
 assert.ok(!html.includes("+00 000 000 000"));
 assert.ok(html.includes("Official organiser contact information"));
 
-console.log("Public event site content checks passed.");
+console.log("Current Agnibina public-site content checks passed.");
