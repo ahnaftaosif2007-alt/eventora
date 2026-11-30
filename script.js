@@ -720,7 +720,7 @@ function render() {
   if (route.name === "register") prepareRegister(route.query.get("event"));
   if (route.name === "success") renderSuccess();
   if (route.name === "share") renderShare();
-  if (route.name === "community") loadPublicComments();
+  if (route.name === "home" || route.name === "community") loadPublicComments();
 
   document.title = `${ROUTE_TITLES[route.name]} · EVENTORA`;
   closeMenu();
