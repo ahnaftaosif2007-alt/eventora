@@ -11,7 +11,7 @@ EVENTORA is a public event information and registration portal built with HTML, 
 ## Current public event
 
 **Agnibina – Inter-Wing Debate Competition 2026**  
-**Dates:** 13–14 December 2026  
+**Dates:** 14–15 December 2026  
 **Venue:** Mohammadpur Preparatory School & College, Boys’ Wing campus (specific hall/room to be confirmed).
 
 ### Official segments and fees
