@@ -392,57 +392,61 @@ function setFieldsetActive(id, active) {
 }
 
 function selectedSegments() {
-  const value = $("#fSegment")?.value;
-  return value ? [value] : [];
+  return $$('input[name="segments"]:checked').map(input => input.value);
 }
 
 function updateRegistrationFields() {
-  const segment = $("#fSegment")?.value || "";
+  const segments = selectedSegments();
   const institutionType = $("#fInstitutionType")?.value || "";
   const classValue = $("#fClass")?.value || "";
   const isCollegeSenior = institutionType === "COLLEGE" && ["11","12"].includes(classValue);
-  const apOption = $("#fSegment")?.querySelector('option[value="Asian Parliamentary Debate"]');
+  const apOption = $('input[name="segments"][value="Asian Parliamentary Debate"]');
   if (apOption) apOption.disabled = !isCollegeSenior || apSlotsRemaining <= 0;
-  if (segment === "Asian Parliamentary Debate" && (!isCollegeSenior || apSlotsRemaining <= 0)) $("#fSegment").value = "";
-  const currentSegment = $("#fSegment")?.value || "";
-  setFieldsetActive("apTeamFields", currentSegment === "Asian Parliamentary Debate");
-  const mode = currentSegment === "General Knowledge Quiz" ? (institutionType === "SCHOOL" ? "online" : institutionType === "COLLEGE" ? "offline" : "") : "";
+  if (apOption?.disabled) apOption.checked = false;
+
+  const selected = selectedSegments();
+  const hasAP = selected.includes("Asian Parliamentary Debate");
+  const hasQuiz = selected.includes("General Knowledge Quiz");
+  setFieldsetActive("apTeamFields", hasAP);
+
+  const mode = hasQuiz ? (institutionType === "SCHOOL" ? "online" : institutionType === "COLLEGE" ? "offline" : "") : "";
   $("#fParticipationMode").value = mode;
   const modeNote = $("#participationModeNote");
   if (modeNote) {
-    modeNote.textContent = currentSegment === "General Knowledge Quiz"
-      ? (mode === "online" ? "Your school-student registration will be recorded for the online quiz." : mode === "offline" ? "Your college-student registration will be recorded for the offline quiz." : "Choose your institution type. School students participate online; college students (Class 11–12) participate offline.")
+    modeNote.textContent = hasQuiz
+      ? (mode === "online" ? "Your school-student quiz registration will be recorded as online." : mode === "offline" ? "Your college-student quiz registration will be recorded as offline." : "Choose your institution type. School students participate online; college students (Class 11–12) participate offline.")
       : "For the General Knowledge Quiz, school students (Class 5–12) participate online and college students (Class 11–12) participate offline.";
   }
   const note = $("#segmentHelp");
-  if (note) note.textContent = currentSegment === "Asian Parliamentary Debate"
-    ? "College students in Class 11–12 only. Register one team of three."
-    : currentSegment === "Baroari Debate"
-      ? "Open to school and college students in Class 5–12. One 3-minute speech round."
-      : currentSegment === "General Knowledge Quiz"
-        ? "20 MCQs in one round. School students join online; college students in Class 11–12 join offline."
-        : "Choose one segment per registration. Submit a separate form for each segment.";
+  if (note) {
+    if (hasAP) note.textContent = "AP Debate is for college students in Class 11–12 only. Complete the three-member team details below.";
+    else if (hasQuiz) note.textContent = "GK Quiz: 20 MCQs in one round. School students participate online; college students in Class 11–12 participate offline.";
+    else if (selected.includes("Baroari Debate")) note.textContent = "Baroari Debate is open to Class 5–12. One round; each speech is 3 minutes.";
+    else note.textContent = "You may select one or more segments. Fees are added together.";
+  }
   updateFeePreview();
 }
 
 function updateFeePreview() {
-  const segment = $("#fSegment")?.value || "";
+  const segments = selectedSegments();
   const institutionType = $("#fInstitutionType")?.value || "";
   const rowsBox = $("#feeRows");
   const feeLine = $("#feePreview");
-  if (!segment || !institutionType || !liveSegmentFees) {
-    feeLine.textContent = !segment ? "Choose a segment to see the registration fee." : !institutionType ? "Choose your institution type to see the fee." : "Live fee schedule is unavailable.";
+  if (!segments.length || !institutionType || !liveSegmentFees) {
+    feeLine.textContent = !segments.length ? "Choose at least one segment to see your total." : !institutionType ? "Choose your institution type to see the fee." : "Live fee schedule is unavailable.";
     rowsBox.innerHTML = "";
     return;
   }
-  const price = liveSegmentFees[segment]?.[institutionType];
-  if (typeof price !== "number") {
-    feeLine.textContent = "This segment is not available for the selected participant category.";
+  const rows = segments.map(segment => ({ segment, price: liveSegmentFees[segment]?.[institutionType] }));
+  if (rows.some(row => typeof row.price !== "number")) {
+    feeLine.textContent = "One or more selected segments are unavailable for the selected participant category.";
     rowsBox.innerHTML = "";
     return;
   }
+  const total = rows.reduce((sum,row) => sum + row.price,0);
   feeLine.textContent = "";
-  rowsBox.innerHTML = `<div class="fee-grand-total"><span>${escapeHtml(segment)} · fixed fee</span><strong>${formatTaka(price)}</strong></div>`;
+  rowsBox.innerHTML = rows.map(row => '<div class="fee-row"><span>' + escapeHtml(row.segment) + '</span><strong>' + formatTaka(row.price) + '</strong></div>').join("") +
+    '<div class="fee-grand-total"><span>Total registration fee</span><strong>' + formatTaka(total) + '</strong></div>';
 }
 
 function setupRegistrationForm() {
@@ -461,22 +465,22 @@ function setupRegistrationForm() {
       errorBox.hidden = false;
       return;
     }
-    const segment = $("#fSegment").value;
+    const segments = selectedSegments();
     const institutionType = $("#fInstitutionType").value;
     const classValue = $("#fClass").value;
     const mode = $("#fParticipationMode").value;
-    if (!segment) {
-      errorBox.textContent = "Choose one competition segment.";
+    if (!segments.length) {
+      errorBox.textContent = "Choose at least one competition segment.";
       errorBox.hidden = false;
-      $("#fSegment").focus();
+      $('input[name="segments"]').focus();
       return;
     }
-    if (segment === "Asian Parliamentary Debate" && !(institutionType === "COLLEGE" && ["11","12"].includes(classValue))) {
+    if (segments.includes("Asian Parliamentary Debate") && !(institutionType === "COLLEGE" && ["11","12"].includes(classValue))) {
       errorBox.textContent = "Asian Parliamentary Debate is for college students in Class 11–12 only.";
       errorBox.hidden = false;
       return;
     }
-    if (segment === "General Knowledge Quiz" && institutionType === "COLLEGE" && !["11","12"].includes(classValue)) {
+    if (segments.includes("General Knowledge Quiz") && institutionType === "COLLEGE" && !["11","12"].includes(classValue)) {
       errorBox.textContent = "The offline General Knowledge Quiz is for college students in Class 11–12 only.";
       errorBox.hidden = false;
       return;
@@ -509,7 +513,7 @@ function setupRegistrationForm() {
       participationMode: mode,
       section: $("#fSection").value.trim(),
       studentId: $("#fStudentId").value.trim(),
-      segments: [segment],
+      segments,
       team,
       consent: $("#fConsent").checked
     };
@@ -526,7 +530,7 @@ function setupRegistrationForm() {
         name: payload.name,
         eventTitle: ev ? ev.title : "Agnibina – Inter-Wing Debate Competition 2026",
         eventDate: ev ? displayEventDate(ev) : "13–14 December 2026",
-        segments: [segment],
+        segments,
         fee: formatTaka(Number(result.total_payable)),
         ref: result.reference,
         email: payload.email
