@@ -11,6 +11,7 @@ node tests/payment-review-source-checks.mjs
 node tests/payment-review-sql-contract-checks.mjs
 node tests/registration-payment-integration-contracts.mjs
 node tests/public-site-content-checks.mjs
+node tests/public-test-mode-checks.mjs
 ```
 
 The registration and public-content checks are aligned with the current live event:
