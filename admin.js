@@ -92,11 +92,11 @@ function detailList(r) {
   const data = r.registration_data || {};
   const team = data.team || {};
   const lines = [
-    ["Division", r.division || data.division || "—"],
+    ["Institution type", data.institutionType || r.division || "—"],
+    ["Quiz participation", data.participationMode || "—"],
     ["Class", data.className ? "Class " + data.className : ""],
     ["Section", data.section],
     ["Student ID", data.studentId],
-    ["Club affiliation", data.club === "boys" ? "Preparatory Debating Club (Boys Wing)" : data.club === "girls" ? "MPSC Debate Club (Girls Wing)" : "None"],
     ["Selected segments", (r.selected_segments || data.segments || []).join(", ") || "—"],
     ["AP team name", team.teamName],
     ["AP member 2", team.member2],
