@@ -192,3 +192,52 @@ drop policy if exists "Admins read EVENTORA settings" on public.eventora_setting
 create policy "Dashboard staff read EVENTORA settings" on public.eventora_settings
 for select to authenticated
 using ((select public.is_eventora_admin()));
+
+
+-- Neutral staff IDs: do not encode an MPSC wing/version in staff identifiers.
+create sequence if not exists public.eventora_staff_id_seq;
+create table if not exists public.eventora_staff_applications (
+  id uuid primary key default gen_random_uuid(),
+  staff_id text not null unique,
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  full_name text not null,
+  email text not null,
+  status text not null default 'pending',
+  assigned_role text,
+  review_note text,
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid references auth.users(id)
+);
+
+create or replace function public.eventora_request_staff_access(p_full_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_uid uuid := (select auth.uid());
+  v_email text;
+  v_confirmed timestamptz;
+  v_name text := pg_catalog.btrim(coalesce(p_full_name,''));
+  v_staff_id text;
+  v_existing public.eventora_staff_applications%rowtype;
+begin
+  if v_uid is null then raise exception 'Sign in before requesting staff access.'; end if;
+  if pg_catalog.length(v_name) < 2 or pg_catalog.length(v_name) > 120 then raise exception 'Enter your full name.'; end if;
+  select u.email,u.email_confirmed_at into v_email,v_confirmed from auth.users u where u.id=v_uid;
+  if v_email is null or v_confirmed is null then raise exception 'Verify your email address before requesting staff access.'; end if;
+  if exists(select 1 from public.eventora_user_roles r where r.user_id=v_uid and r.active=true) then
+    raise exception 'This account already has active EVENTORA access.';
+  end if;
+  select * into v_existing from public.eventora_staff_applications a where a.user_id=v_uid;
+  if v_existing.id is not null then
+    return pg_catalog.jsonb_build_object('success',true,'staff_id',v_existing.staff_id,'status',v_existing.status);
+  end if;
+  v_staff_id := 'STAFF-' || pg_catalog.lpad(nextval('public.eventora_staff_id_seq')::text,5,'0');
+  insert into public.eventora_staff_applications(staff_id,user_id,full_name,email)
+  values(v_staff_id,v_uid,v_name,pg_catalog.lower(v_email));
+  return pg_catalog.jsonb_build_object('success',true,'staff_id',v_staff_id,'status','pending');
+end;
+$function$;
