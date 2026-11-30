@@ -25,7 +25,7 @@ const CATEGORIES = ["Debate", "Competitions", "Workshops", "Talks", "Community"]
 const EVENTS = [
   {
     id: ACTIVE_EVENT_ID,
-    title: "The Inter-Wing Collegiate Debate Championship",
+    title: "Agnibina – Inter-Wing Debate Competition 2026",
     category: "Debate",
     featured: true,
     date: "2026-12-13",
@@ -33,15 +33,16 @@ const EVENTS = [
     time: "To be announced",
     venue: "MPSC Boys’ Wing campus · specific venue to be confirmed",
     address: "Mohammadpur Preparatory School & College, Boys’ Wing campus. The exact hall/room will be confirmed by the organisers.",
-    fee: "See segment-wise fee schedule",
+    fee: "৳50–৳1,050 depending on segment",
     capacity: null,
     deadline: null,
     eventStatus: "registration_open",
-    summary: "A collegiate debate championship organised by the Bangla Version Boys and Bangla Version Girls debating wings of MPSC.",
-    description: "The Inter-Wing Collegiate Debate Championship will take place on 13–14 December 2026. Further details, including the venue, schedule, rules and registration instructions, will be published here.",
+    summary: "A two-day inter-wing debate competition featuring Asian Parliamentary Debate, Baroari Debate and General Knowledge Quiz.",
+    description: "Agnibina – Inter-Wing Debate Competition 2026 will take place on 13–14 December 2026 at Mohammadpur Preparatory School & College, Boys’ Wing. Participants can register for Asian Parliamentary Debate, Baroari Debate or the General Knowledge Quiz.",
     rules: [
-      "The final event rules and eligibility criteria will be published before registration opens.",
-      "Participants must follow the official schedule and instructions issued by the organisers."
+      "Asian Parliamentary Debate: College students only; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final. Constructive speech: 5 minutes; reply speech: 3 minutes.",
+      "Baroari Debate: Class 5–12; ৳100 per debater. One round; each speech is 3 minutes.",
+      "General Knowledge Quiz: Class 5–12; ৳50 per competitor. School students (Class 5–12) participate online; college students (Class 11–12) participate offline. 20 MCQs in one round."
     ]
   },
   // Only confirmed public event listings appear here. Add future events after their details are approved.
@@ -52,8 +53,8 @@ const ANNOUNCEMENTS = [
     id: "a1",
     date: "2026-11-07",
     tag: "Event Update",
-    title: "The Inter-Wing Collegiate Debate Championship is scheduled for 13–14 December 2026",
-    body: "Registration is open. Participants can submit their details through EVENTORA."
+    title: "Agnibina – Inter-Wing Debate Competition 2026 registration is open",
+    body: "Registration is open for AP Debate, Baroari Debate and General Knowledge Quiz. Check the segment details and eligibility before submitting."
   }
 ];
 
@@ -201,26 +202,21 @@ function renderHomeEventPreview() {
   const host = $("#homeEventPreview");
   if (!ev || !host) return;
   const segmentRows = [
-    ["AP Debate", "Team of 3 · Division C", "৳1,200 / team"],
-    ["Debate IQ Quiz", "Individual · A/B/C", "৳50–৳70"],
-    ["Movie Quiz", "Individual · A/B/C", "৳50–৳70"],
-    ["Mystery Case Challenge", "Individual + named partner", "৳140–৳200"],
-    ["Creative Arguments", "Includes This or That", "৳70–৳100"],
-    ["Extempore Speech", "Individual · A/B/C", "৳100–৳150"],
-    ["Baroari Debate", "Individual · A/B/C", "৳100–৳150"]
+    ["Asian Parliamentary Debate", "College students only · 8 team slots", "৳1,050 / team"],
+    ["Baroari Debate", "Class 5–12 · 3-minute speech", "৳100 / debater"],
+    ["General Knowledge Quiz", "School: online · College XI–XII: offline", "৳50 / competitor"]
   ];
   const segmentHtml = segmentRows.map(([name, format, fee]) => `
     <li class="home-segment-row"><span class="home-segment-name">${escapeHtml(name)}<small>${escapeHtml(format)}</small></span><strong>${escapeHtml(fee)}</strong></li>`).join("");
   host.innerHTML = `
     <article class="home-event-panel"><div class="home-event-main">
       <div class="home-event-topline"><span class="home-event-label">FEATURED EVENT</span><span class="home-event-status">Registration open</span></div>
-      <h3>${escapeHtml(ev.title)}</h3><p class="home-event-intro">A two-day collegiate competition bringing together participants for debate, quizzes and creative challenges.</p>
-      <div class="home-event-facts"><div><span class="fact-icon" aria-hidden="true">▦</span><span><small>DATE</small><strong>13–14 December 2026</strong></span></div><div><span class="fact-icon" aria-hidden="true">⌖</span><span><small>VENUE</small><strong>MPSC Boys’ Wing campus</strong><em>Exact hall / room to be confirmed</em></span></div><div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,200</strong><em>Depends on segment and division</em></span></div></div>
-      <div class="home-event-howto"><strong>How to participate</strong><ol><li>Choose your division: A (Class 5–7), B (Class 8–10), or C (Class 11–12).</li><li>Select one or more segments and check your combined fee.</li><li>Complete the participant / team details in the registration form.</li></ol></div>
-      <div class="home-event-discount"><strong>Discounts:</strong> Active Early Bird discount is applied automatically. Eligible club members may receive the club discount.</div>
+      <h3>${escapeHtml(ev.title)}</h3><p class="home-event-intro">A two-day inter-wing debate competition featuring three segments for school and college students.</p>
+      <div class="home-event-facts"><div><span class="fact-icon" aria-hidden="true">▦</span><span><small>DATE</small><strong>13–14 December 2026</strong></span></div><div><span class="fact-icon" aria-hidden="true">⌖</span><span><small>VENUE</small><strong>MPSC Boys’ Wing campus</strong><em>Exact hall / room to be confirmed</em></span></div><div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,050</strong><em>Fixed segment-wise registration fees · no discounts</em></span></div></div>
+      <div class="home-event-howto"><strong>How to participate</strong><ol><li>Choose one segment.</li><li>Enter your institution type and class to confirm eligibility.</li><li>Complete the form. Separate registrations are required for separate segments.</li></ol></div>
       <div class="home-event-actions"><a class="btn btn-gold" href="#register">Explore segments &amp; register</a><a class="btn btn-ghost" href="#event/${encodeURIComponent(ev.id)}">Full event information</a></div>
-      <p class="home-event-note">Fees shown are base segment fees before any applicable membership fee or discount. Registration submissions are stored for organiser review.</p>
-    </div><aside class="home-segment-list"><div class="home-segment-heading"><span>SEGMENT GUIDE</span><small>Base fee by division</small></div><ul>${segmentHtml}</ul><p class="home-segment-key">AP Debate is available only in Division C. This or That is included with Creative Arguments.</p></aside></article>`;
+      <p class="home-event-note">Payment details are submitted separately and verified manually by the organisers.</p>
+    </div><aside class="home-segment-list"><div class="home-segment-heading"><span>SEGMENT GUIDE</span><small>Fixed registration fees</small></div><ul>${segmentHtml}</ul><p class="home-segment-key">AP Debate: 3 preliminary rounds + final; constructive 5 min, reply 3 min. Baroari: one round, 3 min speech. GK Quiz: 20 MCQs, one round. Prizes: AP champion, runner-up and debater of the tournament; GK top three scorers.</p></aside></article>`;
 }
 
 function sortedAnnouncements() {
@@ -327,30 +323,58 @@ function renderDetail(id) {
 }
 
 /* ----- Event-specific registration preview ----- */
-const SEGMENT_FEES = {
-  "AP Debate": { C: 1200 },
-  "Debate IQ Quiz": { A: 50, B: 70, C: 70 },
-  "Movie Quiz": { A: 50, B: 70, C: 70 },
-  "Mystery Case Challenge": { A: 140, B: 200, C: 200 },
-  "Creative Arguments": { A: 70, B: 100, C: 100 },
-  "Extempore Speech": { A: 100, B: 150, C: 150 },
-  "Baroari Debate": { A: 100, B: 150, C: 150 }
-};
-const EARLY_BIRD_ACTIVE = false;
-const EARLY_BIRD_DISCOUNT_RATE = 0.20;
 const SUPABASE_CONFIG = window.EVENTORA_SUPABASE || {};
 const PUBLIC_REGISTRATION_ENABLED = true;
 let liveSegmentFees = null;
-let liveEarlyBirdDiscountRate = EARLY_BIRD_DISCOUNT_RATE;
-let liveEarlyBirdActive = false;
-let liveMembershipFee = 100;
-let liveClubDiscountRate = 0.15;
+let apSlotsRemaining = 8;
 let lastRegistration = null;
 
-function currentSegmentFees() { return liveSegmentFees || SEGMENT_FEES; }
+function formatTaka(amount) {
+  return "৳" + Number(amount).toLocaleString("en-BD");
+}
 
-function populateEventOptions() {
-  // Only the Inter-Wing Championship is being prepared for registration.
+async function supabaseRequest(path, options = {}) {
+  if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.publishableKey) throw new Error("The registration service is not configured.");
+  const response = await fetch(SUPABASE_CONFIG.url + path, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_CONFIG.publishableKey,
+      Authorization: "Bearer " + SUPABASE_CONFIG.publishableKey,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  const raw = await response.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
+  if (!response.ok) {
+    const message = data && (data.message || data.error_description || data.error) || "Request failed (" + response.status + ").";
+    throw new Error(message);
+  }
+  return data;
+}
+
+async function loadLivePricing() {
+  const feeLine = $("#feePreview");
+  try {
+    const [prices, slots] = await Promise.all([
+      supabaseRequest("/rest/v1/rpc/eventora_get_agnibina_pricing", { method: "POST", body: "{}" }),
+      supabaseRequest("/rest/v1/rpc/eventora_ap_slots_remaining", { method: "POST", body: "{}" })
+    ]);
+    liveSegmentFees = {};
+    (prices || []).forEach(row => {
+      liveSegmentFees[row.segment] ||= {};
+      liveSegmentFees[row.segment][row.division] = Number(row.price);
+    });
+    apSlotsRemaining = Number(slots);
+    $("#apSlotsRemaining").textContent = apSlotsRemaining + " of 8 AP team slots remaining.";
+    updateRegistrationFields();
+  } catch (error) {
+    liveSegmentFees = null;
+    if (feeLine) feeLine.textContent = "Live fee schedule is unavailable. Registration is temporarily paused; please try again later.";
+    $("#apSlotsRemaining").textContent = "AP slot information is temporarily unavailable.";
+    console.error("EVENTORA live pricing:", error);
+  }
 }
 
 function prepareRegister() {
@@ -358,7 +382,7 @@ function prepareRegister() {
   if (!form) return;
   $("#formError").hidden = true;
   $("#formError").textContent = "";
-  form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+  form.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
   updateRegistrationFields();
 }
 
@@ -369,81 +393,67 @@ function setFieldsetActive(id, active) {
 }
 
 function selectedSegments() {
-  return $$('input[name="segments"]:checked').map((input) => input.value);
+  const value = $("#fSegment")?.value;
+  return value ? [value] : [];
 }
 
 function updateRegistrationFields() {
-  const division = $("#fDivision").value;
-  const apOption = $('input[name="segments"][value="AP Debate"]');
-  apOption.disabled = division !== "C";
-  if (division !== "C") apOption.checked = false;
-  const selected = selectedSegments();
-  const isAP = selected.includes("AP Debate");
-  const isMystery = selected.includes("Mystery Case Challenge");
-  setFieldsetActive("apTeamFields", isAP);
-  setFieldsetActive("mysteryFields", isMystery);
-  if (isAP) {
-    $("#participantHeading").textContent = "AP Debate team contact · Member 1";
-    $("#participantHelp").textContent = "The primary registrant is team member 1. Add the other two team members below.";
-  } else {
-    $("#participantHeading").textContent = "Participant details";
-    $("#participantHelp").textContent = "These details apply to your selected individual segments.";
+  const segment = $("#fSegment")?.value || "";
+  const institutionType = $("#fInstitutionType")?.value || "";
+  const classValue = $("#fClass")?.value || "";
+  const isCollegeSenior = institutionType === "COLLEGE" && ["11","12"].includes(classValue);
+  const apOption = $("#fSegment")?.querySelector('option[value="Asian Parliamentary Debate"]');
+  if (apOption) apOption.disabled = !isCollegeSenior || apSlotsRemaining <= 0;
+  if (segment === "Asian Parliamentary Debate" && (!isCollegeSenior || apSlotsRemaining <= 0)) $("#fSegment").value = "";
+  const currentSegment = $("#fSegment")?.value || "";
+  setFieldsetActive("apTeamFields", currentSegment === "Asian Parliamentary Debate");
+  const mode = currentSegment === "General Knowledge Quiz" ? (institutionType === "SCHOOL" ? "online" : institutionType === "COLLEGE" ? "offline" : "") : "";
+  $("#fParticipationMode").value = mode;
+  const modeNote = $("#participationModeNote");
+  if (modeNote) {
+    modeNote.textContent = currentSegment === "General Knowledge Quiz"
+      ? (mode === "online" ? "Your school-student registration will be recorded for the online quiz." : mode === "offline" ? "Your college-student registration will be recorded for the offline quiz." : "Choose your institution type. School students participate online; college students (Class 11–12) participate offline.")
+      : "For the General Knowledge Quiz, school students (Class 5–12) participate online and college students (Class 11–12) participate offline.";
   }
+  const note = $("#segmentHelp");
+  if (note) note.textContent = currentSegment === "Asian Parliamentary Debate"
+    ? "College students in Class 11–12 only. Register one team of three."
+    : currentSegment === "Baroari Debate"
+      ? "Open to school and college students in Class 5–12. One 3-minute speech round."
+      : currentSegment === "General Knowledge Quiz"
+        ? "20 MCQs in one round. School students join online; college students in Class 11–12 join offline."
+        : "Choose one segment per registration. Submit a separate form for each segment.";
   updateFeePreview();
 }
 
-function roundTaka(amount) {
-  return Math.floor(amount + 0.5);
-}
-
-function formatTaka(amount) {
-  return "৳" + amount.toLocaleString("en-BD");
-}
-
 function updateFeePreview() {
-  const division = $("#fDivision").value;
-  const selected = selectedSegments();
+  const segment = $("#fSegment")?.value || "";
+  const institutionType = $("#fInstitutionType")?.value || "";
   const rowsBox = $("#feeRows");
   const feeLine = $("#feePreview");
-  if (!division || selected.length === 0) {
-    feeLine.textContent = !division ? "Choose a division and at least one segment to see your total." : "Choose at least one segment to see your total.";
+  if (!segment || !institutionType || !liveSegmentFees) {
+    feeLine.textContent = !segment ? "Choose a segment to see the registration fee." : !institutionType ? "Choose your institution type to see the fee." : "Live fee schedule is unavailable.";
     rowsBox.innerHTML = "";
     return;
   }
-  const rows = [];
-  selected.forEach((segment) => {
-    const base = currentSegmentFees()[segment]?.[division];
-    if (typeof base === "number") rows.push({ segment, base });
-  });
-  if (rows.length !== selected.length) {
-    feeLine.textContent = "One or more selected segments are unavailable for this division.";
+  const price = liveSegmentFees[segment]?.[institutionType];
+  if (typeof price !== "number") {
+    feeLine.textContent = "This segment is not available for the selected participant category.";
     rowsBox.innerHTML = "";
     return;
   }
-  const clubSelected = $("#fClub")?.value !== "none";
-  const membershipFee = clubSelected ? liveMembershipFee : 0;
-  const subtotal = rows.reduce((sum, row) => sum + row.base, 0) + membershipFee;
-  const discountRate = liveEarlyBirdActive ? liveEarlyBirdDiscountRate : (clubSelected ? liveClubDiscountRate : 0);
-  const discountTotal = roundTaka(subtotal * discountRate);
-  const totalPayable = subtotal - discountTotal;
-  const rowsHtml = rows.map((row) => `<div class="fee-row"><span>${escapeHtml(row.segment)}</span><strong>${formatTaka(row.base)}</strong></div>`).join("");
-  rowsBox.innerHTML = `
-    <p class="price-line">${rows.length} selected segment${rows.length === 1 ? "" : "s"}</p>${rowsHtml}
-    ${membershipFee ? `<div class="fee-row"><span>Club membership fee</span><strong>${formatTaka(membershipFee)}</strong></div>` : ""}
-    <div class="fee-total-row"><span>Subtotal</span><strong>${formatTaka(subtotal)}</strong></div>
-    <div class="fee-total-row fee-savings"><span>${liveEarlyBirdActive ? `Early Bird discount (${Math.round(liveEarlyBirdDiscountRate * 100)}%)` : (clubSelected ? `Club-member discount (${Math.round(liveClubDiscountRate * 100)}%)` : "No discount")}</span><strong>−${formatTaka(discountTotal)}</strong></div>
-    <div class="fee-grand-total"><span>Total payable</span><strong>${formatTaka(totalPayable)}</strong></div>`;
   feeLine.textContent = "";
+  rowsBox.innerHTML = `<div class="fee-grand-total"><span>${escapeHtml(segment)} · fixed fee</span><strong>${formatTaka(price)}</strong></div>`;
 }
 
 function setupRegistrationForm() {
   const form = $("#registerForm");
   if (!form) return;
-  form.addEventListener("change", (e) => {
-    if (["division","segments","club","className"].includes(e.target.name)) updateRegistrationFields();
+  form.addEventListener("change", event => {
+    if (["segments","institutionType","className"].includes(event.target.name)) updateRegistrationFields();
   });
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
     const errorBox = $("#formError");
     const button = form.querySelector('button[type="submit"]');
     errorBox.hidden = true;
@@ -452,24 +462,27 @@ function setupRegistrationForm() {
       errorBox.hidden = false;
       return;
     }
-    const division = $("#fDivision");
-    const segments = selectedSegments();
-    const classValue = Number($("#fClass").value);
-    const expectedDivision = classValue >= 5 && classValue <= 7 ? "A" : classValue >= 8 && classValue <= 10 ? "B" : classValue >= 11 && classValue <= 12 ? "C" : "";
-    division.setCustomValidity(expectedDivision && expectedDivision !== division.value ? "Your class does not match the selected division." : "");
-    if (!segments.length) {
-      errorBox.textContent = "Please select at least one segment.";
+    const segment = $("#fSegment").value;
+    const institutionType = $("#fInstitutionType").value;
+    const classValue = $("#fClass").value;
+    const mode = $("#fParticipationMode").value;
+    if (!segment) {
+      errorBox.textContent = "Choose one competition segment.";
       errorBox.hidden = false;
-      $('input[name="segments"]').focus();
+      $("#fSegment").focus();
       return;
     }
-    if (segments.includes("AP Debate") && division.value !== "C") {
-      errorBox.textContent = "AP Debate is available only in Division C (Class 11–12).";
+    if (segment === "Asian Parliamentary Debate" && !(institutionType === "COLLEGE" && ["11","12"].includes(classValue))) {
+      errorBox.textContent = "Asian Parliamentary Debate is for college students in Class 11–12 only.";
       errorBox.hidden = false;
-      division.focus();
       return;
     }
-    const invalid = Array.from(form.elements).find((el) => el.willValidate && !el.checkValidity());
+    if (segment === "General Knowledge Quiz" && institutionType === "COLLEGE" && !["11","12"].includes(classValue)) {
+      errorBox.textContent = "The offline General Knowledge Quiz is for college students in Class 11–12 only.";
+      errorBox.hidden = false;
+      return;
+    }
+    const invalid = Array.from(form.elements).find(el => el.willValidate && !el.checkValidity());
     if (invalid) {
       errorBox.textContent = invalid.validationMessage || "Please complete the required fields.";
       errorBox.hidden = false;
@@ -477,39 +490,51 @@ function setupRegistrationForm() {
       return;
     }
     if (!liveSegmentFees) {
-      errorBox.textContent = "Live prices are unavailable. Registration is paused; refresh and try again later.";
+      errorBox.textContent = "Live fees are unavailable. Registration is paused; refresh and try again later.";
       errorBox.hidden = false;
       return;
     }
     const team = {};
-    ["teamName","member2","member2Institution","member2Class","member2Section","member2Id","member3","member3Institution","member3Class","member3Section","member3Id","mysteryMate"].forEach((key) => {
+    ["teamName","member2","member2Institution","member2Class","member2Section","member2Id","member3","member3Institution","member3Class","member3Section","member3Id"].forEach(key => {
       const field = form.elements.namedItem(key);
       if (field && !field.disabled) team[key] = field.value.trim();
     });
     const payload = {
-      name: $("#fName").value.trim(), email: $("#fEmail").value.trim(),
-      phone: $("#fPhone").value.trim(), institution: $("#fInstitution").value.trim(),
-      division: division.value, className: $("#fClass").value,
-      section: $("#fSection").value.trim(), studentId: $("#fStudentId").value.trim(),
-      club: $("#fClub").value, segments, team, consent: $("#fConsent").checked
+      name: $("#fName").value.trim(),
+      email: $("#fEmail").value.trim(),
+      phone: $("#fPhone").value.trim(),
+      institution: $("#fInstitution").value.trim(),
+      institutionType,
+      division: institutionType,
+      className: classValue,
+      participationMode: mode,
+      section: $("#fSection").value.trim(),
+      studentId: $("#fStudentId").value.trim(),
+      segments: [segment],
+      team,
+      consent: $("#fConsent").checked
     };
     button.disabled = true;
     button.textContent = "Submitting…";
     try {
       const result = await supabaseRequest("/rest/v1/rpc/submit_eventora_registration", {
-        method: "POST", body: JSON.stringify({ p_payload: payload })
+        method: "POST",
+        body: JSON.stringify({ p_payload: payload })
       });
       if (!result || result.success !== true || !result.reference) throw new Error("No valid confirmation was returned by the server.");
-      const ev = EVENTS.find((item) => item.id === ACTIVE_EVENT_ID);
+      const ev = EVENTS.find(item => item.id === ACTIVE_EVENT_ID);
       lastRegistration = {
         name: payload.name,
-        eventTitle: ev ? ev.title : "The Inter-Wing Collegiate Debate Championship",
+        eventTitle: ev ? ev.title : "Agnibina – Inter-Wing Debate Competition 2026",
         eventDate: ev ? displayEventDate(ev) : "13–14 December 2026",
-        segments, fee: formatTaka(Number(result.total_payable)),
-        ref: result.reference, email: payload.email
+        segments: [segment],
+        fee: formatTaka(Number(result.total_payable)),
+        ref: result.reference,
+        email: payload.email
       };
       form.reset();
       prepareRegister();
+      await loadLivePricing();
       location.hash = "#success";
     } catch (error) {
       console.error("EVENTORA registration:", error);
@@ -521,6 +546,7 @@ function setupRegistrationForm() {
     }
   });
 }
+
 
 function renderSuccess() {
   if (!lastRegistration) return;
