@@ -18,7 +18,7 @@ EVENTORA is a public event information and registration portal built with HTML, 
 
 - **Asian Parliamentary Debate:** College students in Class 11–12 only; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final; constructive speech 5 minutes, reply speech 3 minutes.
 - **Baroari Debate:** Class 5–12; ৳100 per debater. One round; 3-minute speech.
-- **General Knowledge Quiz:** Class 5–12; ৳50 per competitor. School students participate online; college students in Class 11–12 participate offline. 20 MCQs, one round.
+- **General Knowledge Quiz:** Eligible School and College participants; ৳50 per competitor. The exam is online for both School and College participants, with 20 MCQs in one round.
 
 There is no club membership fee, club discount, or early-bird discount for this event. Participants may select multiple segments in one registration; the fixed fees are added together. AP team details are required whenever AP Debate is selected.
 
