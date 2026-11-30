@@ -136,7 +136,7 @@
       <section class="panel">
         <div class="table-head">
           <div><h3>Participant records</h3><p class="muted">Registration details, team information, fee calculation and archive status are visible only to authorised administrators.</p></div>
-          <div class="table-head-actions"><button id="recentlyDeletedToggle" class="button secondary" type="button" aria-expanded="false">🗑 Recently Deleted</button><button id="refresh" class="button secondary" type="button">Refresh</button></div>
+          <div class="table-head-actions"><button id="recentlyDeletedToggle" class="icon-button trash-trigger" type="button" aria-label="Open deleted records" title="Trash" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="refresh" class="button secondary" type="button">Refresh</button></div>
         </div>
         <div class="filters">
           <input id="search" type="search" placeholder="Search name, email, phone, institution, team or segment">
@@ -158,11 +158,16 @@
         <p id="recordCount" class="muted table-foot"></p>
       </section>
 
-      <section id="recentlyDeletedPanel" class="panel trash-panel" hidden>
-        <div class="table-head"><div><p class="eyebrow">MAIN ADMIN ONLY</p><h3>Recently Deleted</h3><p class="muted">Restore records or permanently remove them. Permanent deletion also removes linked payment history, participant cards and email logs.</p></div><button id="refreshTrash" class="button secondary" type="button">Refresh Trash</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Participant</th><th>Original status</th><th>Deleted at</th><th>Actions</th></tr></thead><tbody id="trashRows"><tr><td colspan="5" class="empty">Open Recently Deleted to load records.</td></tr></tbody></table></div>
-        <p id="trashRecordCount" class="muted table-foot"></p>
-      </section>
+      <div id="recentlyDeletedPanel" class="trash-overlay" hidden>
+        <section class="trash-dialog" role="dialog" aria-modal="true" aria-labelledby="trashDialogTitle">
+          <div class="table-head trash-dialog-head">
+            <div><p class="eyebrow">MAIN ADMIN ONLY</p><h3 id="trashDialogTitle">Trash</h3><p class="muted">Deleted registration records are stored here, away from the main dashboard. Restore a record or permanently delete it.</p></div>
+            <div class="trash-dialog-controls"><button id="refreshTrash" class="button secondary" type="button">Refresh</button><button id="closeTrash" class="icon-button close-trash" type="button" aria-label="Close trash" title="Close">×</button></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Participant</th><th>Original status</th><th>Deleted at</th><th>Actions</th></tr></thead><tbody id="trashRows"><tr><td colspan="5" class="empty">Open Trash to load records.</td></tr></tbody></table></div>
+          <p id="trashRecordCount" class="muted table-foot"></p>
+        </section>
+      </div>
       <section class="panel rulebook-panel">
         <p class="eyebrow">DASHBOARD GUIDELINES</p><h3>EVENTORA — Admin &amp; Staff Rulebook</h3>
         <ol class="rulebook-list">
