@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="EVENTORA event portal. Explore The Inter-Wing Collegiate Debate Championship, scheduled for 13–14 December 2026.">
+  <meta name="description" content="EVENTORA event portal. Explore Agnibina – Inter-Wing Debate Competition 2026, scheduled for 13–14 December 2026.">
   <meta name="theme-color" content="#0a1d3b">
   <title>EVENTORA · Event Discovery &amp; Management</title>
-  <link rel="stylesheet" href="style.css?v=google-public-discussion-20261129">
+  <link rel="stylesheet" href="style.css?v=agnibina-launch-20261130">
 </head>
 <body>
 
@@ -44,7 +44,7 @@
   </header>
 
   <div class="demo-banner" role="note">
-    EVENTORA event portal. The Inter-Wing Collegiate Debate Championship is scheduled for 13–14 December 2026. Registration is open; other event listings are under construction.
+    EVENTORA event portal. The Inter-Wing Collegiate Debate Championship is scheduled for 13–14 December 2026. Registration is open for Asian Parliamentary Debate, Baroari Debate and General Knowledge Quiz.
   </div>
 
   <main id="main" tabindex="-1">
@@ -181,39 +181,37 @@
     <section class="view" data-view="register" id="view-register" hidden>
       <div class="container narrow page-head">
         <p class="eyebrow">Registration open</p><h1>Inter-Wing Collegiate Debate Championship</h1>
-        <p class="note">Complete the form below. Your fee is calculated using live published prices and applicable discounts.</p>
+        <p class="note">Complete one registration per segment. Fees are fixed and no discounts or membership fees apply.</p>
         <p class="event-date-line"><strong>13–14 December 2026</strong> · Mohammadpur Preparatory School &amp; College, Boys’ Wing</p>
       </div>
       <div class="container narrow section-tight">
         <form class="form" id="registerForm" novalidate>
-          <div class="field"><label for="fDivision">Division *</label><select id="fDivision" name="division" required><option value="">Choose division…</option><option value="A">Division A · Class 5–7</option><option value="B">Division B · Class 8–10</option><option value="C">Division C · Class 11–12</option></select></div>
-          <fieldset class="form-section segment-picker"><legend>Choose your segments *</legend><p class="section-help">Select one or more activities. This or That is included with Creative Arguments and has no separate fee.</p><div class="segment-options">
-            <label class="segment-option"><input type="checkbox" name="segments" value="AP Debate"><span><strong>Asian Parliamentary (AP) Debate</strong><small>Team of 3 · Division C only · ৳1,200 / team</small></span></label>
-            <label class="segment-option"><input type="checkbox" name="segments" value="Debate IQ Quiz"><span><strong>Debate IQ Quiz</strong><small>Individual · A: ৳50 · B/C: ৳70</small></span></label>
-            <label class="segment-option"><input type="checkbox" name="segments" value="Movie Quiz"><span><strong>Movie Quiz</strong><small>Individual · A: ৳50 · B/C: ৳70</small></span></label>
-            <label class="segment-option"><input type="checkbox" name="segments" value="Mystery Case Challenge"><span><strong>Mystery Case Challenge</strong><small>Individual + one named partner · A: ৳140 · B/C: ৳200</small></span></label>
-            <label class="segment-option"><input type="checkbox" name="segments" value="Creative Arguments"><span><strong>Creative Arguments</strong><small>Individual · Includes This or That · A: ৳70 · B/C: ৳100</small></span></label>
-            <label class="segment-option"><input type="checkbox" name="segments" value="Extempore Speech"><span><strong>Extempore Speech</strong><small>Individual · A: ৳100 · B/C: ৳150</small></span></label>
-            <label class="segment-option"><input type="checkbox" name="segments" value="Baroari Debate"><span><strong>Baroari Debate</strong><small>Individual · A: ৳100 · B/C: ৳150</small></span></label>
-          </div></fieldset>
-          <div class="form-section"><h2 id="participantHeading">Participant details</h2><p class="section-help" id="participantHelp">Enter the participant's details. For AP Debate, this person is team member 1.</p>
+          <div class="field"><label for="fSegment">Choose a segment *</label><select id="fSegment" name="segments" required>
+            <option value="">Choose segment…</option>
+            <option value="Asian Parliamentary Debate">Asian Parliamentary Debate · College only · ৳1,050/team</option>
+            <option value="Baroari Debate">Baroari Debate · Class 5–12 · ৳100/debater</option>
+            <option value="General Knowledge Quiz">General Knowledge Quiz · Class 5–12 · ৳50/competitor</option>
+          </select></div>
+          <p class="section-help" id="segmentHelp">Choose one segment per registration. If you want to join multiple segments, submit a separate form for each.</p>
+          <div class="form-section"><h2>Participant details</h2>
             <div class="field"><label for="fName">Full name *</label><input id="fName" name="name" type="text" autocomplete="name" minlength="2" maxlength="120" required></div>
             <div class="field"><label for="fEmail">Contact email *</label><input id="fEmail" name="email" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="fPhone">Mobile number *</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})" maxlength="14" required></div>
-            <div class="field"><label for="fInstitution">School / College *</label><input id="fInstitution" name="institution" type="text" autocomplete="organization" minlength="2" maxlength="180" required></div>
+            <div class="field"><label for="fPhone">Mobile number *</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="(01[3-9][0-9]{8}|\\+?8801[3-9][0-9]{8})" maxlength="14" required></div>
+            <div class="field"><label for="fInstitutionType">Institution type *</label><select id="fInstitutionType" name="institutionType" required><option value="">Choose…</option><option value="SCHOOL">School</option><option value="COLLEGE">College</option></select></div>
+            <div class="field"><label for="fInstitution">School / College name *</label><input id="fInstitution" name="institution" type="text" autocomplete="organization" minlength="2" maxlength="180" required></div>
             <div class="field"><label for="fClass">Class *</label><select id="fClass" name="className" required><option value="">Choose class…</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div>
-            <div class="field"><label for="fSection">Section</label><input id="fSection" name="section" type="text" maxlength="30" placeholder="e.g. XI BMJ"></div>
+            <div class="field"><label for="fSection">Section</label><input id="fSection" name="section" type="text" maxlength="30" placeholder="Optional"></div>
             <div class="field"><label for="fStudentId">Student ID (optional)</label><input id="fStudentId" name="studentId" type="text" maxlength="60"></div>
-            <div class="field"><label for="fClub">Club membership (optional)</label><select id="fClub" name="club"><option value="none">Not claiming club membership</option><option value="boys">Preparatory Debating Club (Boys Wing)</option><option value="girls">MPSC Debate Club (Girls Wing)</option></select><small class="field-help">Selecting a club adds the ৳100 membership fee and may qualify for the 15% club-member discount when Early Bird is inactive.</small></div>
+            <input type="hidden" id="fParticipationMode" name="participationMode" value="">
+            <p id="participationModeNote" class="section-help">For the General Knowledge Quiz, school students participate online and college students (Class 11–12) participate offline.</p>
           </div>
-          <fieldset class="form-section member-fieldset" id="apTeamFields" hidden disabled><legend>AP Debate team details</legend>
+          <fieldset class="form-section member-fieldset" id="apTeamFields" hidden disabled><legend>Asian Parliamentary Debate team details</legend>
             <div class="field"><label for="fTeamName">Team name *</label><input id="fTeamName" name="teamName" type="text" minlength="2" maxlength="100" required></div>
-            <p class="section-help">The primary registrant above is team member 1. Add the other two members.</p>
-            <div class="member-card"><h3>Team member 2</h3><div class="field"><label for="fMember2">Full name *</label><input id="fMember2" name="member2" type="text" minlength="2" required></div><div class="field"><label for="fMember2Institution">School / College *</label><input id="fMember2Institution" name="member2Institution" type="text" required></div><div class="field"><label for="fMember2Class">Class</label><input id="fMember2Class" name="member2Class" type="text" maxlength="20"></div><div class="field"><label for="fMember2Section">Section</label><input id="fMember2Section" name="member2Section" type="text" maxlength="30"></div><div class="field"><label for="fMember2Id">Student ID</label><input id="fMember2Id" name="member2Id" type="text" maxlength="60"></div></div>
-            <div class="member-card"><h3>Team member 3</h3><div class="field"><label for="fMember3">Full name *</label><input id="fMember3" name="member3" type="text" minlength="2" required></div><div class="field"><label for="fMember3Institution">School / College *</label><input id="fMember3Institution" name="member3Institution" type="text" required></div><div class="field"><label for="fMember3Class">Class</label><input id="fMember3Class" name="member3Class" type="text" maxlength="20"></div><div class="field"><label for="fMember3Section">Section</label><input id="fMember3Section" name="member3Section" type="text" maxlength="30"></div><div class="field"><label for="fMember3Id">Student ID</label><input id="fMember3Id" name="member3Id" type="text" maxlength="60"></div></div>
+            <p class="section-help">All three team members must be college students in Class 11 or 12.</p>
+            <div class="member-card"><h3>Team member 2</h3><div class="field"><label for="fMember2">Full name *</label><input id="fMember2" name="member2" type="text" minlength="2" maxlength="120" required></div><div class="field"><label for="fMember2Institution">College *</label><input id="fMember2Institution" name="member2Institution" type="text" minlength="2" maxlength="180" required></div><div class="field"><label for="fMember2Class">Class *</label><select id="fMember2Class" name="member2Class" required><option value="">Choose…</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div class="field"><label for="fMember2Section">Section</label><input id="fMember2Section" name="member2Section" type="text" maxlength="30"></div><div class="field"><label for="fMember2Id">Student ID</label><input id="fMember2Id" name="member2Id" type="text" maxlength="60"></div></div>
+            <div class="member-card"><h3>Team member 3</h3><div class="field"><label for="fMember3">Full name *</label><input id="fMember3" name="member3" type="text" minlength="2" maxlength="120" required></div><div class="field"><label for="fMember3Institution">College *</label><input id="fMember3Institution" name="member3Institution" type="text" minlength="2" maxlength="180" required></div><div class="field"><label for="fMember3Class">Class *</label><select id="fMember3Class" name="member3Class" required><option value="">Choose…</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div class="field"><label for="fMember3Section">Section</label><input id="fMember3Section" name="member3Section" type="text" maxlength="30"></div><div class="field"><label for="fMember3Id">Student ID</label><input id="fMember3Id" name="member3Id" type="text" maxlength="60"></div></div>
           </fieldset>
-          <fieldset class="form-section member-fieldset" id="mysteryFields" hidden disabled><legend>Mystery Case Challenge partner</legend><div class="field"><label for="fMysteryMate">Partner's full name *</label><input id="fMysteryMate" name="mysteryMate" type="text" minlength="2" maxlength="120" required></div><p class="section-help">Only one main registrant submits the form. Your partner's name will be recorded with your registration.</p></fieldset>
-          <div class="price-preview" aria-live="polite"><p class="eyebrow">Live fee breakdown</p><div id="feeBreakdown" class="fee-breakdown"><p class="price-line" id="feePreview">Choose a division and at least one segment to see your total.</p><div id="feeRows"></div></div><p class="section-help" id="discountPreview">Live pricing and applicable discounts will be shown here.</p></div>
+          <div class="price-preview" aria-live="polite"><p class="eyebrow">Registration fee</p><div id="feeBreakdown" class="fee-breakdown"><p class="price-line" id="feePreview">Choose a segment and complete your participant category to see the fee.</p><div id="feeRows"></div></div><p class="section-help">No membership fee or discounts apply. AP Debate has 8 team slots. <strong id="apSlotsRemaining">Checking AP slots…</strong></p></div>
           <div class="field"><label class="checkbox" for="fConsent"><input id="fConsent" name="consent" type="checkbox" required><span>I confirm that the information provided is accurate and that I have permission to submit the details of all named team members. I understand that authorised event organisers will use these details to manage registration. *</span></label><p class="section-help">Do not enter anyone else's information without their permission. Your registration status is private and can be checked using your reference and registered email.</p></div>
           <p class="error" id="formError" role="alert" hidden></p><div class="form-actions"><button type="submit" class="btn btn-gold">Submit registration</button></div>
         </form>
@@ -318,7 +316,7 @@
         <div class="organizer">
           <p class="eyebrow">Organizer</p>
           <h2>Inter-Wing Championship Organising Wings</h2>
-          <p>The championship is being organised by the Preparatorian Debating Club of the Bangla Version Boys’ Wing and the MPSC Debate Club of the Bangla Version Girls’ Wing, Mohammadpur Preparatory School &amp; College.</p>
+          <p>Agnibina – Inter-Wing Debate Competition 2026 is organised by the Preparatory Debating Club, Bangla Version Boys’ Wing, Mohammadpur Preparatory School &amp; College.</p>
         </div>
       </div>
     </section>
@@ -413,7 +411,7 @@
           <span class="brand-mark" aria-hidden="true">E</span>
           <span class="brand-name">EVENTORA</span>
         </a>
-        <p class="footer-copy">Event information, registration updates and participant guidance for the Inter-Wing Collegiate Debate Championship.</p>
+        <p class="footer-copy">Event information, registration updates and participant guidance for Agnibina – Inter-Wing Debate Competition 2026.</p>
       </div>
 
       <nav aria-label="Footer explore">
@@ -452,7 +450,7 @@
   </footer>
 
   <script src="config.js"></script>
-  <script src="script.js?v=google-public-discussion-20261129"></script>
+  <script src="script.js?v=agnibina-launch-20261130"></script>
   <script type="module" src="community-auth.js?v=google-public-discussion-20261129"></script>
   <script>
     // Lightweight route fallback: keeps pages accessible if an optional app script fails.
