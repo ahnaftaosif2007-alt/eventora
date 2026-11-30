@@ -401,6 +401,12 @@ function updateRegistrationFields() {
   const classValue = $("#fClass")?.value || "";
   const isCollegeSenior = institutionType === "COLLEGE" && ["11","12"].includes(classValue);
   const apOption = $('input[name="segments"][value="Asian Parliamentary Debate"]');
+  const quizOption = $('input[name="segments"][value="General Knowledge Quiz"]');
+  const quizEligible = institutionType === "SCHOOL" || (institutionType === "COLLEGE" && ["11","12"].includes(classValue));
+  if (quizOption) {
+    quizOption.disabled = !quizEligible;
+    if (quizOption.disabled) quizOption.checked = false;
+  }
   if (apOption) apOption.disabled = !isCollegeSenior || apSlotsRemaining <= 0;
   if (apOption?.disabled) apOption.checked = false;
 
