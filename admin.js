@@ -569,7 +569,7 @@ async function handleDiscussionClick(event) {
  if(del){
   if(!window.confirm("Permanently delete this comment and all its replies?")) return;
   del.disabled=true;
-  try{const {error}=await supabase.from("eventora_public_comments").delete().eq("id",del.dataset.discussionDelete);if(error)throw error;showMessage("Comment and its replies deleted.","success");await loadDiscussion();}
+  try{const {data,error}=await supabase.from("eventora_public_comments").delete().eq("id",del.dataset.discussionDelete).select("id");if(error)throw error;if(!Array.isArray(data)||data.length===0)throw new Error("No comment was deleted. Your account may not have permission, or the comment is already gone. Refresh the discussion and try again.");showMessage("Comment and its replies deleted.","success");await loadDiscussion();}
   catch(error){showMessage("Comment deletion failed: "+(error.message||"Please try again."),"error");del.disabled=false;}
   return;
  }
