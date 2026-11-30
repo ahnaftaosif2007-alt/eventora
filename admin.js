@@ -668,10 +668,15 @@ async function loadQuizAdmin() {
 }
 async function loadQuizQuestions(){
   const body=$("#quizQuestionRows");if(!body)return;
-  const {data,error}=await supabase.from("eventora_quiz_questions").select("id,question_text,options,correct_option,points,sort_order,is_active").order("sort_order").order("created_at");
+  const [{data,error},{count:attemptCount},{data:quizSettings}]=await Promise.all([
+    supabase.from("eventora_quiz_questions").select("id,question_text,options,correct_option,points,sort_order,is_active").order("sort_order").order("created_at"),
+    supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}),
+    supabase.from("eventora_quiz_settings").select("is_enabled").eq("id",1).maybeSingle()
+  ]);
   if(error){body.innerHTML='<tr><td colspan="6" class="empty">Unable to load questions.</td></tr>';showMessage("Question bank: "+error.message,"error");return;}
-  $("#quizQuestionCount").textContent="("+data.length+" / 20 questions)";
-  body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'">Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
+  const locked=(attemptCount||0)>0||quizSettings?.is_enabled;
+  $("#quizQuestionCount").textContent="("+data.length+" / 20 questions)"+(locked?" · locked":"");
+  body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+(locked?" disabled":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'"'+(locked?" disabled":"")+'>Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
 }
 async function saveQuizSettings(event){
  event.preventDefault();if(currentRole!=="main_admin")return;
