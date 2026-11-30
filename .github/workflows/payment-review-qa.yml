@@ -43,3 +43,5 @@ jobs:
         run: node tests/registration-payment-integration-contracts.mjs
       - name: Run public event site content checks
         run: node tests/public-site-content-checks.mjs
+      - name: Run public test-mode isolation checks
+        run: node tests/public-test-mode-checks.mjs
