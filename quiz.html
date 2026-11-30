@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1d3b">
+  <meta name="description" content="Agnibina General Knowledge Quiz online exam portal.">
+  <title>GK Quiz Portal · EVENTORA</title>
+  <link rel="stylesheet" href="quiz.css?v=20261201">
+  <script src="config.js"></script>
+  <script type="module" src="quiz.js?v=20261201"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="index.html"><span class="mark">E</span> EVENTORA</a><span>AGNIBINA · GK QUIZ</span><a href="index.html">Public website</a></header>
+  <main class="shell">
+    <section class="intro"><p class="eyebrow">ONLINE EXAMINATION</p><h1>General Knowledge Quiz</h1><p>Agnibina – Inter-Wing Debate Competition 2026</p><p class="muted">School and College participants · 20 MCQs · 40 minutes</p></section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="entryPanel" class="panel">
+      <h2>Participant verification</h2>
+      <p class="muted">Enter the same registration reference and email address used during registration. Exam access opens only after registration approval and payment verification.</p>
+      <form id="entryForm" class="form">
+        <label>Registration reference<input id="reference" minlength="6" autocomplete="off" required></label>
+        <label>Registration email<input id="email" type="email" autocomplete="email" required></label>
+        <button class="button primary" type="submit">Check exam access</button>
+      </form>
+      <div id="entryStatus" class="status" hidden></div>
+    </section>
+    <section id="readyPanel" class="panel" hidden>
+      <p class="eyebrow">ACCESS CONFIRMED</p><h2 id="welcomeName">Welcome</h2>
+      <div class="info-grid"><div><span>Exam duration</span><strong id="durationText">40 minutes</strong></div><div><span>Questions</span><strong id="questionCount">20 MCQs</strong></div><div><span>Exam opens</span><strong id="startsText">—</strong></div><div><span>Exam closes</span><strong id="endsText">—</strong></div></div>
+      <p id="instructions" class="instructions"></p>
+      <button id="startExam" class="button primary" type="button">Start examination</button>
+    </section>
+    <section id="examPanel" hidden>
+      <div class="exam-head panel"><div><p class="eyebrow">EXAM IN PROGRESS</p><h2>General Knowledge Quiz</h2><p id="progressText" class="muted">Question 1</p></div><div class="timer-wrap"><span>Time remaining</span><strong id="timer">40:00</strong><small id="saveStatus" aria-live="polite">Answers save automatically</small></div></div>
+      <div class="question-layout"><nav id="questionNav" class="panel question-nav" aria-label="Question navigation"></nav><article class="panel question-card"><p id="questionNumber" class="eyebrow">QUESTION 1</p><h2 id="questionText"></h2><div id="options" class="options"></div><div class="question-actions"><button id="previousQuestion" class="button secondary" type="button">Previous</button><button id="nextQuestion" class="button primary" type="button">Next</button></div></article></div>
+      <div class="submit-row"><span id="answeredText" class="muted">0 of 20 answered</span><button id="submitExam" class="button danger" type="button">Submit exam</button></div>
+    </section>
+    <section id="finishedPanel" class="panel" hidden><p class="eyebrow">EXAM SUBMITTED</p><h2>Your response has been recorded.</h2><p id="finishMessage" class="muted">Thank you for participating. Results will be announced by the organisers.</p><a class="button secondary" href="index.html">Return to EVENTORA</a></section>
+    <footer>EVENTORA · Agnibina 2026 · Do not refresh repeatedly while answers are saving.</footer>
+  </main>
+</body>
+</html>
