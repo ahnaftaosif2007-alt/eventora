@@ -691,6 +691,8 @@ async function saveQuizSettings(event){
 }
 async function addQuizQuestion(event){
  event.preventDefault();if(currentRole!=="main_admin")return;
+ const [{count:attemptCount},{data:quizSettings}]=await Promise.all([supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}),supabase.from("eventora_quiz_settings").select("is_enabled").eq("id",1).maybeSingle()]);
+ if((attemptCount||0)>0||quizSettings?.is_enabled){showMessage("Question bank is locked after exam publication or the first attempt.","warning");return;}
  const options=[0,1,2,3].map(i=>$("#quizOption"+i).value.trim());
  const payload={question_text:$("#quizQuestionText").value.trim(),options,correct_option:Number($("#quizCorrectOption").value),points:Number($("#quizQuestionPoints").value),sort_order:Number($("#quizQuestionOrder").value),is_active:true};
  const {error}=await supabase.from("eventora_quiz_questions").insert(payload);
@@ -700,6 +702,8 @@ async function addQuizQuestion(event){
 }
 async function handleQuizQuestionAction(event){
  if(currentRole!=="main_admin")return;
+ const [{count:attemptCount},{data:quizSettings}]=await Promise.all([supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}),supabase.from("eventora_quiz_settings").select("is_enabled").eq("id",1).maybeSingle()]);
+ if((attemptCount||0)>0||quizSettings?.is_enabled){showMessage("Question bank is locked after exam publication or the first attempt.","warning");await loadQuizQuestions();return;}
  const del=event.target.closest("[data-quiz-delete]");
  if(del){if(!confirm("Delete this question? Existing answers for this question will also be removed."))return;const {error}=await supabase.from("eventora_quiz_questions").delete().eq("id",del.dataset.quizDelete);if(error){showMessage(error.message,"error");return;}await loadQuizQuestions();return;}
  const toggle=event.target.closest("[data-quiz-toggle]");
