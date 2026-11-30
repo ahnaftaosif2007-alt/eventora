@@ -591,15 +591,31 @@ function renderPublicComments(items){
    (replies.length?'<div class="comment-replies">'+replies.map(reply=>'<article class="public-reply">'+identity(reply)+'<p>'+escapeHtml(reply.body)+'</p></article>').join("")+'</div>':'')+'</article>';
  }).join("");
 }
-async function loadPublicComments(){
- const host=$("#publicCommentsList");if(!host)return;host.innerHTML='<p class="muted">Loading discussion…</p>';
- try{const items=await supabaseRequest("/rest/v1/eventora_public_comments?select=id,parent_id,author_name,author_role,body,created_at&order=created_at.asc&limit=400");renderPublicComments(Array.isArray(items)?items:[]);}
- catch(error){host.innerHTML='<p class="muted">The discussion is temporarily unavailable. Please refresh later.</p>';console.error("EVENTORA discussion:",error);}
+async function loadPublicComments(triggerButton=null){
+ const host=$("#publicCommentsList");if(!host)return;
+ const originalLabel=triggerButton?.textContent||"Refresh";
+ if(triggerButton){triggerButton.disabled=true;triggerButton.textContent="Refreshing…";}
+ host.innerHTML='<p class="muted">Loading discussion…</p>';
+ try{
+  const items=await supabaseRequest("/rest/v1/eventora_public_comments?select=id,parent_id,author_name,author_role,body,created_at&order=created_at.asc&limit=400");
+  renderPublicComments(Array.isArray(items)?items:[]);
+ }catch(error){
+  host.innerHTML='<p class="muted">Could not load discussion. Please try again.</p>';
+  console.error("EVENTORA discussion:",error);
+ }finally{
+  if(triggerButton){triggerButton.disabled=false;triggerButton.textContent=originalLabel;}
+ }
 }
 function setupCommunity(){
  $("#statusLookupForm")?.addEventListener("submit",lookupRegistrationStatus);
- $("#refreshPublicComments")?.addEventListener("click",loadPublicComments);
- window.addEventListener("eventora:refresh-discussion",loadPublicComments);
+ // Delegation remains active even if the discussion section is rerendered.
+ document.addEventListener("click",(event)=>{
+  const button=event.target.closest("#refreshPublicComments");
+  if(!button)return;
+  event.preventDefault();
+  loadPublicComments(button);
+ });
+ window.addEventListener("eventora:refresh-discussion",()=>loadPublicComments());
 }
 
 function setupPaymentClaimForm() {
