@@ -19,6 +19,7 @@ function showDashboard(email) {
   $("#signedInAs").textContent = "Signed in as " + email + " · " + (roleNames[currentRole] || "Staff");
   const isMain = currentRole === "main_admin";
   $("#pricingPanel").hidden = !isMain;
+  $("#quizAdminPanel").hidden = !isMain;
   $("#staffAccessPanel").hidden = !isMain;
   $("#paymentPanel").hidden = !["main_admin", "payment_verifier"].includes(currentRole);
   $("#paymentAuditPanel").hidden = !isMain;
@@ -73,6 +74,7 @@ async function guardSession() {
   await loadRegistrations();
   await loadDiscussion();
   if (["main_admin", "payment_verifier"].includes(currentRole)) await loadPaymentQueue();
+  if (currentRole === "main_admin") await loadQuizAdmin();
   if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); await loadPaymentAudit(); }
 }
 function formatDate(value) {
@@ -642,6 +644,81 @@ async function handleTableClick(event) {
     button.disabled = false;
   }
 }
+
+function toLocalDateTime(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0,16);
+}
+async function loadQuizAdmin() {
+  if (currentRole !== "main_admin") return;
+  const {data:settings,error:settingsError}=await supabase.from("eventora_quiz_settings").select("*").eq("id",1).maybeSingle();
+  if(settingsError) { showMessage("Could not load quiz settings: "+settingsError.message,"error"); return; }
+  if(settings){
+    $("#quizEnabled").checked=settings.is_enabled;
+    $("#quizStartsAt").value=toLocalDateTime(settings.starts_at);
+    $("#quizEndsAt").value=toLocalDateTime(settings.ends_at);
+    $("#quizDuration").value=settings.duration_minutes;
+    $("#quizInstructions").value=settings.instructions||"";
+    $("#quizResultsPublished").checked=settings.results_published;
+  }
+  await loadQuizQuestions();
+  await loadQuizResults();
+}
+async function loadQuizQuestions(){
+  const body=$("#quizQuestionRows");if(!body)return;
+  const {data,error}=await supabase.from("eventora_quiz_questions").select("id,question_text,options,correct_option,points,sort_order,is_active").order("sort_order").order("created_at");
+  if(error){body.innerHTML='<tr><td colspan="6" class="empty">Unable to load questions.</td></tr>';showMessage("Question bank: "+error.message,"error");return;}
+  $("#quizQuestionCount").textContent="("+data.length+" / 20 questions)";
+  body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'">Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
+}
+async function saveQuizSettings(event){
+ event.preventDefault();if(currentRole!=="main_admin")return;
+ const start=$("#quizStartsAt").value?new Date($("#quizStartsAt").value).toISOString():null;
+ const end=$("#quizEndsAt").value?new Date($("#quizEndsAt").value).toISOString():null;
+ const duration=Number($("#quizDuration").value);
+ if($("#quizEnabled").checked&&(!start||!end||new Date(end)<=new Date(start))){showMessage("Set a valid exam start and closing time before enabling access.","warning");return;}
+ if(!Number.isInteger(duration)||duration<5||duration>180){showMessage("Exam duration must be 5–180 minutes.","warning");return;}
+ const {count,error:countError}=await supabase.from("eventora_quiz_questions").select("id",{count:"exact",head:true}).eq("is_active",true);
+ if(countError){showMessage(countError.message,"error");return;}
+ if($("#quizEnabled").checked&&count!==20){showMessage("Add exactly 20 active MCQs before enabling the exam. Current active questions: "+count,"warning");return;}
+ const payload={id:1,is_enabled:$("#quizEnabled").checked,starts_at:start,ends_at:end,duration_minutes:duration,instructions:$("#quizInstructions").value.trim(),results_published:$("#quizResultsPublished").checked,updated_at:new Date().toISOString()};
+ const {error}=await supabase.from("eventora_quiz_settings").upsert(payload,{onConflict:"id"});
+ if(error){showMessage("Could not save quiz settings: "+error.message,"error");return;}
+ $("#quizSettingsStatus").textContent="Settings saved. "+(payload.is_enabled?"Exam access is enabled.":"Exam access is disabled.");
+ showMessage("GK Quiz settings saved.","success");
+}
+async function addQuizQuestion(event){
+ event.preventDefault();if(currentRole!=="main_admin")return;
+ const options=[0,1,2,3].map(i=>$("#quizOption"+i).value.trim());
+ const payload={question_text:$("#quizQuestionText").value.trim(),options,correct_option:Number($("#quizCorrectOption").value),points:Number($("#quizQuestionPoints").value),sort_order:Number($("#quizQuestionOrder").value),is_active:true};
+ const {error}=await supabase.from("eventora_quiz_questions").insert(payload);
+ if(error){showMessage("Could not add question: "+error.message,"error");return;}
+ event.currentTarget.reset();$("#quizQuestionPoints").value="1";$("#quizQuestionOrder").value=String(document.querySelectorAll("#quizQuestionRows tr").length+1);
+ showMessage("Question added.","success");await loadQuizQuestions();
+}
+async function handleQuizQuestionAction(event){
+ if(currentRole!=="main_admin")return;
+ const del=event.target.closest("[data-quiz-delete]");
+ if(del){if(!confirm("Delete this question? Existing answers for this question will also be removed."))return;const {error}=await supabase.from("eventora_quiz_questions").delete().eq("id",del.dataset.quizDelete);if(error){showMessage(error.message,"error");return;}await loadQuizQuestions();return;}
+ const toggle=event.target.closest("[data-quiz-toggle]");
+ if(toggle){const {error}=await supabase.from("eventora_quiz_questions").update({is_active:toggle.checked,updated_at:new Date().toISOString()}).eq("id",toggle.dataset.quizToggle);if(error){showMessage(error.message,"error");toggle.checked=!toggle.checked;return;}await loadQuizQuestions();}
+}
+async function loadQuizResults(){
+ if(currentRole!=="main_admin")return;
+ const body=$("#quizResultRows");if(!body)return;
+ const {data:attempts,error}=await supabase.from("eventora_quiz_attempts").select("id,registration_id,started_at,ends_at,submitted_at,status,score").order("score",{ascending:false,nullsFirst:false}).order("submitted_at",{ascending:true});
+ if(error){body.innerHTML='<tr><td colspan="8" class="empty">Unable to load results.</td></tr>';showMessage("Quiz results: "+error.message,"error");return;}
+ if(!attempts.length){body.innerHTML='<tr><td colspan="8" class="empty">No exam attempts yet.</td></tr>';return;}
+ const ids=[...new Set(attempts.map(a=>a.registration_id))];
+ const {data:regs,error:regError}=await supabase.from("registrations").select("id,reference,participant_name,email,institution,division").in("id",ids);
+ if(regError){showMessage("Could not load participant names for results: "+regError.message,"error");return;}
+ const byId=new Map((regs||[]).map(r=>[r.id,r]));
+ const ranked=attempts.map(a=>({...a,reg:byId.get(a.registration_id)})).sort((a,b)=>(Number(b.score??-1)-Number(a.score??-1))||new Date(a.submitted_at||a.started_at)-new Date(b.submitted_at||b.started_at));
+ body.innerHTML=ranked.map((a,i)=>'<tr><td>'+(a.status==="submitted"?i+1:"—")+'</td><td>'+escapeHtml(a.reg?.participant_name||"Unknown")+'<br><span class="muted">'+escapeHtml(a.reg?.email||"")+'</span></td><td>'+escapeHtml(a.reg?.reference||"")+'</td><td>'+escapeHtml(a.reg?.institution||"")+' · '+escapeHtml(a.reg?.division||"")+'</td><td>'+escapeHtml(formatDate(a.started_at))+'</td><td>'+escapeHtml(formatDate(a.submitted_at))+'</td><td><strong>'+(a.score===null?"—":escapeHtml(a.score))+'</strong></td><td>'+escapeHtml(a.status)+'</td></tr>').join("");
+}
+
 async function init() {
   if (!config?.url || !config?.publishableKey) {
     $("#configNotice").hidden = false;
