@@ -58,9 +58,9 @@ begin
   if coalesce((p_payload->>'consent')::boolean,false) is not true then raise exception 'Please confirm the registration data consent.'; end if;
   if pg_catalog.length(v_name)<2 or pg_catalog.length(v_name)>120 then raise exception 'Enter a valid full name.'; end if;
   if v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$' then raise exception 'Enter a valid email address.'; end if;
-  if v_phone !~ '^(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})$' then raise exception 'Enter a valid Bangladesh mobile number.'; end if;
+  if v_phone !~ '^(01[3-9][0-9]{8}|[+]?8801[3-9][0-9]{8})$' then raise exception 'Enter a valid Bangladesh mobile number.'; end if;
   if v_institution not in ('Bangla Version Boys','Bangla Version Girls','English Version Boys','English Version Girls') then raise exception 'Choose a valid WING.'; end if;
-  if v_whatsapp !~ '^(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})$' then raise exception 'Enter a valid Bangladesh WhatsApp number.'; end if;
+  if v_whatsapp !~ '^(01[3-9][0-9]{8}|[+]?8801[3-9][0-9]{8})$' then raise exception 'Enter a valid Bangladesh WhatsApp number.'; end if;
   if v_institution_type not in ('SCHOOL','COLLEGE') then raise exception 'Choose whether you attend a school or college.'; end if;
   if v_class not in ('5','6','7','8','9','10','11','12') then raise exception 'Select a valid class.'; end if;
 
