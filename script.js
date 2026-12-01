@@ -528,6 +528,7 @@ function setupRegistrationForm() {
         eventTitle: ev ? ev.title : "Agnibina – Inter-Wing Debate Competition 2026",
         eventDate: ev ? displayEventDate(ev) : "14–15 December 2026",
         segments,
+        participationMode: mode,
         fee: formatTaka(Number(result.total_payable)),
         ref: result.reference,
         email: payload.email
@@ -556,6 +557,8 @@ function renderSuccess() {
   $("#successDate").textContent = lastRegistration.eventDate;
   $("#successSegments").textContent = lastRegistration.segments.join(", ");
   $("#successFee").textContent = lastRegistration.fee;
+  const quizGuidance = $("#successQuizGuidance");
+  if (quizGuidance) quizGuidance.hidden = !(lastRegistration.segments.includes("General Knowledge Quiz") && lastRegistration.participationMode === "online");
   if ($("#paymentReference")) $("#paymentReference").value = lastRegistration.ref;
   if ($("#paymentEmail")) $("#paymentEmail").value = lastRegistration.email;
   const notice = $("#successEmailNotice");
