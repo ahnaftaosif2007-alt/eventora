@@ -94,7 +94,10 @@ function detailList(r) {
   const data = r.registration_data || {};
   const team = data.team || {};
   const lines = [
-    ["Institution type", data.institutionType || r.division || "—"],
+    ["School / College category", data.institutionType || r.division || "—"],
+    ["WING", data.wing || r.institution || "—"],
+    ["Phone Number", r.phone_number || data.phone || "—"],
+    ["WhatsApp Number", data.whatsappNumber || "—"],
     ["Quiz participation", data.participationMode || "—"],
     ["Class", data.className ? "Class " + data.className : ""],
     ["Section", data.section],
@@ -128,7 +131,7 @@ function renderRows() {
   const status = $("#statusFilter").value;
   const filtered = records.filter(r => {
     const segments = (r.selected_segments || []).join(" ");
-    const haystack = [r.reference, r.participant_name, r.email, r.phone_number, r.event_name, r.institution, r.team_name, r.division, segments].join(" ").toLowerCase();
+    const haystack = [r.reference, r.participant_name, r.email, r.phone_number, (r.registration_data || {}).whatsappNumber, r.event_name, r.institution, r.team_name, r.division, segments].join(" ").toLowerCase();
     return (!query || haystack.includes(query)) && (status === "all" || r.status === status);
   });
   const tbody = $("#registrationRows");
@@ -139,7 +142,7 @@ function renderRows() {
       <td>${currentRole === "main_admin" ? '<input type="checkbox" class="record-select" data-record-select="' + escapeHtml(r.id) + '" aria-label="Select registration ' + escapeHtml(r.reference) + '" ' + (selectedRegistrationIds.has(r.id) ? "checked" : "") + '>' : "—"}</td>
       <td><strong>${escapeHtml(r.reference)}</strong></td>
       <td><strong>${escapeHtml(r.participant_id || "Not issued")}</strong><br><span class="muted">${r.checked_in_at ? "Checked in · " + escapeHtml(formatDate(r.checked_in_at)) : "Not checked in"}</span><br><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong></td>
-      <td><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong><br><span class="muted">${escapeHtml(r.email)}</span><br><span class="muted">${escapeHtml(r.phone_number || "Phone not provided")}</span></td>
+      <td><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong><br><span class="muted">${escapeHtml(r.email)}</span><br><span class="muted">Phone: ${escapeHtml(r.phone_number || "Not provided")}</span><br><span class="muted">WhatsApp: ${escapeHtml((r.registration_data || {}).whatsappNumber || "Not provided")}</span></td>
       <td>${escapeHtml(r.event_name)}</td>
       <td>${escapeHtml(r.institution || "—")}</td>
       <td><strong>${escapeHtml(r.division || "—")}</strong><br><span class="muted">${escapeHtml((r.selected_segments || []).join(", ") || "—")}</span></td>
