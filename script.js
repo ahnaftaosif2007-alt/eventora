@@ -399,9 +399,8 @@ function updateRegistrationFields() {
   const segments = selectedSegments();
   const institutionType = $("#fInstitutionType")?.value || "";
   const classValue = $("#fClass")?.value || "";
-  const isCollegeSenior = institutionType === "COLLEGE" && ["11","12"].includes(classValue);
   const apOption = $('input[name="segments"][value="Asian Parliamentary Debate"]');
-  if (apOption) apOption.disabled = !isCollegeSenior || apSlotsRemaining <= 0;
+  if (apOption) apOption.disabled = apSlotsRemaining <= 0;
   if (apOption?.disabled) apOption.checked = false;
 
   const selected = selectedSegments();
@@ -425,7 +424,7 @@ function updateRegistrationFields() {
   }
   const note = $("#segmentHelp");
   if (note) {
-    if (hasAP) note.textContent = "AP Debate is for college students in Class 11–12 only. Complete the three-member team details below.";
+    if (hasAP) note.textContent = "Complete the three-member AP team details below.";
     else if (hasQuiz) note.textContent = "GK Quiz is open to all participants. Online and offline exams will have separate records.";
     else if (selected.includes("Baroari Debate")) note.textContent = "Baroari Debate is open to Class 5–12. One round; each speech is 3 minutes.";
     else note.textContent = "You may select one or more segments. Fees are added together.";
@@ -481,11 +480,6 @@ function setupRegistrationForm() {
       $('input[name="segments"]').focus();
       return;
     }
-    if (segments.includes("Asian Parliamentary Debate") && !(institutionType === "COLLEGE" && ["11","12"].includes(classValue))) {
-      errorBox.textContent = "Asian Parliamentary Debate is for college students in Class 11–12 only.";
-      errorBox.hidden = false;
-      return;
-    }
     const invalid = Array.from(form.elements).find(el => el.willValidate && !el.checkValidity());
     if (invalid) {
       errorBox.textContent = invalid.validationMessage || "Please complete the required fields.";
@@ -507,7 +501,9 @@ function setupRegistrationForm() {
       name: $("#fName").value.trim(),
       email: $("#fEmail").value.trim(),
       phone: $("#fPhone").value.trim(),
-      institution: $("#fInstitution").value.trim(),
+      whatsappNumber: $("#fWhatsApp").value.trim(),
+      wing: $("#fInstitution").value,
+      institution: $("#fInstitution").value,
       institutionType,
       division: institutionType,
       className: classValue,
@@ -563,11 +559,13 @@ function renderSuccess() {
   if ($("#paymentReference")) $("#paymentReference").value = lastRegistration.ref;
   if ($("#paymentEmail")) $("#paymentEmail").value = lastRegistration.email;
   const notice = $("#successEmailNotice");
-  if (notice) notice.textContent = "Your registration is saved. Keep your Reference ID and registered email to check your status later.";
+  if (notice) notice.textContent = "Your registration request has been successfully forwarded to the authority.";
+  const whatsapp = $("#successWhatsAppLink");
+  if (whatsapp) whatsapp.href = "https://wa.me/8801575056680?text=" + encodeURIComponent("Hello, I have submitted my EVENTORA registration. My Reference ID is " + lastRegistration.ref + ". I am sending my registration confirmation and bKash payment screenshots.");
 }
 
 
-function statusLabel(status){return ({pending:"Pending review",approved:"Approved",rejected:"Rejected"})[status]||status;}
+function statusLabel(status){return ({pending:"Request received",approved:"Accepted",rejected:"Not accepted"})[status]||status;}
 async function lookupRegistrationStatus(event){
  event.preventDefault();const box=$("#statusLookupResult"),button=event.submitter;box.hidden=false;box.className="status-result";box.textContent="Checking your registration…";button.disabled=true;
  try{
@@ -576,7 +574,7 @@ async function lookupRegistrationStatus(event){
   let html='<strong>'+escapeHtml(statusLabel(result.status))+'</strong><p>Reference: '+escapeHtml(result.reference)+'</p><p>Event: '+escapeHtml(result.event_name)+'</p>';
   if(result.status==="rejected"&&result.rejection_reason)html+='<p><strong>Reason:</strong> '+escapeHtml(result.rejection_reason)+'</p>';
   if(result.status==="approved"&&result.participant_id)html+='<p><strong>Participant ID:</strong> '+escapeHtml(result.participant_id)+'</p>';
-  if(result.status==="pending")html+='<p>Your registration is awaiting organiser review. Please check again later.</p>';
+  if(result.status==="pending")html+='<p>Your request has been received. Please follow the WhatsApp instructions shown on your confirmation screen.</p>';
   box.innerHTML=html;box.classList.add("status-"+result.status);
  }catch(error){box.textContent=error.message||"Could not check your status. Please try again.";box.classList.add("status-not-found");}
  finally{button.disabled=false;}
