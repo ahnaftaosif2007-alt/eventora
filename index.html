@@ -34,7 +34,7 @@
           <li><a href="#contact" data-nav="contact">Contact</a></li>
           <li><a href="#id" data-nav="id">Digital ID</a></li>
           <li><a href="#share" data-nav="share">QR &amp; Share</a></li>
-          <li><a href="#payment" data-nav="payment">Payment Submission</a></li>
+          
           <li><a href="quiz.html">GK Quiz Portal</a></li>
           <li><a href="#community" data-nav="community">Status &amp; Community</a></li>
           <li><a href="admin.html" class="admin-nav-link">Organizer Login</a></li>
@@ -182,13 +182,14 @@
     <section class="view" data-view="register" id="view-register" hidden>
       <div class="container narrow page-head">
         <p class="eyebrow">Registration open</p><h1>Agnibina – Inter-Wing Debate Competition 2026</h1>
-        <p class="note">Select one or more segments in a single registration. Fees are added together; no discounts or membership fees apply.</p>
+        <p class="note">Choose your School/College category first, then select your competition segment(s). Fees are added together.</p>
         <p class="event-date-line"><strong>14–15 December 2026</strong> · Mohammadpur Preparatory School &amp; College, Boys’ Wing</p>
       </div>
       <div class="container narrow section-tight">
         <form class="form" id="registerForm" novalidate>
+          <div class="form-section"><h2>Participant category</h2><div class="field"><label for="fInstitutionType">Are you from a School or College? *</label><select id="fInstitutionType" name="institutionType" required><option value="">Choose…</option><option value="SCHOOL">School</option><option value="COLLEGE">College</option></select></div></div>
           <fieldset class="form-section segment-picker"><legend>Choose your segment(s) *</legend><p class="section-help">You may register for more than one segment in the same form. Fees are added together.</p><div class="segment-options">
-            <label class="segment-option"><input type="checkbox" name="segments" value="Asian Parliamentary Debate"><span><strong>Asian Parliamentary Debate</strong><small>College students only · 8 team slots · ৳1,050/team</small></span></label>
+            <label class="segment-option"><input type="checkbox" name="segments" value="Asian Parliamentary Debate"><span><strong>Asian Parliamentary Debate</strong><small>3-person team · 8 team slots · ৳1,050/team</small></span></label>
             <label class="segment-option"><input type="checkbox" name="segments" value="Baroari Debate"><span><strong>Baroari Debate</strong><small>Class 5–12 · One 3-minute speech · ৳100/debater</small></span></label>
             <label class="segment-option"><input type="checkbox" name="segments" value="General Knowledge Quiz"><span><strong>General Knowledge Quiz</strong><small>Open to all classes · Online &amp; Offline · ৳50/competitor</small></span></label>
           </div></fieldset>
@@ -196,10 +197,11 @@
           <div class="form-section"><h2>Participant details</h2>
             <div class="field"><label for="fName">Full name *</label><input id="fName" name="name" type="text" autocomplete="name" minlength="2" maxlength="120" required></div>
             <div class="field"><label for="fEmail">Contact email *</label><input id="fEmail" name="email" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="fPhone">Mobile number *</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})" maxlength="14" required></div>
-            <div class="field"><label for="fInstitutionType">Institution type *</label><select id="fInstitutionType" name="institutionType" required><option value="">Choose…</option><option value="SCHOOL">School</option><option value="COLLEGE">College</option></select></div>
-            <div class="field"><label for="fInstitution">School / College name *</label><input id="fInstitution" name="institution" type="text" autocomplete="organization" minlength="2" maxlength="180" required></div>
-            <div class="field"><label for="fClass">Class *</label><select id="fClass" name="className" required><option value="">Choose class…</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div>
+            <div class="field"><label for="fPhone">Phone Number *</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})" maxlength="14" required></div>
+            <div class="field"><label for="fWhatsApp">WhatsApp Number *</label><input id="fWhatsApp" name="whatsappNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="(01[3-9][0-9]{8}|\+?8801[3-9][0-9]{8})" maxlength="14" required><p class="section-help">This may be the same as your Phone Number.</p></div>
+            
+            <div class="field"><label for="fInstitution">WING *</label><select id="fInstitution" name="wing" required><option value="">Choose your WING…</option><option>Bangla Version Boys</option><option>Bangla Version Girls</option><option>English Version Boys</option><option>English Version Girls</option></select></div>
+            <div class="field"><label for="fClass">Class *</label><select id="fClass" name="className" required><option value="">Choose class…</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div>
             <div class="field"><label for="fSection">Section</label><input id="fSection" name="section" type="text" maxlength="30" placeholder="Optional"></div>
             <div class="field"><label for="fStudentId">Student ID (optional)</label><input id="fStudentId" name="studentId" type="text" maxlength="60"></div>
             <div class="field" id="quizModeField" hidden><label for="fParticipationMode">GK Quiz exam mode *</label><select id="fParticipationMode" name="participationMode" disabled><option value="">Choose exam mode…</option><option value="online">Online (primarily for School participants)</option><option value="offline">Offline (primarily for College participants)</option></select><p class="section-help">Online and Offline are recorded as separate exam entries. If you want to participate in both, submit a separate registration for each mode.</p></div>
@@ -208,8 +210,8 @@
           <fieldset class="form-section member-fieldset" id="apTeamFields" hidden disabled><legend>Asian Parliamentary Debate team details</legend>
             <div class="field"><label for="fTeamName">Team name *</label><input id="fTeamName" name="teamName" type="text" minlength="2" maxlength="100" required></div>
             <p class="section-help">All three team members must be college students in Class 11 or 12.</p>
-            <div class="member-card"><h3>Team member 2</h3><div class="field"><label for="fMember2">Full name *</label><input id="fMember2" name="member2" type="text" minlength="2" maxlength="120" required></div><div class="field"><label for="fMember2Institution">College *</label><input id="fMember2Institution" name="member2Institution" type="text" minlength="2" maxlength="180" required></div><div class="field"><label for="fMember2Class">Class *</label><select id="fMember2Class" name="member2Class" required><option value="">Choose…</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div class="field"><label for="fMember2Section">Section</label><input id="fMember2Section" name="member2Section" type="text" maxlength="30"></div><div class="field"><label for="fMember2Id">Student ID</label><input id="fMember2Id" name="member2Id" type="text" maxlength="60"></div></div>
-            <div class="member-card"><h3>Team member 3</h3><div class="field"><label for="fMember3">Full name *</label><input id="fMember3" name="member3" type="text" minlength="2" maxlength="120" required></div><div class="field"><label for="fMember3Institution">College *</label><input id="fMember3Institution" name="member3Institution" type="text" minlength="2" maxlength="180" required></div><div class="field"><label for="fMember3Class">Class *</label><select id="fMember3Class" name="member3Class" required><option value="">Choose…</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div class="field"><label for="fMember3Section">Section</label><input id="fMember3Section" name="member3Section" type="text" maxlength="30"></div><div class="field"><label for="fMember3Id">Student ID</label><input id="fMember3Id" name="member3Id" type="text" maxlength="60"></div></div>
+            <div class="member-card"><h3>Team member 2</h3><div class="field"><label for="fMember2">Full name *</label><input id="fMember2" name="member2" type="text" minlength="2" maxlength="120" required></div><div class="field"><label for="fMember2Institution">School / College *</label><input id="fMember2Institution" name="member2Institution" type="text" minlength="2" maxlength="180" required></div><div class="field"><label for="fMember2Class">Class *</label><select id="fMember2Class" name="member2Class" required><option value="">Choose…</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div class="field"><label for="fMember2Section">Section</label><input id="fMember2Section" name="member2Section" type="text" maxlength="30"></div><div class="field"><label for="fMember2Id">Student ID</label><input id="fMember2Id" name="member2Id" type="text" maxlength="60"></div></div>
+            <div class="member-card"><h3>Team member 3</h3><div class="field"><label for="fMember3">Full name *</label><input id="fMember3" name="member3" type="text" minlength="2" maxlength="120" required></div><div class="field"><label for="fMember3Institution">School / College *</label><input id="fMember3Institution" name="member3Institution" type="text" minlength="2" maxlength="180" required></div><div class="field"><label for="fMember3Class">Class *</label><select id="fMember3Class" name="member3Class" required><option value="">Choose…</option><option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option></select></div><div class="field"><label for="fMember3Section">Section</label><input id="fMember3Section" name="member3Section" type="text" maxlength="30"></div><div class="field"><label for="fMember3Id">Student ID</label><input id="fMember3Id" name="member3Id" type="text" maxlength="60"></div></div>
           </fieldset>
           <div class="price-preview" aria-live="polite"><p class="eyebrow">Registration fee</p><div id="feeBreakdown" class="fee-breakdown"><p class="price-line" id="feePreview">Choose one or more segments and your institution type to see the combined fee.</p><div id="feeRows"></div></div><p class="section-help">No membership fee or discounts apply. AP Debate has 8 team slots. <strong id="apSlotsRemaining">Checking AP slots…</strong></p></div>
           <div class="field"><label class="checkbox" for="fConsent"><input id="fConsent" name="consent" type="checkbox" required><span>I confirm that the information provided is accurate and that I have permission to submit the details of all named team members. I understand that authorised event organisers will use these details to manage registration. *</span></label><p class="section-help">Do not enter anyone else's information without their permission. Your registration status is private and can be checked using your reference and registered email.</p></div>
@@ -222,10 +224,9 @@
     <section class="view" data-view="success" id="view-success" hidden>
       <div class="container narrow center section-tight">
         <div class="success-mark" aria-hidden="true">?</div>
-        <p class="eyebrow">Registration received</p>
+        <p class="eyebrow">Request submitted</p>
         <h1>Thank you, <span id="successName">participant</span>.</h1>
-        <p>Your registration has been received. Please keep this reference for follow-up with the organisers.</p>
-        <p id="successEmailNotice" class="note" role="status" aria-live="polite">Your registration has been saved. Keep your reference for future status checks.</p>
+        <p id="successEmailNotice" class="note" role="status" aria-live="polite">Your registration request has been successfully forwarded to the authority.</p>
 
         <div class="ticket">
           <p><strong>Reference:</strong> <span id="successRef"></span></p>
@@ -235,9 +236,11 @@
           <p><strong>Total payable:</strong> <span id="successFee"></span></p>
         </div>
 
-        <p class="note">
-          Keep your registration reference. You can submit payment details now or return later using the same reference and registration email.
-        </p>
+        <div class="community-panel" style="text-align:left;margin:1.5rem 0;padding:1.25rem">
+          <p class="eyebrow">NEXT STEPS</p><h2>Complete your registration process</h2>
+          <ol><li>Take a screenshot of this confirmation screen showing your Reference ID.</li><li>Send the registration fee by bKash (Send Money) to <strong>01575056680</strong>.</li><li>Open WhatsApp and send both screenshots to <strong>01575056680</strong>:<ul><li>This registration confirmation screen with your Reference ID.</li><li>Your bKash payment receipt / transaction screenshot.</li></ul></li><li>Wait for a reply on WhatsApp confirming whether your request has been accepted.</li></ol>
+          <p class="section-help">The bKash receiver and official WhatsApp contact are the same number.</p><a id="successWhatsAppLink" class="btn btn-gold" href="https://wa.me/8801575056680" target="_blank" rel="noopener">Continue to WhatsApp · 01575056680</a>
+        </div>
 
         <div class="hero-actions center-actions">
           <a class="btn btn-gold" href="#payment">Submit payment details</a>
