@@ -13,7 +13,7 @@
    --------------------------------------------------------- */
 
 const SITE_CONFIG = {
-  publicUrl: "",
+  publicUrl: "https://ahnaftaosif2007-alt.github.io/eventora/",
   organizerName: "EVENTORA"
 };
 
@@ -28,8 +28,8 @@ const EVENTS = [
     title: "Agnibina – Inter-Wing Debate Competition 2026",
     category: "Debate",
     featured: true,
-    date: "2026-12-14",
-    dateEnd: "2026-12-15",
+    date: "2026-12-13",
+    dateEnd: "2026-12-14",
     time: "To be announced",
     venue: "MPSC Boys’ Wing campus · specific venue to be confirmed",
     address: "Mohammadpur Preparatory School & College, Boys’ Wing campus. The exact hall/room will be confirmed by the organisers.",
@@ -38,7 +38,7 @@ const EVENTS = [
     deadline: null,
     eventStatus: "registration_open",
     summary: "A two-day inter-wing debate competition featuring Asian Parliamentary Debate, Baroari Debate and General Knowledge Quiz.",
-    description: "Agnibina – Inter-Wing Debate Competition 2026 will take place on 14–15 December 2026 at Mohammadpur Preparatory School & College, Boys’ Wing. Participants can register for Asian Parliamentary Debate, Baroari Debate or the General Knowledge Quiz.",
+    description: "Agnibina – Inter-Wing Debate Competition 2026 will take place on 13–14 December 2026 at Mohammadpur Preparatory School & College, Boys’ Wing. Participants can register for Asian Parliamentary Debate, Baroari Debate or the General Knowledge Quiz.",
     rules: [
       "Asian Parliamentary Debate: College students only; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final. Constructive speech: 5 minutes; reply speech: 3 minutes.",
       "Baroari Debate: Class 5–12; ৳100 per debater. One round; each speech is 3 minutes.",
@@ -212,7 +212,7 @@ function renderHomeEventPreview() {
     <article class="home-event-panel"><div class="home-event-main">
       <div class="home-event-topline"><span class="home-event-label">FEATURED EVENT</span><span class="home-event-status">Registration open</span></div>
       <h3>${escapeHtml(ev.title)}</h3><p class="home-event-intro">A two-day inter-wing debate competition featuring three segments for school and college students.</p>
-      <div class="home-event-facts"><div><span class="fact-icon" aria-hidden="true">▦</span><span><small>DATE</small><strong>14–15 December 2026</strong></span></div><div><span class="fact-icon" aria-hidden="true">⌖</span><span><small>VENUE</small><strong>MPSC Boys’ Wing campus</strong><em>Exact hall / room to be confirmed</em></span></div><div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,050</strong><em>Fixed segment-wise registration fees · no discounts</em></span></div></div>
+      <div class="home-event-facts"><div><span class="fact-icon" aria-hidden="true">▦</span><span><small>DATE</small><strong>13–14 December 2026</strong></span></div><div><span class="fact-icon" aria-hidden="true">⌖</span><span><small>VENUE</small><strong>MPSC Boys’ Wing campus</strong><em>Exact hall / room to be confirmed</em></span></div><div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,050</strong><em>Fixed segment-wise registration fees · no discounts</em></span></div></div>
       <div class="home-event-howto"><strong>How to participate</strong><ol><li>Choose one segment.</li><li>Enter your institution type and class to confirm eligibility.</li><li>Complete the form. Separate registrations are required for separate segments.</li></ol></div>
       <div class="home-event-actions"><a class="btn btn-gold" href="#register">Explore segments &amp; register</a><a class="btn btn-ghost" href="#event/${encodeURIComponent(ev.id)}">Full event information</a></div>
       <p class="home-event-note">Payment details are submitted separately and verified manually by the organisers.</p>
@@ -409,12 +409,18 @@ function updateRegistrationFields() {
   const hasQuiz = selected.includes("General Knowledge Quiz");
   setFieldsetActive("apTeamFields", hasAP);
 
-  const mode = "";
-  $("#fParticipationMode").value = mode;
+  const modeField = $("#fParticipationMode");
+  const modeWrap = $("#quizModeField");
+  if (modeField) {
+    modeField.disabled = !hasQuiz;
+    modeField.required = hasQuiz;
+    if (!hasQuiz) modeField.value = "";
+  }
+  if (modeWrap) modeWrap.hidden = !hasQuiz;
   const modeNote = $("#participationModeNote");
   if (modeNote) {
     modeNote.textContent = hasQuiz
-      ? "All eligible School and College participants take the GK Quiz online."
+      ? "Choose Online or Offline for the GK Quiz. Online is primarily intended for School participants; Offline is primarily intended for College participants. Submit separate registrations if taking both."
       : "GK Quiz is open to all participants. You may select it along with other segments.";
   }
   const note = $("#segmentHelp");
@@ -524,7 +530,7 @@ function setupRegistrationForm() {
       lastRegistration = {
         name: payload.name,
         eventTitle: ev ? ev.title : "Agnibina – Inter-Wing Debate Competition 2026",
-        eventDate: ev ? displayEventDate(ev) : "14–15 December 2026",
+        eventDate: ev ? displayEventDate(ev) : "13–14 December 2026",
         segments,
         fee: formatTaka(Number(result.total_payable)),
         ref: result.reference,
