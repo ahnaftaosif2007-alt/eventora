@@ -2,12 +2,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const config=window.EVENTORA_SUPABASE;
 const supabase=config?.url&&config?.publishableKey?createClient(config.url,config.publishableKey):null;
 const $=s=>document.querySelector(s);
-const state={reference:"",email:"",attemptId:null,endsAt:null,questions:[],index:0,answers:{},timerId:null,submitting:false,failedSaves:new Set()};
+const state={reference:"",email:"",attemptId:null,endsAt:null,examStartsAt:null,lobbyTimerId:null,questions:[],index:0,answers:{},timerId:null,submitting:false,failedSaves:new Set()};
 function notice(message){const el=$("#notice");el.textContent=message;el.hidden=!message;}
 function show(id){["entryPanel","readyPanel","examPanel","finishedPanel"].forEach(x=>$("#"+x).hidden=x!==id);}
 function fmt(value){return value?new Date(value).toLocaleString():"—";}
 function statusMessage(data){
- const messages={not_found:"No active GK Quiz registration matched those details.",awaiting_approval:"Your registration is still awaiting approval. Please check again later.",payment_not_verified:"Your payment has not been verified yet. Please contact the organisers if you have already paid.",not_scheduled:"The organisers have not published the exam schedule yet.",upcoming:"Your access is confirmed. The exam has not started yet.",closed:"The exam window has closed.",submitted:"Your exam has already been submitted."};
+ const messages={not_found:"No active GK Quiz registration matched those details.",awaiting_approval:"Your registration is still awaiting approval. Please check again later.",payment_not_verified:"Your payment has not been verified yet. Please contact the organisers if you have already paid.",not_scheduled:"The organisers have not published the exam schedule yet.",upcoming:"The Quiz Portal will open at 8:00 PM, 20 minutes before the examination. Please return during the check-in period.",closed:"The exam window has closed.",submitted:"Your exam has already been submitted."};
  return messages[data.status]||"Your exam access is not available right now.";
 }
 $("#entryForm").addEventListener("submit",async e=>{
@@ -18,19 +18,47 @@ $("#entryForm").addEventListener("submit",async e=>{
  try{
   const {data,error}=await supabase.rpc("eventora_quiz_portal",{p_reference:state.reference,p_email:state.email});
   if(error)throw error;
-  if(data.status==="ready"||data.status==="in_progress"){
+  if(["lobby","ready","in_progress"].includes(data.status)){
    $("#welcomeName").textContent="Welcome, "+(data.participant_name||"participant");
    $("#durationText").textContent=data.duration_minutes+" minutes";$("#questionCount").textContent=data.question_count+" questions";
    $("#startsText").textContent=fmt(data.starts_at);$("#endsText").textContent=fmt(data.ends_at);$("#instructions").textContent=data.instructions||"";
-   if(data.status==="in_progress"){notice("You have an existing attempt. Continue it to resume your saved answers.");}
-   show("readyPanel");$("#startExam").textContent=data.status==="in_progress"?"Resume examination":"Start examination";
+   state.examStartsAt=data.starts_at;
+   if(state.lobbyTimerId)clearInterval(state.lobbyTimerId);
+   show("readyPanel");
+   const startButton=$("#startExam");
+   if(data.status==="in_progress"){
+    notice("You have an existing attempt. Continue it to resume your saved answers.");
+    $("#lobbyStatus").textContent="Your saved attempt is ready to resume.";
+    startButton.disabled=false;startButton.textContent="Resume examination";
+   }else if(data.status==="lobby"){
+    notice("");
+    startButton.disabled=true;startButton.textContent="Examination starts at 8:20 PM";
+    startLobbyCountdown();
+   }else{
+    notice("");
+    $("#lobbyStatus").textContent="The examination is now open. Start when you are ready.";
+    startButton.disabled=false;startButton.textContent="Start examination";
+   }
   }else if(data.status==="submitted"){show("finishedPanel");$("#finishMessage").textContent=data.results_published&&data.score!==null?"Your score: "+data.score:"Results will be announced by the organisers.";}
   else{notice(statusMessage(data));}
  }catch(err){notice(err.message||"Could not verify exam access. Try again.");}
  finally{button.disabled=false;button.textContent="Check exam access";}
 });
+function startLobbyCountdown(){
+ const update=()=>{
+  const left=Math.max(0,Math.ceil((new Date(state.examStartsAt).getTime()-Date.now())/1000));
+  if(left<=0){
+   clearInterval(state.lobbyTimerId);state.lobbyTimerId=null;
+   $("#lobbyStatus").textContent="The examination is now open. You may start the 40-minute quiz.";
+   $("#startExam").disabled=false;$("#startExam").textContent="Start examination";return;
+  }
+  const mm=String(Math.floor(left/60)).padStart(2,"0"),ss=String(left%60).padStart(2,"0");
+  $("#lobbyStatus").textContent="The portal check-in is open. The examination begins in "+mm+":"+ss+". Keep this page open.";
+ };
+ update();state.lobbyTimerId=setInterval(update,1000);
+}
 $("#startExam").addEventListener("click",async()=>{
- const button=$("#startExam");button.disabled=true;notice("");
+ const button=$("#startExam");if(button.disabled)return;button.disabled=true;notice("");
  try{
   const {data,error}=await supabase.rpc("eventora_quiz_start",{p_reference:state.reference,p_email:state.email});
   if(error)throw error;
