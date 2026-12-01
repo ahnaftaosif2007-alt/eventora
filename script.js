@@ -40,7 +40,7 @@ const EVENTS = [
     summary: "A two-day inter-wing debate competition featuring Asian Parliamentary Debate, Baroari Debate and General Knowledge Quiz.",
     description: "Agnibina – Inter-Wing Debate Competition 2026 will take place on 14–15 December 2026 at Mohammadpur Preparatory School & College, Boys’ Wing. Participants can register for Asian Parliamentary Debate, Baroari Debate or the General Knowledge Quiz.",
     rules: [
-      "Asian Parliamentary Debate: College students only; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final. Constructive speech: 5 minutes; reply speech: 3 minutes.",
+      "Asian Parliamentary Debate: Three-member team; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final. Constructive speech: 5 minutes; reply speech: 3 minutes.",
       "Baroari Debate: Class 5–12; ৳100 per debater. One round; each speech is 3 minutes.",
       "General Knowledge Quiz: Class 5–12; ৳50 per competitor. Online and Offline are separate 20-MCQ exam entries; School participants are primarily encouraged to choose Online and College participants Offline."
     ]
@@ -202,7 +202,7 @@ function renderHomeEventPreview() {
   const host = $("#homeEventPreview");
   if (!ev || !host) return;
   const segmentRows = [
-    ["Asian Parliamentary Debate", "College students only · 8 team slots", "৳1,050 / team"],
+    ["Asian Parliamentary Debate", "Three-member team · 8 team slots", "৳1,050 / team"],
     ["Baroari Debate", "Class 5–12 · 3-minute speech", "৳100 / debater"],
     ["General Knowledge Quiz", "Online & Offline exams · Class 5–12", "৳50 / competitor"]
   ];
