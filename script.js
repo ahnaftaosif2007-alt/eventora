@@ -42,7 +42,7 @@ const EVENTS = [
     rules: [
       "Asian Parliamentary Debate: College students only; 8 team slots; ৳1,050 per team. Three preliminary rounds and a final. Constructive speech: 5 minutes; reply speech: 3 minutes.",
       "Baroari Debate: Class 5–12; ৳100 per debater. One round; each speech is 3 minutes.",
-      "General Knowledge Quiz: Class 5–12; ৳50 per competitor. Eligible School and College participants take the 20-MCQ exam online."
+      "General Knowledge Quiz: Class 5–12; ৳50 per competitor. Online and Offline are separate 20-MCQ exam entries; School participants are primarily encouraged to choose Online and College participants Offline."
     ]
   },
   // Only confirmed public event listings appear here. Add future events after their details are approved.
@@ -51,7 +51,7 @@ const EVENTS = [
 const ANNOUNCEMENTS = [
   {
     id: "a1",
-    date: "2026-11-07",
+    date: "2026-12-01",
     tag: "Event Update",
     title: "Agnibina – Inter-Wing Debate Competition 2026 registration is open",
     body: "Registration is open for AP Debate, Baroari Debate and General Knowledge Quiz. Check the segment details and eligibility before submitting."
@@ -204,7 +204,7 @@ function renderHomeEventPreview() {
   const segmentRows = [
     ["Asian Parliamentary Debate", "College students only · 8 team slots", "৳1,050 / team"],
     ["Baroari Debate", "Class 5–12 · 3-minute speech", "৳100 / debater"],
-    ["General Knowledge Quiz", "School & College: online · Class 5–12", "৳50 / competitor"]
+    ["General Knowledge Quiz", "Online & Offline exams · Class 5–12", "৳50 / competitor"]
   ];
   const segmentHtml = segmentRows.map(([name, format, fee]) => `
     <li class="home-segment-row"><span class="home-segment-name">${escapeHtml(name)}<small>${escapeHtml(format)}</small></span><strong>${escapeHtml(fee)}</strong></li>`).join("");
@@ -213,10 +213,10 @@ function renderHomeEventPreview() {
       <div class="home-event-topline"><span class="home-event-label">FEATURED EVENT</span><span class="home-event-status">Registration open</span></div>
       <h3>${escapeHtml(ev.title)}</h3><p class="home-event-intro">A two-day inter-wing debate competition featuring three segments for school and college students.</p>
       <div class="home-event-facts"><div><span class="fact-icon" aria-hidden="true">▦</span><span><small>DATE</small><strong>13–14 December 2026</strong></span></div><div><span class="fact-icon" aria-hidden="true">⌖</span><span><small>VENUE</small><strong>MPSC Boys’ Wing campus</strong><em>Exact hall / room to be confirmed</em></span></div><div><span class="fact-icon" aria-hidden="true">৳</span><span><small>FEES</small><strong>৳50–৳1,050</strong><em>Fixed segment-wise registration fees · no discounts</em></span></div></div>
-      <div class="home-event-howto"><strong>How to participate</strong><ol><li>Choose one segment.</li><li>Enter your institution type and class to confirm eligibility.</li><li>Complete the form. Separate registrations are required for separate segments.</li></ol></div>
+      <div class="home-event-howto"><strong>How to participate</strong><ol><li>Choose one or more segments.</li><li>Enter your institution type and class to confirm eligibility.</li><li>For both GK Quiz modes, submit a separate registration for each mode.</li></ol></div>
       <div class="home-event-actions"><a class="btn btn-gold" href="#register">Explore segments &amp; register</a><a class="btn btn-ghost" href="#event/${encodeURIComponent(ev.id)}">Full event information</a></div>
       <p class="home-event-note">Payment details are submitted separately and verified manually by the organisers.</p>
-    </div><aside class="home-segment-list"><div class="home-segment-heading"><span>SEGMENT GUIDE</span><small>Fixed registration fees</small></div><ul>${segmentHtml}</ul><p class="home-segment-key">AP Debate: 3 preliminary rounds + final; constructive 5 min, reply 3 min. Baroari: one round, 3 min speech. GK Quiz: 20 MCQs, one round. Prizes: AP champion, runner-up and debater of the tournament; GK top three scorers.</p></aside></article>`;
+    </div><aside class="home-segment-list"><div class="home-segment-heading"><span>SEGMENT GUIDE</span><small>Fixed registration fees</small></div><ul>${segmentHtml}</ul><p class="home-segment-key">AP Debate: 3 preliminary rounds + final; constructive 5 min, reply 3 min. Baroari: one round, 3 min speech. GK Quiz: 20 MCQs, one round; Online and Offline are separate exam entries. Prizes: AP champion, runner-up and debater of the tournament; GK top three scorers.</p></aside></article>`;
 }
 
 function sortedAnnouncements() {
