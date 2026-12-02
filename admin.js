@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const config = window.EVENTORA_SUPABASE;
 const $ = (selector) => document.querySelector(selector);
 const loginPanel = $("#loginPanel"), dashboard = $("#dashboard"), message = $("#message");
-let supabase = null, records = [], currentRole = null;
+let supabase = null, records = [], currentRole = null, paymentSubmissions = [];
 const selectedRegistrationIds = new Set();
 
 function showMessage(text, type = "") {
@@ -21,8 +21,11 @@ function showDashboard(email) {
   $("#pricingPanel").hidden = !isMain;
   $("#quizAdminPanel").hidden = !isMain;
   $("#staffAccessPanel").hidden = !isMain;
-  $("#paymentPanel").hidden = !["main_admin", "payment_verifier"].includes(currentRole);
-  $("#paymentAuditPanel").hidden = !isMain;
+  $("#paymentPanel").hidden = true;
+  $("#paymentAuditPanel").hidden = true;
+  $("#navEventSettings").hidden = !isMain;
+  $("#navQuizControl").hidden = !isMain;
+  $("#navAccessControl").hidden = !isMain;
   $("#recentlyDeletedToggle").hidden = !isMain;
   $("#recentlyDeletedPanel").hidden = true;
   $("#recentlyDeletedToggle").setAttribute("aria-expanded", "false");
@@ -136,22 +139,21 @@ function renderRows() {
   });
   const tbody = $("#registrationRows");
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="13" class="empty">No registration records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" class="empty">No registration records found.</td></tr>';
   } else {
     tbody.innerHTML = filtered.map(r => `<tr>
       <td>${currentRole === "main_admin" ? '<input type="checkbox" class="record-select" data-record-select="' + escapeHtml(r.id) + '" aria-label="Select registration ' + escapeHtml(r.reference) + '" ' + (selectedRegistrationIds.has(r.id) ? "checked" : "") + '>' : "—"}</td>
-      <td><strong>${escapeHtml(r.reference)}</strong></td>
-      <td><strong>${escapeHtml(r.participant_id || "Not issued")}</strong><br><span class="muted">${r.checked_in_at ? "Checked in · " + escapeHtml(formatDate(r.checked_in_at)) : "Not checked in"}</span><br><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong></td>
       <td><strong>${escapeHtml(r.participant_name || "Name unavailable")}</strong><br><span class="muted">${escapeHtml(r.email)}</span><br><span class="muted">Phone: ${escapeHtml(r.phone_number || "Not provided")}</span><br><span class="muted">WhatsApp: ${escapeHtml((r.registration_data || {}).whatsappNumber || "Not provided")}</span></td>
-      <td>${escapeHtml(r.event_name)}</td>
-      <td>${escapeHtml(r.institution || "—")}</td>
-      <td><strong>${escapeHtml(r.division || "—")}</strong><br><span class="muted">${escapeHtml((r.selected_segments || []).join(", ") || "—")}</span></td>
+      <td><strong>${escapeHtml(r.reference)}</strong></td>
+      <td><strong>${escapeHtml(r.participant_id || "Not issued")}</strong><br><span class="muted">${r.checked_in_at ? "Checked in · " + escapeHtml(formatDate(r.checked_in_at)) : "Not checked in"}</span></td>
+      <td><div class="event-name-stack"><strong>Agnibina</strong><span>Inter Wing</span><span>Debate Competition</span><span>2026</span></div></td>
+      <td><strong>${escapeHtml((r.selected_segments || []).join(", ") || "—")}</strong><br><span class="muted">Division: ${escapeHtml(r.division || (r.registration_data || {}).institutionType || "—")}</span><br><span class="muted">Wing: ${escapeHtml(r.institution || (r.registration_data || {}).wing || "—")}</span></td>
       <td><details><summary>View details</summary><div class="registration-detail-box">${detailList(r)}</div></details></td>
       <td><strong>${formatTaka(r.total_payable)}</strong><br><span class="muted">Subtotal ${formatTaka(r.fee_subtotal)} · Discount ${formatTaka(r.discount_amount)}</span><br><span class="muted">${escapeHtml(r.discount_type || "none")}</span></td>
-      <td><span class="pill ${escapeHtml(r.drive_archive_status || "not_configured")}">${escapeHtml(r.drive_archive_status || "not_configured")}</span></td>
       <td>${escapeHtml(formatDate(r.created_at))}</td>
       <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${r.decision_email_sent_at && r.decision_email_sent_status === r.status ? '<br><span class="muted">Decision email sent</span>' : ''}${currentRole === "main_admin" ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><input class="reason-input" type="text" maxlength="500" placeholder="Reason if rejected" aria-label="Rejection reason" data-reason-id="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.rejection_reason || "") + '"><button type="button" data-save-id="' + escapeHtml(r.id) + '">Save</button>' + '<button type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button></div>' : ''}</td>
       <td><div class="contact-status-control"><select data-contact-status-id="${escapeHtml(r.id)}" aria-label="Contact status"><option value="contact_pending" ${(r.contact_status || "contact_pending") === "contact_pending" ? "selected" : ""}>Contact Pending</option><option value="contacted" ${r.contact_status === "contacted" ? "selected" : ""}>Contacted</option></select><button type="button" data-save-contact-id="${escapeHtml(r.id)}">Save</button></div></td>
+      <td>${paymentCellForRegistration(r)}</td>
     </tr>`).join("");
   }
   $("#recordCount").textContent = `Showing ${filtered.length} of ${records.length} records`;
@@ -161,7 +163,24 @@ function renderRows() {
 function canReviewPayments() {
   return ["main_admin", "payment_verifier"].includes(currentRole);
 }
+function paymentCellForRegistration(registration) {
+  if (!canReviewPayments()) return "<span class='muted'>Payment details restricted</span>";
+  const item = paymentSubmissions.find(p => p.registration_reference === registration.reference);
+  if (!item) return "<span class='muted'>Not submitted</span>";
+  const status = item.payment_status || "submitted";
+  const label = status === "submitted" ? "Awaiting review" : status;
+  const cls = status === "verified" ? "approved" : status === "rejected" ? "rejected" : "pending";
+  const actions = status === "submitted"
+    ? "<div class='payment-actions inline-payment-actions'><input type='text' maxlength='500' placeholder='Reason if rejecting' data-payment-note='" + escapeHtml(item.submission_id) + "'><button class='button primary' type='button' data-payment-decision='verified' data-payment-id='" + escapeHtml(item.submission_id) + "'>Verify</button><button class='button secondary' type='button' data-payment-decision='rejected' data-payment-id='" + escapeHtml(item.submission_id) + "'>Reject</button></div>"
+    : "";
+  return "<span class='pill " + cls + "'>" + escapeHtml(label) + "</span><br><strong>" + formatTaka(item.amount) + "</strong><br><span class='muted'>" + escapeHtml(item.payment_method || "Payment") + "</span>" +
+    (item.transaction_reference ? "<br><code>" + escapeHtml(item.transaction_reference) + "</code>" : "") +
+    (item.reviewer_note ? "<br><span class='muted'>" + escapeHtml(item.reviewer_note) + "</span>" : "") + actions;
+}
+
 function renderPaymentQueue(items) {
+  paymentSubmissions = items || [];
+  renderRows();
   const body = $("#paymentRows");
   if (!body) return;
   if (!items.length) {
@@ -185,8 +204,7 @@ function renderPaymentQueue(items) {
 async function loadPaymentQueue() {
   if (!canReviewPayments()) return;
   const body = $("#paymentRows");
-  if (!body) return;
-  body.innerHTML = '<tr><td colspan="8" class="empty">Loading payment queue…</td></tr>';
+  if (body) body.innerHTML = '<tr><td colspan="8" class="empty">Loading payment queue…</td></tr>';
   const { data, error } = await supabase.rpc("eventora_get_payment_queue");
   if (error) {
     body.innerHTML = '<tr><td colspan="8" class="empty">Unable to load payment queue.</td></tr>';
@@ -220,7 +238,7 @@ async function handlePaymentReview(event) {
     if (error) throw error;
     showMessage("Payment marked as " + decision + ".", "success");
     await loadPaymentQueue();
-    if (currentRole === "main_admin") await loadPaymentAudit();
+    await loadRegistrations();
   } catch (error) {
     showMessage("Payment review failed: " + (error.message || "Network error. Please try again."), "error");
     rowActions?.querySelectorAll("button").forEach((control) => { control.disabled = false; });
@@ -282,7 +300,7 @@ async function handleBulkDelete() {
 }
 async function loadRegistrations() {
   $("#registrationRows").innerHTML = '<tr><td colspan="13" class="empty">Loading records…</td></tr>';
-  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,drive_archive_status,contact_status";
+  const columns = "id,reference,participant_id,checked_in_at,participant_name,email,phone_number,institution,event_name,team_name,status,rejection_reason,decision_email_sent_at,decision_email_sent_status,created_at,division,selected_segments,registration_data,membership_fee,fee_subtotal,discount_type,discount_rate,discount_amount,total_payable,contact_status";
   const { data, error } = await supabase.from("registrations").select(columns).eq("is_test", false).is("deleted_at", null).order("created_at", { ascending: false }).limit(500);
   if (error) {
     showMessage("Could not load registrations: " + error.message, "error");
@@ -585,6 +603,7 @@ async function handleDiscussionClick(event) {
 }
 
 async function handleTableClick(event) {
+  if (event.target.closest("[data-payment-decision]")) { await handlePaymentReview(event); return; }
   const contactButton = event.target.closest("[data-save-contact-id]");
   if (contactButton) {
     const id = contactButton.dataset.saveContactId;
@@ -690,7 +709,7 @@ async function saveQuizSettings(event){
  if(!Number.isInteger(duration)||duration<5||duration>180){showMessage("Exam duration must be 5–180 minutes.","warning");return;}
  const {count,error:countError}=await supabase.from("eventora_quiz_questions").select("id",{count:"exact",head:true}).eq("is_active",true);
  if(countError){showMessage(countError.message,"error");return;}
- if($("#quizEnabled").checked&&count!==20){showMessage("Add exactly 20 active MCQs before enabling the exam. Current active questions: "+count,"warning");return;}
+ if($("#quizEnabled").checked&&count!==10){showMessage("Add exactly 10 active MCQs before enabling the exam. Current active questions: "+count,"warning");return;}
  const payload={id:1,is_enabled:$("#quizEnabled").checked,starts_at:start,ends_at:end,duration_minutes:duration,instructions:$("#quizInstructions").value.trim(),results_published:$("#quizResultsPublished").checked,updated_at:new Date().toISOString()};
  const {error}=await supabase.from("eventora_quiz_settings").upsert(payload,{onConflict:"id"});
  if(error){showMessage("Could not save quiz settings: "+error.message,"error");return;}
@@ -786,6 +805,7 @@ async function init() {
   $("#paymentRows")?.addEventListener("click", handlePaymentReview);
   $("#refreshPayments")?.addEventListener("click", loadPaymentQueue);
   $("#refreshPaymentAudit")?.addEventListener("click", loadPaymentAudit);
+  document.querySelectorAll("[data-dashboard-jump]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); const target = document.querySelector(link.getAttribute("href")); if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); $("#dashboardSectionsMenu").open = false; } }));
   $("#quizSettingsForm")?.addEventListener("submit", saveQuizSettings);
   $("#quizQuestionForm")?.addEventListener("submit", addQuizQuestion);
   $("#quizQuestionRows")?.addEventListener("click", handleQuizQuestionAction);
