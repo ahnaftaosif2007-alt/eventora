@@ -72,3 +72,25 @@
  .trash-dialog-controls .button{padding:8px 10px;min-height:38px}
  .trash-dialog .table-wrap{max-height:62vh}
 }
+
+/* Compact organizer dashboard navigation and participant table */
+.dashboard-head-tools{display:flex;align-items:center;gap:10px;position:relative}
+.section-nav{position:relative}
+.section-nav summary{list-style:none;cursor:pointer;border:1px solid #d8dde6;border-radius:10px;background:#fff;color:var(--navy);padding:10px 13px;font-size:13px;font-weight:700;white-space:nowrap}
+.section-nav summary::-webkit-details-marker{display:none}
+.section-nav[open] summary{border-color:var(--gold);background:#fbf8ee}
+.section-nav nav{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:225px;display:grid;gap:3px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 16px 42px rgba(16,32,57,.16)}
+.section-nav nav a{display:block;padding:9px 11px;border-radius:8px;color:var(--navy);text-decoration:none;font-size:13px}
+.section-nav nav a:hover{background:#f4f1e7}
+.event-name-stack{display:grid;gap:2px;min-width:128px;text-align:center;padding:9px 8px;border:1px solid #e8e2d1;border-radius:10px;background:#faf9f5;color:var(--navy);line-height:1.25}
+.event-name-stack strong{font-size:14px;letter-spacing:.04em}
+.event-name-stack span{font-size:11px;font-weight:600}
+.inline-payment-actions{display:grid;min-width:150px;margin-top:8px}
+.inline-payment-actions input{width:100%;min-height:34px;border:1px solid #d8dde6;border-radius:8px;padding:6px 8px;font:inherit;font-size:11px}
+.inline-payment-actions .button{min-height:32px;padding:6px 8px}
+#registrationRows td{vertical-align:top}
+#registrationRows td:nth-child(2){min-width:190px;white-space:normal}
+#registrationRows td:nth-child(6){min-width:170px;white-space:normal}
+#registrationRows td:nth-child(12){min-width:190px;white-space:normal}
+#registrationRows td code{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){.dashboard-head{flex-wrap:wrap}.dashboard-head-tools{width:100%;justify-content:flex-end}.section-nav nav{right:0;max-width:min(86vw,280px)}.event-name-stack{min-width:115px}}
