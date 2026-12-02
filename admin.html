@@ -85,10 +85,10 @@
         </tbody></table></div>
       </section>
       <section id="quizAdminPanel" class="panel" hidden>
-        <div class="table-head"><div><p class="eyebrow">GK QUIZ CONTROL ROOM</p><h3>Online examination management</h3><p class="muted">Main Admin only · Set the exam schedule, manage the 20 MCQs and review results. The answer key is never sent to participants.</p></div><a href="quiz.html" target="_blank" rel="noopener">Open participant portal ↗</a></div>
+        <div class="table-head"><div><p class="eyebrow">GK QUIZ CONTROL ROOM</p><h3>Online examination management</h3><p class="muted">Main Admin only · Set the exam schedule, manage the 10 MCQs and review results. The answer key is never sent to participants.</p></div><a href="quiz.html" target="_blank" rel="noopener">Open participant portal ↗</a></div>
         <form id="quizSettingsForm" class="form">
           <label><input id="quizEnabled" type="checkbox"> Publish / enable exam access</label>
-          <div class="role-form"><label for="quizStartsAt">Exam start (local time)<input id="quizStartsAt" type="datetime-local"></label><label for="quizEndsAt">Exam closing time<input id="quizEndsAt" type="datetime-local"></label><label for="quizDuration">Duration (minutes)<input id="quizDuration" type="number" min="5" max="180" value="40" required></label></div>
+          <div class="role-form"><label for="quizStartsAt">Exam start (local time)<input id="quizStartsAt" type="datetime-local"></label><label for="quizEndsAt">Exam closing time<input id="quizEndsAt" type="datetime-local"></label><label for="quizDuration">Duration (minutes)<input id="quizDuration" type="number" min="5" max="180" value="10" required></label></div>
           <label for="quizInstructions">Participant instructions<textarea id="quizInstructions" rows="3" maxlength="2000"></textarea></label>
           <label><input id="quizResultsPublished" type="checkbox"> Publish scores to participants</label>
           <button class="button primary" type="submit">Save exam settings</button>
@@ -96,7 +96,7 @@
         <p id="quizSettingsStatus" class="muted"></p>
         <hr>
         <h3>Question bank <span id="quizQuestionCount" class="muted"></span></h3>
-        <p class="muted">Add 20 MCQs. Each question has four options and one correct answer. Correct answers remain private to Main Admin.</p>
+        <p class="muted">Add 10 MCQs. Each question has four options and one correct answer. Correct answers remain private to Main Admin.</p>
         <form id="quizQuestionForm" class="form">
           <label for="quizQuestionText">Question<input id="quizQuestionText" maxlength="1500" required></label>
           <div class="role-form">
