@@ -7,7 +7,7 @@ function notice(message){const el=$("#notice");el.textContent=message;el.hidden=
 function show(id){["entryPanel","readyPanel","examPanel","finishedPanel"].forEach(x=>$("#"+x).hidden=x!==id);}
 function fmt(value){return value?new Date(value).toLocaleString():"—";}
 function statusMessage(data){
- const messages={not_found:"No active GK Quiz registration matched those details.",awaiting_approval:"Your registration is still awaiting approval. Please check again later.",payment_not_verified:"Your payment has not been verified yet. Please contact the organisers if you have already paid.",not_scheduled:"The organisers have not published the exam schedule yet.",upcoming:"The Quiz Portal will open at 8:00 PM, 20 minutes before the examination. Please return during the check-in period.",closed:"The exam window has closed.",submitted:"Your exam has already been submitted."};
+ const messages={not_found:"No active GK Quiz registration matched those details.",awaiting_approval:"Your registration is still awaiting approval. Please check again later.",payment_not_verified:"Your payment has not been verified yet. Please contact the organisers if you have already paid.",not_scheduled:"The organisers have not published the exam schedule yet.",upcoming:"The Quiz Portal preparation room opens at 11:20 PM, 10 minutes before the examination. Please return during the check-in period.",closed:"The exam window has closed.",submitted:"Your exam has already been submitted."};
  return messages[data.status]||"Your exam access is not available right now.";
 }
 $("#entryForm").addEventListener("submit",async e=>{
@@ -32,7 +32,7 @@ $("#entryForm").addEventListener("submit",async e=>{
     startButton.disabled=false;startButton.textContent="Resume examination";
    }else if(data.status==="lobby"){
     notice("");
-    startButton.disabled=true;startButton.textContent="Examination starts at 8:20 PM";
+    startButton.disabled=true;startButton.textContent="Examination starts at 11:30 PM";
     startLobbyCountdown();
    }else{
     notice("");
@@ -49,7 +49,7 @@ function startLobbyCountdown(){
   const left=Math.max(0,Math.ceil((new Date(state.examStartsAt).getTime()-Date.now())/1000));
   if(left<=0){
    clearInterval(state.lobbyTimerId);state.lobbyTimerId=null;
-   $("#lobbyStatus").textContent="The examination is now open. You may start the 40-minute quiz.";
+   $("#lobbyStatus").textContent="The examination is now open. You may start the 10-minute quiz.";
    $("#startExam").disabled=false;$("#startExam").textContent="Start examination";return;
   }
   const mm=String(Math.floor(left/60)).padStart(2,"0"),ss=String(left%60).padStart(2,"0");
