@@ -678,7 +678,7 @@ async function loadQuizQuestions(){
   ]);
   if(error){body.innerHTML='<tr><td colspan="6" class="empty">Unable to load questions.</td></tr>';showMessage("Question bank: "+error.message,"error");return;}
   const locked=(attemptCount||0)>0||quizSettings?.is_enabled;
-  $("#quizQuestionCount").textContent="("+data.length+" / 20 questions)"+(locked?" · locked":"");
+  $("#quizQuestionCount").textContent="("+data.length+" / 10 questions)"+(locked?" · locked":"");
   body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+(locked?" disabled":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'"'+(locked?" disabled":"")+'>Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
 }
 async function saveQuizSettings(event){
