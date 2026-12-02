@@ -205,7 +205,7 @@ async function loadPaymentQueue() {
   if (body) body.innerHTML = '<tr><td colspan="8" class="empty">Loading payment queue…</td></tr>';
   const { data, error } = await supabase.rpc("eventora_get_payment_queue");
   if (error) {
-    body.innerHTML = '<tr><td colspan="8" class="empty">Unable to load payment queue.</td></tr>';
+    if (body) body.innerHTML = '<tr><td colspan="8" class="empty">Unable to load payment queue.</td></tr>';
     showMessage("Could not load payment queue: " + error.message, "error");
     return;
   }
