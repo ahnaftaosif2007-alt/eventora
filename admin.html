@@ -66,9 +66,11 @@
       <button id="staffRequestSignOut" class="button secondary" type="button">Sign out</button>
     </section>
     <section id="dashboard" hidden>
-      <div class="dashboard-head">
+      <div class="dashboard-head" id="overview">
         <div><p class="eyebrow">OVERVIEW</p><h2>Registrations</h2><p id="signedInAs" class="muted"></p><p><a href="print-ids.html">Print Participant IDs</a> · <a href="checkin.html">Gate Check-in</a></p></div>
-        <button id="signOut" class="button secondary" type="button">Sign out</button>
+        <div class="dashboard-head-tools"><details class="section-nav" id="dashboardSectionsMenu"><summary>☰ Sections</summary><nav aria-label="Dashboard sections">
+          <a href="#overview" data-dashboard-jump>Overview</a><a href="#pricingPanel" id="navEventSettings" data-dashboard-jump>AgniBina Event Settings</a><a href="#quizAdminPanel" id="navQuizControl" data-dashboard-jump>GK Quiz Control Room</a><a href="#staffAccessPanel" id="navAccessControl" data-dashboard-jump>Access Control</a><a href="#discussion" data-dashboard-jump>Discussion</a><a href="#participant-records" data-dashboard-jump>Participant Records</a><a href="#guidelines" data-dashboard-jump>Dashboard Guidelines</a>
+        </nav></details><button id="signOut" class="button secondary" type="button">Sign out</button></div>
       </div>
       <div class="stats">
         <article class="stat"><span>Total</span><strong id="totalCount">—</strong></article>
@@ -76,7 +78,7 @@
         <article class="stat"><span>Approved</span><strong id="approvedCount">—</strong></article>
         <article class="stat"><span>Rejected</span><strong id="rejectedCount">—</strong></article>
       </div>
-      <section id="pricingPanel" class="panel pricing-panel" hidden>
+      <section id="pricingPanel" class="panel pricing-panel" hidden style="scroll-margin-top:18px">
         <div class="table-head"><div><p class="eyebrow">AGNIBINA EVENT SETTINGS</p><h3>Official registration fees</h3><p class="muted">These fixed prices are enforced by the database. No membership fee or discount applies.</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Segment</th><th>Eligibility / category</th><th>Fee</th></tr></thead><tbody>
           <tr><td>Asian Parliamentary Debate</td><td>Eligibility assessed by organisers · 8 teams maximum</td><td>৳1,050 / team</td></tr>
@@ -84,7 +86,7 @@
           <tr><td>General Knowledge Quiz</td><td>School &amp; College: online</td><td>৳50 / competitor</td></tr>
         </tbody></table></div>
       </section>
-      <section id="quizAdminPanel" class="panel" hidden>
+      <section id="quizAdminPanel" class="panel" hidden style="scroll-margin-top:18px">
         <div class="table-head"><div><p class="eyebrow">GK QUIZ CONTROL ROOM</p><h3>Online examination management</h3><p class="muted">Main Admin only · Set the exam schedule, manage the 10 MCQs and review results. The answer key is never sent to participants.</p></div><a href="quiz.html" target="_blank" rel="noopener">Open participant portal ↗</a></div>
         <form id="quizSettingsForm" class="form">
           <label><input id="quizEnabled" type="checkbox"> Publish / enable exam access</label>
@@ -115,7 +117,7 @@
         <div class="table-head"><div><h3>Quiz results &amp; merit list</h3><p class="muted">Main Admin only. Scores are calculated on the server from saved answers.</p></div><button id="refreshQuizResults" class="button secondary" type="button">Refresh results</button></div>
         <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Participant</th><th>Registration</th><th>WING</th><th>Started</th><th>Submitted</th><th>Score</th><th>Status</th></tr></thead><tbody id="quizResultRows"><tr><td colspan="8" class="empty">Results not loaded.</td></tr></tbody></table></div>
       </section>
-      <section id="staffAccessPanel" class="panel staff-access-panel" hidden>
+      <section id="staffAccessPanel" class="panel staff-access-panel" hidden style="scroll-margin-top:18px">
         <div class="table-head"><div><p class="eyebrow">ACCESS CONTROL</p><h3>Staff access management</h3>
           <p class="muted">Live team: 1 Main Admin + up to 2 active General Staff accounts. Staff create their own account, verify email and request access; Main Admin approves each account here.</p></div></div>
         <form id="staffRoleForm" class="role-form">
@@ -136,37 +138,13 @@
         <div class="table-wrap"><table><thead><tr><th>Staff ID</th><th>Name / Email</th><th>Requested</th><th>Decision</th></tr></thead>
           <tbody id="staffApplicationRows"><tr><td colspan="4" class="empty">Loading staff applications…</td></tr></tbody></table></div>
       </section>
-      <section id="paymentPanel" class="panel payment-panel" hidden>
-        <div class="table-head">
-          <div><p class="eyebrow">PAYMENT REVIEW</p><h3>Payment verification queue</h3>
-            <p class="muted">Review transaction references and amounts. No PIN, OTP, password or card details are collected.</p></div>
-          <button id="refreshPayments" class="button secondary" type="button">Refresh queue</button>
-        </div>
-        <div class="table-wrap">
-          <table><thead><tr><th>Registration</th><th>Event</th><th>Method</th><th>Transaction reference</th><th>Amount</th><th>Submitted</th><th>Review note</th><th>Decision</th></tr></thead>
-            <tbody id="paymentRows"><tr><td colspan="8" class="empty">Payment queue not loaded.</td></tr></tbody></table>
-        </div>
-        <p id="paymentRecordCount" class="muted table-foot"></p>
-      </section>
-      <section id="paymentAuditPanel" class="panel payment-audit-panel" hidden>
-        <div class="table-head">
-          <div><p class="eyebrow">ACCOUNTABILITY</p><h3>Payment review audit log</h3>
-            <p class="muted">Main Admin only · Records payment submissions and review decisions.</p></div>
-          <button id="refreshPaymentAudit" class="button secondary" type="button">Refresh log</button>
-        </div>
-        <div class="table-wrap">
-          <table><thead><tr><th>Action</th><th>Submission ID</th><th>Actor User ID</th><th>Note</th><th>Time</th></tr></thead>
-            <tbody id="paymentAuditRows"><tr><td colspan="5" class="empty">Audit log not loaded.</td></tr></tbody></table>
-        </div>
-        <p id="paymentAuditCount" class="muted table-foot"></p>
-      </section>
-      <section id="discussionPanel" class="panel discussion-admin-panel">
+      <section id="discussionPanel" class="panel discussion-admin-panel" style="scroll-margin-top:18px"><span id="discussion"></span>
         <div class="table-head"><div><p class="eyebrow">PUBLIC COMMUNICATION</p><h3>EVENTORA Discussion</h3><p class="muted">Public comments are visible to everyone. Admin and Staff can reply, hide or delete inappropriate comments.</p></div><button id="refreshDiscussion" class="button secondary" type="button">Refresh discussion</button></div>
         <div id="discussionAdminList" class="discussion-admin-list"><p class="muted">Discussion will load after sign-in.</p></div>
       </section>
-      <section class="panel">
+      <section class="panel" id="participant-records" style="scroll-margin-top:18px">
         <div class="table-head">
-          <div><h3>Participant records</h3><p class="muted">Registration details, team information, fee calculation and archive status are visible only to authorised administrators.</p></div>
+          <div><h3>Participant records</h3><p class="muted">Registration, contact and payment information in one place.</p></div>
           <div class="table-head-actions"><button id="recentlyDeletedToggle" class="icon-button trash-trigger" type="button" aria-label="Open deleted records" title="Trash" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="refresh" class="button secondary" type="button">Refresh</button></div>
         </div>
         <div class="filters">
@@ -182,8 +160,8 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Select</th><th>Reference</th><th>Participant ID / Check-in</th><th>Participant</th><th>Event</th><th>WING</th><th>Division &amp; segments</th><th>Team details</th><th>Fee</th><th>Drive archive</th><th>Submitted</th><th>Status &amp; action</th><th>Contact status</th></tr></thead>
-            <tbody id="registrationRows"><tr><td colspan="13" class="empty">Loading records…</td></tr></tbody>
+            <thead><tr><th>Select</th><th>Participant</th><th>Reference</th><th>Participant ID / Check-in</th><th>Event</th><th>Segment / Division / Wing</th><th>Team details</th><th>Fee</th><th>Submitted</th><th>Status &amp; action</th><th>Contact status</th><th>Payment</th></tr></thead>
+            <tbody id="registrationRows"><tr><td colspan="12" class="empty">Loading records…</td></tr></tbody>
           </table>
         </div>
         <p id="recordCount" class="muted table-foot"></p>
@@ -199,12 +177,12 @@
           <p id="trashRecordCount" class="muted table-foot"></p>
         </section>
       </div>
-      <section class="panel rulebook-panel">
+      <section class="panel rulebook-panel" id="guidelines" style="scroll-margin-top:18px">
         <p class="eyebrow">DASHBOARD GUIDELINES</p><h3>EVENTORA — Admin &amp; Staff Rulebook</h3>
         <ol class="rulebook-list">
           <li>Participant information and payment evidence are confidential. Share only for an authorised event task.</li>
-          <li>Payment submissions are visible only to the Main Admin and designated Payment Verifiers. General Staff must not access payment details.</li>
-          <li>Payment decisions are reserved for the Main Admin and designated Payment Verifiers. Review the transaction reference and amount against the authorised payment record before deciding.</li>
+          <li>Payment details and transaction references are visible only to the Main Admin and designated Payment Verifiers.</li>
+          <li>Payment decisions are reserved for the Main Admin and designated Payment Verifiers. Review the transaction reference and amount in the Payment column before deciding.</li>
           <li>General Staff may view records but cannot make payment decisions or change participant approval status.</li>
           <li>The Main Admin controls staff roles and participant approval or rejection. Registration fees are fixed for this event.</li>
           <li>Never share passwords. Each person must use their own account.</li>
