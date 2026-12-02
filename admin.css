@@ -94,3 +94,8 @@
 #registrationRows td:nth-child(12){min-width:190px;white-space:normal}
 #registrationRows td code{font-size:11px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:760px){.dashboard-head{flex-wrap:wrap}.dashboard-head-tools{width:100%;justify-content:flex-end}.section-nav nav{right:0;max-width:min(86vw,280px)}.event-name-stack{min-width:115px}}
+
+.payment-status-select{min-width:105px;min-height:36px;border:1px solid #d8dde6;border-radius:8px;padding:6px 9px;background:#fff;color:var(--navy);font:inherit;font-size:13px;font-weight:650}
+.row-save-actions{min-width:104px;white-space:nowrap}
+.row-save-actions .button{display:block;width:100%;margin:0 0 7px}
+#registrationRows td:nth-child(13){min-width:108px}
