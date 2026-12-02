@@ -136,7 +136,7 @@ function renderRows() {
   });
   const tbody = $("#registrationRows");
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="12" class="empty">No registration records found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" class="empty">No registration records found.</td></tr>';
   } else {
     tbody.innerHTML = filtered.map(r => `<tr>
       <td>${currentRole === "main_admin" ? '<input type="checkbox" class="record-select" data-record-select="' + escapeHtml(r.id) + '" aria-label="Select registration ' + escapeHtml(r.reference) + '" ' + (selectedRegistrationIds.has(r.id) ? "checked" : "") + '>' : "—"}</td>
