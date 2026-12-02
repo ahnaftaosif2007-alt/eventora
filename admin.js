@@ -21,8 +21,6 @@ function showDashboard(email) {
   $("#pricingPanel").hidden = !isMain;
   $("#quizAdminPanel").hidden = !isMain;
   $("#staffAccessPanel").hidden = !isMain;
-  $("#paymentPanel").hidden = true;
-  $("#paymentAuditPanel").hidden = true;
   $("#navEventSettings").hidden = !isMain;
   $("#navQuizControl").hidden = !isMain;
   $("#navAccessControl").hidden = !isMain;
@@ -78,7 +76,7 @@ async function guardSession() {
   await loadDiscussion();
   if (["main_admin", "payment_verifier"].includes(currentRole)) await loadPaymentQueue();
   if (currentRole === "main_admin") await loadQuizAdmin();
-  if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); await loadPaymentAudit(); }
+  if (currentRole === "main_admin") { await loadStaffRoles(); await loadStaffApplications(); }
 }
 function formatDate(value) {
   if (!value) return "—";
