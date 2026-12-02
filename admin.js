@@ -171,94 +171,6 @@ function paymentCellForRegistration(registration) {
     "<option value='paid' " + (status === "paid" ? "selected" : "") + ">Paid</option></select>";
 }
 
-function renderPaymentQueue(items) {
-  paymentSubmissions = items || [];
-  renderRows();
-  const body = $("#paymentRows");
-  if (!body) return;
-  if (!items.length) {
-    body.innerHTML = '<tr><td colspan="8" class="empty">No payment submissions yet.</td></tr>';
-    $("#paymentRecordCount").textContent = "0 payment submissions";
-    return;
-  }
-  body.innerHTML = items.map(item => {
-    const pending = item.payment_status === "submitted";
-    const actions = pending
-      ? '<div class="payment-actions"><input type="text" maxlength="500" placeholder="Reason required if rejecting" aria-label="Review note" data-payment-note="' + escapeHtml(item.submission_id) + '"><button class="button primary" type="button" data-payment-decision="verified" data-payment-id="' + escapeHtml(item.submission_id) + '">Verify</button><button class="button secondary" type="button" data-payment-decision="rejected" data-payment-id="' + escapeHtml(item.submission_id) + '">Reject</button></div>'
-      : '<span class="pill ' + (item.payment_status === "verified" ? "approved" : "rejected") + '">' + escapeHtml(item.payment_status) + '</span>';
-    return '<tr><td><strong>' + escapeHtml(item.registration_reference) + '</strong><br><span class="muted">' + escapeHtml(item.participant_name) + '</span></td>' +
-      '<td>' + escapeHtml(item.event_name) + '</td><td>' + escapeHtml(item.payment_method) + (item.participant_note ? '<br><span class="muted">' + escapeHtml(item.participant_note) + '</span>' : "") + '</td>' +
-      '<td><code>' + escapeHtml(item.transaction_reference || "No transaction reference (cash / physical)") + '</code></td>' +
-      '<td><strong>' + formatTaka(item.amount) + '</strong><br><span class="muted">Expected ' + formatTaka(item.total_payable) + '</span></td>' +
-      '<td>' + escapeHtml(formatDate(item.submitted_at)) + '</td><td>' + escapeHtml(item.reviewer_note || "—") + '</td><td>' + actions + '</td></tr>';
-  }).join("");
-  $("#paymentRecordCount").textContent = items.length + " payment submission(s)";
-}
-async function loadPaymentQueue() {
-  if (!canReviewPayments()) return;
-  const body = $("#paymentRows");
-  if (body) body.innerHTML = '<tr><td colspan="8" class="empty">Loading payment queue…</td></tr>';
-  const { data, error } = await supabase.rpc("eventora_get_payment_queue");
-  if (error) {
-    if (body) body.innerHTML = '<tr><td colspan="8" class="empty">Unable to load payment queue.</td></tr>';
-    showMessage("Could not load payment queue: " + error.message, "error");
-    return;
-  }
-  renderPaymentQueue(data || []);
-}
-async function handlePaymentReview(event) {
-  const button = event.target.closest("[data-payment-decision]");
-  if (!button || !canReviewPayments()) return;
-  const decision = button.dataset.paymentDecision;
-  const id = button.dataset.paymentId;
-  const noteInput = document.querySelector('[data-payment-note="' + CSS.escape(id) + '"]');
-  const note = noteInput?.value.trim() || null;
-  if (decision === "rejected" && !note) {
-    showMessage("Add a short reason before rejecting a payment.", "warning");
-    noteInput?.focus();
-    return;
-  }
-  if (!window.confirm("Confirm payment " + decision + "?")) return;
-  button.disabled = true;
-  const rowActions = button.closest(".payment-actions");
-  rowActions?.querySelectorAll("button").forEach((control) => { control.disabled = true; });
-  try {
-    const { error } = await supabase.rpc("eventora_review_payment", {
-      p_submission_id: id,
-      p_decision: decision,
-      p_note: note
-    });
-    if (error) throw error;
-    showMessage("Payment marked as " + decision + ".", "success");
-    await loadPaymentQueue();
-    await loadRegistrations();
-  } catch (error) {
-    showMessage("Payment review failed: " + (error.message || "Network error. Please try again."), "error");
-    rowActions?.querySelectorAll("button").forEach((control) => { control.disabled = false; });
-  }
-}
-async function loadPaymentAudit() {
-  if (currentRole !== "main_admin") return;
-  const body = $("#paymentAuditRows");
-  if (!body) return;
-  body.innerHTML = '<tr><td colspan="5" class="empty">Loading audit log…</td></tr>';
-  const { data, error } = await supabase.from("eventora_payment_audit")
-    .select("id,submission_id,actor_user_id,action,note,created_at")
-    .order("created_at", { ascending: false }).limit(200);
-  if (error) {
-    body.innerHTML = '<tr><td colspan="5" class="empty">Unable to load audit log.</td></tr>';
-    showMessage("Could not load payment audit log: " + error.message, "error");
-    return;
-  }
-  const items = data || [];
-  body.innerHTML = items.length ? items.map(item =>
-    '<tr><td><span class="pill ' + (item.action === "verified" ? "approved" : item.action === "rejected" ? "rejected" : "pending") + '">' + escapeHtml(item.action) + '</span></td>' +
-    '<td><code>' + escapeHtml(item.submission_id) + '</code></td>' +
-    '<td><code>' + escapeHtml(item.actor_user_id || "Participant / system") + '</code></td>' +
-    '<td>' + escapeHtml(item.note || "—") + '</td><td>' + escapeHtml(formatDate(item.created_at)) + '</td></tr>'
-  ).join("") : '<tr><td colspan="5" class="empty">No payment audit entries yet.</td></tr>';
-  $("#paymentAuditCount").textContent = items.length + " audit entr" + (items.length === 1 ? "y" : "ies") + " (latest 200)";
-}
 function updateBulkSelectionUI(filteredRecords) {
   const panel = $("#bulkActions"); if (!panel) return;
   panel.hidden = currentRole !== "main_admin"; if (currentRole !== "main_admin") return;
@@ -288,7 +200,7 @@ async function handleBulkDelete() {
     const {data,error}=await supabase.rpc("eventora_bulk_delete_registrations",{p_registration_ids:ids});if(error)throw error;
     if(!data?.success)throw new Error("Bulk deletion was not confirmed by the database.");
     selectedRegistrationIds.clear();showMessage(data.deleted_count+" registration record(s) deleted.","success");
-    await loadRegistrations();if(!$("#recentlyDeletedPanel").hidden)await loadTrash();if(canReviewPayments())await loadPaymentQueue();await loadPaymentAudit();
+    await loadRegistrations();if(!$("#recentlyDeletedPanel").hidden)await loadTrash();
   } catch(error){showMessage("Bulk delete failed: "+(error.message||"Please try again."),"error");button.disabled=false;button.textContent="Delete selected";}
 }
 async function loadRegistrations() {
