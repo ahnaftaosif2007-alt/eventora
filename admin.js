@@ -596,20 +596,51 @@ async function loadQuizQuestions(){
   body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+(locked?" disabled":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'"'+(locked?" disabled":"")+'>Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
 }
 async function saveQuizSettings(event){
- event.preventDefault();if(currentRole!=="main_admin")return;
- const start=$("#quizStartsAt").value?new Date($("#quizStartsAt").value).toISOString():null;
- const end=$("#quizEndsAt").value?new Date($("#quizEndsAt").value).toISOString():null;
- const duration=Number($("#quizDuration").value);
- if($("#quizEnabled").checked&&(!start||!end||new Date(end)<=new Date(start))){showMessage("Set a valid exam start and closing time before enabling access.","warning");return;}
- if(!Number.isInteger(duration)||duration<5||duration>180){showMessage("Exam duration must be 5–180 minutes.","warning");return;}
- const {count,error:countError}=await supabase.from("eventora_quiz_questions").select("id",{count:"exact",head:true}).eq("is_active",true);
- if(countError){showMessage(countError.message,"error");return;}
- if($("#quizEnabled").checked&&count<1){showMessage("Add at least one active MCQ before enabling the exam.","warning");return;}
- const payload={id:1,is_enabled:$("#quizEnabled").checked,starts_at:start,ends_at:end,duration_minutes:duration,instructions:$("#quizInstructions").value.trim(),results_published:$("#quizResultsPublished").checked,updated_at:new Date().toISOString()};
- const {error}=await supabase.from("eventora_quiz_settings").upsert(payload,{onConflict:"id"});
- if(error){showMessage("Could not save quiz settings: "+error.message,"error");return;}
- $("#quizSettingsStatus").textContent="Settings saved. "+(payload.is_enabled?"Exam access is enabled.":"Exam access is disabled.");
- showMessage("GK Quiz settings saved.","success");
+ event.preventDefault();
+ if(currentRole!=="main_admin")return;
+ const form=event.currentTarget;
+ const button=form.querySelector('button[type="submit"]');
+ const status=$("#quizSettingsStatus");
+ const previousLabel=button?.textContent||"Save exam settings";
+ if(button){button.disabled=true;button.textContent="Saving settings…";}
+ if(status)status.textContent="Saving your new exam schedule…";
+ showMessage("");
+ try{
+  const startValue=$("#quizStartsAt").value;
+  const endValue=$("#quizEndsAt").value;
+  const start=startValue?new Date(startValue).toISOString():null;
+  const end=endValue?new Date(endValue).toISOString():null;
+  const duration=Number($("#quizDuration").value);
+  const enabled=$("#quizEnabled").checked;
+  if(enabled&&(!start||!end||new Date(end)<=new Date(start)))throw new Error("Set a valid exam start and closing time before enabling access.");
+  if(!Number.isInteger(duration)||duration<5||duration>180)throw new Error("Exam duration must be 5–180 minutes.");
+  const {data,error}=await supabase.rpc("eventora_save_quiz_settings",{
+   p_is_enabled:enabled,
+   p_starts_at:start,
+   p_ends_at:end,
+   p_duration_minutes:duration,
+   p_instructions:$("#quizInstructions").value.trim(),
+   p_results_published:$("#quizResultsPublished").checked
+  });
+  if(error)throw error;
+  if(!data?.success)throw new Error("The database did not confirm that the exam settings were saved.");
+  const {data:verified,error:verifyError}=await supabase.from("eventora_quiz_settings").select("is_enabled,starts_at,ends_at,duration_minutes,quiz_round,results_published").eq("id",1).single();
+  if(verifyError)throw verifyError;
+  if(verified.duration_minutes!==duration||verified.is_enabled!==enabled||
+     (start&&new Date(verified.starts_at).getTime()!==new Date(start).getTime())||
+     (end&&new Date(verified.ends_at).getTime()!==new Date(end).getTime())){
+   throw new Error("Save was accepted, but the refreshed settings do not match the values entered. Please retry.");
+  }
+  const msg="Settings saved successfully · Quiz round "+verified.quiz_round+". "+(verified.is_enabled?"Exam access is enabled.":"Exam access is disabled.");
+  if(status)status.textContent=msg;
+  showMessage("GK Quiz settings saved and verified.", "success");
+  await loadQuizQuestions();
+ }catch(error){
+  if(status)status.textContent="Save failed. "+(error.message||"Please try again.");
+  showMessage("Could not save exam settings: "+(error.message||"Please try again."),"error");
+ }finally{
+  if(button){button.disabled=false;button.textContent=previousLabel;}
+ }
 }
 async function addQuizQuestion(event){
  event.preventDefault();if(currentRole!=="main_admin")return;
