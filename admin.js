@@ -591,7 +591,8 @@ async function loadQuizQuestions(){
   ]);
   if(error){body.innerHTML='<tr><td colspan="6" class="empty">Unable to load questions.</td></tr>';showMessage("Question bank: "+error.message,"error");return;}
   const locked=(attemptCount||0)>0||quizSettings?.is_enabled;
-  $("#quizQuestionCount").textContent="("+data.length+" / 10 questions)"+(locked?" · locked":"");
+  const activeQuestionCount=data.filter(q=>q.is_active).length;
+  $("#quizQuestionCount").textContent=activeQuestionCount+" active question"+(activeQuestionCount===1?"":"s")+(locked?" · locked":"");
   body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+(locked?" disabled":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'"'+(locked?" disabled":"")+'>Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
 }
 async function saveQuizSettings(event){
@@ -603,7 +604,7 @@ async function saveQuizSettings(event){
  if(!Number.isInteger(duration)||duration<5||duration>180){showMessage("Exam duration must be 5–180 minutes.","warning");return;}
  const {count,error:countError}=await supabase.from("eventora_quiz_questions").select("id",{count:"exact",head:true}).eq("is_active",true);
  if(countError){showMessage(countError.message,"error");return;}
- if($("#quizEnabled").checked&&count!==10){showMessage("Add exactly 10 active MCQs before enabling the exam. Current active questions: "+count,"warning");return;}
+ if($("#quizEnabled").checked&&count<1){showMessage("Add at least one active MCQ before enabling the exam.","warning");return;}
  const payload={id:1,is_enabled:$("#quizEnabled").checked,starts_at:start,ends_at:end,duration_minutes:duration,instructions:$("#quizInstructions").value.trim(),results_published:$("#quizResultsPublished").checked,updated_at:new Date().toISOString()};
  const {error}=await supabase.from("eventora_quiz_settings").upsert(payload,{onConflict:"id"});
  if(error){showMessage("Could not save quiz settings: "+error.message,"error");return;}
