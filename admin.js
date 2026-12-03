@@ -584,15 +584,17 @@ async function loadQuizAdmin() {
 }
 async function loadQuizQuestions(){
   const body=$("#quizQuestionRows");if(!body)return;
-  const [{data,error},{count:attemptCount},{data:quizSettings}]=await Promise.all([
+  const {data:quizSettings,error:settingsError}=await supabase.from("eventora_quiz_settings").select("is_enabled,quiz_round").eq("id",1).maybeSingle();
+  if(settingsError){showMessage("Question bank settings: "+settingsError.message,"error");return;}
+  const round=quizSettings?.quiz_round||1;
+  const [{data,error},{count:attemptCount}]=await Promise.all([
     supabase.from("eventora_quiz_questions").select("id,question_text,options,correct_option,points,sort_order,is_active").order("sort_order").order("created_at"),
-    supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}),
-    supabase.from("eventora_quiz_settings").select("is_enabled").eq("id",1).maybeSingle()
+    supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}).eq("quiz_round",round)
   ]);
   if(error){body.innerHTML='<tr><td colspan="6" class="empty">Unable to load questions.</td></tr>';showMessage("Question bank: "+error.message,"error");return;}
   const locked=(attemptCount||0)>0||quizSettings?.is_enabled;
   const activeQuestionCount=data.filter(q=>q.is_active).length;
-  $("#quizQuestionCount").textContent=activeQuestionCount+" active question"+(activeQuestionCount===1?"":"s")+(locked?" · locked":"");
+  $("#quizQuestionCount").textContent=activeQuestionCount+" active question"+(activeQuestionCount===1?"":"s")+" · round "+round+(locked?" · locked":" · editable");
   body.innerHTML=data.length?data.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(q.question_text)+'</td><td>'+q.options.map((o,j)=>'<div><strong>'+"ABCD"[j]+(j===q.correct_option?" ✓":"")+':</strong> '+escapeHtml(o)+'</div>').join("")+'</td><td>'+escapeHtml(q.points)+'</td><td><input type="checkbox" data-quiz-toggle="'+q.id+'" '+(q.is_active?"checked":"")+(locked?" disabled":"")+' aria-label="Question active"></td><td><button class="button danger" type="button" data-quiz-delete="'+q.id+'"'+(locked?" disabled":"")+'>Delete</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">No questions added yet.</td></tr>';
 }
 async function saveQuizSettings(event){
@@ -643,20 +645,22 @@ async function saveQuizSettings(event){
  }
 }
 async function addQuizQuestion(event){
- event.preventDefault();if(currentRole!=="main_admin")return;
- const [{count:attemptCount},{data:quizSettings}]=await Promise.all([supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}),supabase.from("eventora_quiz_settings").select("is_enabled").eq("id",1).maybeSingle()]);
- if((attemptCount||0)>0||quizSettings?.is_enabled){showMessage("Question bank is locked after exam publication or the first attempt.","warning");return;}
- const options=[0,1,2,3].map(i=>$("#quizOption"+i).value.trim());
- const payload={question_text:$("#quizQuestionText").value.trim(),options,correct_option:Number($("#quizCorrectOption").value),points:Number($("#quizQuestionPoints").value),sort_order:Number($("#quizQuestionOrder").value),is_active:true};
- const {error}=await supabase.from("eventora_quiz_questions").insert(payload);
- if(error){showMessage("Could not add question: "+error.message,"error");return;}
- event.currentTarget.reset();$("#quizQuestionPoints").value="1";$("#quizQuestionOrder").value=String(document.querySelectorAll("#quizQuestionRows tr").length+1);
- showMessage("Question added.","success");await loadQuizQuestions();
+  event.preventDefault();if(currentRole!=="main_admin")return;
+  const {data:quizSettings}=await supabase.from("eventora_quiz_settings").select("is_enabled,quiz_round").eq("id",1).maybeSingle();
+  const {count:attemptCount}=await supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}).eq("quiz_round",quizSettings?.quiz_round||1);
+  if((attemptCount||0)>0||quizSettings?.is_enabled){showMessage("Question bank is locked after this round is published or its first attempt.","warning");return;}
+  const options=[0,1,2,3].map(i=>$("#quizOption"+i).value.trim());
+  const payload={question_text:$("#quizQuestionText").value.trim(),options,correct_option:Number($("#quizCorrectOption").value),points:Number($("#quizQuestionPoints").value),sort_order:Number($("#quizQuestionOrder").value),is_active:true};
+  const {error}=await supabase.from("eventora_quiz_questions").insert(payload);
+  if(error){showMessage("Could not add question: "+error.message,"error");return;}
+  event.currentTarget.reset();$("#quizQuestionPoints").value="1";$("#quizQuestionOrder").value=String(document.querySelectorAll("#quizQuestionRows tr").length+1);
+  showMessage("Question added.","success");await loadQuizQuestions();
 }
 async function handleQuizQuestionAction(event){
  if(currentRole!=="main_admin")return;
- const [{count:attemptCount},{data:quizSettings}]=await Promise.all([supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}),supabase.from("eventora_quiz_settings").select("is_enabled").eq("id",1).maybeSingle()]);
- if((attemptCount||0)>0||quizSettings?.is_enabled){showMessage("Question bank is locked after exam publication or the first attempt.","warning");await loadQuizQuestions();return;}
+ const {data:quizSettings}=await supabase.from("eventora_quiz_settings").select("is_enabled,quiz_round").eq("id",1).maybeSingle();
+ const {count:attemptCount}=await supabase.from("eventora_quiz_attempts").select("id",{count:"exact",head:true}).eq("quiz_round",quizSettings?.quiz_round||1);
+ if((attemptCount||0)>0||quizSettings?.is_enabled){showMessage("Question bank is locked after this round is published or its first attempt.","warning");await loadQuizQuestions();return;}
  const del=event.target.closest("[data-quiz-delete]");
  if(del){if(!confirm("Delete this question? Existing answers for this question will also be removed."))return;const {error}=await supabase.from("eventora_quiz_questions").delete().eq("id",del.dataset.quizDelete);if(error){showMessage(error.message,"error");return;}await loadQuizQuestions();return;}
  const toggle=event.target.closest("[data-quiz-toggle]");
