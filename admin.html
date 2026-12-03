@@ -8,7 +8,7 @@
   <title>Organizer Dashboard · EVENTORA</title>
   <link rel="stylesheet" href="admin.css?v=combined-save-payment-20261203">
   <script src="config.js"></script>
-  <script type="module" src="admin.js?v=combined-save-payment-20261203"></script>
+  <script type="module" src="admin.js?v=quiz-round-save-20261203"></script>
 
 </head>
 <body>
@@ -93,7 +93,7 @@
           <div class="role-form"><label for="quizStartsAt">Exam start (local time)<input id="quizStartsAt" type="datetime-local"></label><label for="quizEndsAt">Exam closing time<input id="quizEndsAt" type="datetime-local"></label><label for="quizDuration">Duration (minutes)<input id="quizDuration" type="number" min="5" max="180" value="10" required></label></div>
           <label for="quizInstructions">Participant instructions<textarea id="quizInstructions" rows="3" maxlength="2000"></textarea></label>
           <label><input id="quizResultsPublished" type="checkbox"> Publish scores to participants</label>
-          <button class="button primary" type="submit">Save exam settings</button>
+          <button id="saveQuizSettingsButton" class="button primary" type="submit">Save exam settings</button>
         </form>
         <p id="quizSettingsStatus" class="muted"></p>
         <hr>
