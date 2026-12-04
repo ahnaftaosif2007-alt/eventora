@@ -6,6 +6,28 @@ const state={reference:"",email:"",attemptId:null,endsAt:null,examStartsAt:null,
 function notice(message){const el=$("#notice");el.textContent=message;el.hidden=!message;}
 function show(id){["entryPanel","readyPanel","examPanel","finishedPanel"].forEach(x=>$("#"+x).hidden=x!==id);}
 function fmt(value){return value?new Date(value).toLocaleString():"—";}
+function formatDhakaDateTime(value){
+ if(!value)return "—";
+ return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(value));
+}
+function buildParticipantInstructions(data){
+ const start=formatDhakaDateTime(data.starts_at),end=formatDhakaDateTime(data.ends_at);
+ const duration=Number(data.duration_minutes)||0,questionCount=Number(data.question_count)||0;
+ let instructions=String(data.instructions||"").trim();
+ const scheduleSentence="The quiz portal is open from "+start+" until "+end+" (Bangladesh time).";
+ const durationSentence="Once you start the examination, you will have "+duration+" minutes to complete all "+questionCount+" multiple-choice questions.";
+ if(/The quiz portal is open from .*?\(Bangladesh time\)\./i.test(instructions)){
+  instructions=instructions.replace(/The quiz portal is open from .*?\(Bangladesh time\)\./i,scheduleSentence);
+ }else{
+  instructions=scheduleSentence+(instructions?"\n\n"+instructions:"");
+ }
+ if(/Once you start the examination, you will have .*? multiple-choice questions\./i.test(instructions)){
+  instructions=instructions.replace(/Once you start the examination, you will have .*? multiple-choice questions\./i,durationSentence);
+ }else{
+  instructions+="\n"+durationSentence;
+ }
+ return instructions;
+}
 function statusMessage(data){
  const messages={not_found:"No active GK Quiz registration matched those details.",awaiting_approval:"Your registration is still awaiting approval. Please check again later.",payment_not_verified:"Your payment has not been verified yet. Please contact the organisers if you have already paid.",not_scheduled:"The organisers have not published the exam schedule yet.",upcoming:"The Quiz Portal preparation room opens 10 minutes before the examination. Please return during the check-in period.",closed:"The exam window has closed.",submitted:"Your exam has already been submitted."};
  return messages[data.status]||"Your exam access is not available right now.";
@@ -21,7 +43,7 @@ $("#entryForm").addEventListener("submit",async e=>{
   if(["lobby","ready","in_progress"].includes(data.status)){
    $("#welcomeName").textContent="Welcome, "+(data.participant_name||"participant");
    $("#durationText").textContent=data.duration_minutes+" minutes";$("#questionCount").textContent=data.question_count+" questions";
-   $("#startsText").textContent=fmt(data.starts_at);$("#endsText").textContent=fmt(data.ends_at);$("#instructions").textContent=data.instructions||"";
+   $("#startsText").textContent=fmt(data.starts_at);$("#endsText").textContent=fmt(data.ends_at);$("#instructions").textContent=buildParticipantInstructions(data);
    state.examStartsAt=data.starts_at;state.examDuration=Number(data.duration_minutes)||0;
    if(state.lobbyTimerId)clearInterval(state.lobbyTimerId);
    show("readyPanel");
