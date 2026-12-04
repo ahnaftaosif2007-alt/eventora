@@ -626,13 +626,19 @@ async function saveQuizSettings(event){
   });
   if(error)throw error;
   if(!data?.success)throw new Error("The database did not confirm that the exam settings were saved.");
-  const {data:verified,error:verifyError}=await supabase.from("eventora_quiz_settings").select("is_enabled,starts_at,ends_at,duration_minutes,quiz_round,results_published").eq("id",1).single();
+  const {data:verified,error:verifyError}=await supabase.from("eventora_quiz_settings")
+   .select("is_enabled,starts_at,ends_at,duration_minutes,instructions,quiz_round,results_published")
+   .eq("id",1).single();
   if(verifyError)throw verifyError;
+  const submittedInstructions=$("#quizInstructions").value.trim();
   if(verified.duration_minutes!==duration||verified.is_enabled!==enabled||
      (start&&new Date(verified.starts_at).getTime()!==new Date(start).getTime())||
-     (end&&new Date(verified.ends_at).getTime()!==new Date(end).getTime())){
-   throw new Error("Save was accepted, but the refreshed settings do not match the values entered. Please retry.");
+     (end&&new Date(verified.ends_at).getTime()!==new Date(end).getTime())||
+     (verified.instructions||"")!==submittedInstructions){
+   throw new Error("The database did not save every setting exactly as entered. Please retry; participant instructions have not been confirmed.");
   }
+  // Rehydrate the editor from the persisted value so the Admin view and participant portal stay in sync.
+  $("#quizInstructions").value=verified.instructions||"";
   const msg="Settings saved successfully · Quiz round "+verified.quiz_round+". "+(verified.is_enabled?"Exam access is enabled.":"Exam access is disabled.");
   if(status)status.textContent=msg;
   showMessage("GK Quiz settings saved and verified.", "success");
