@@ -564,7 +564,7 @@ function renderSuccess() {
   const notice = $("#successEmailNotice");
   if (notice) notice.textContent = "Your registration request has been successfully forwarded to the authority.";
   const whatsapp = $("#successWhatsAppLink");
-  if (whatsapp) whatsapp.href = "https://wa.me/8801575056680?text=" + encodeURIComponent("Hello, I have submitted my EVENTORA registration. My Reference ID is " + lastRegistration.ref + ". I am sending my registration confirmation and bKash payment screenshots.");
+  if (whatsapp) whatsapp.href = "https://wa.me/8801714425622?text=" + encodeURIComponent("Hello, I have submitted my EVENTORA registration. My Reference ID is " + lastRegistration.ref + ". I am sending my registration confirmation and bKash payment screenshots.");
 }
 
 
