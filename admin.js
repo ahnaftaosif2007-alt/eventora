@@ -148,10 +148,10 @@ function renderRows() {
       <td><details><summary>View details</summary><div class="registration-detail-box">${detailList(r)}</div></details></td>
       <td><strong>${formatTaka(r.total_payable)}</strong><br><span class="muted">Subtotal ${formatTaka(r.fee_subtotal)} · Discount ${formatTaka(r.discount_amount)}</span><br><span class="muted">${escapeHtml(r.discount_type || "none")}</span></td>
       <td>${escapeHtml(formatDate(r.created_at))}</td>
-      <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${r.decision_email_sent_at && r.decision_email_sent_status === r.status ? '<br><span class="muted">Decision email sent</span>' : ''}${currentRole === "main_admin" ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><input class="reason-input" type="text" maxlength="500" placeholder="Reason if rejected" aria-label="Rejection reason" data-reason-id="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.rejection_reason || "") + '"></div>' : ''}</td>
+      <td><span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${r.decision_email_sent_at && r.decision_email_sent_status === r.status ? '<br><span class="muted">Decision email sent</span>' : ''}${["main_admin", "payment_verifier", "staff"].includes(currentRole) ? '<br><div class="row-actions"><select aria-label="New status" data-status-id="' + escapeHtml(r.id) + '"><option value="pending" ' + (r.status === "pending" ? "selected" : "") + '>Pending</option><option value="approved" ' + (r.status === "approved" ? "selected" : "") + '>Approved</option><option value="rejected" ' + (r.status === "rejected" ? "selected" : "") + '>Rejected</option></select><input class="reason-input" type="text" maxlength="500" placeholder="Reason if rejected" aria-label="Rejection reason" data-reason-id="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.rejection_reason || "") + '"></div>' : ''}</td>
       <td><div class="contact-status-control"><select data-contact-status-id="${escapeHtml(r.id)}" aria-label="Contact status"><option value="contact_pending" ${(r.contact_status || "contact_pending") === "contact_pending" ? "selected" : ""}>Contact Pending</option><option value="contacted" ${r.contact_status === "contacted" ? "selected" : ""}>Contacted</option></select></div></td>
       <td>${paymentCellForRegistration(r)}</td>
-      <td class="row-save-actions">${currentRole === "main_admin" ? '<button class="button primary" type="button" data-save-row-id="' + escapeHtml(r.id) + '">Save</button><button class="button secondary" type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button>' : '<span class="muted">—</span>'}</td>
+      <td class="row-save-actions">${["main_admin", "payment_verifier", "staff"].includes(currentRole) ? '<button class="button primary" type="button" data-save-row-id="' + escapeHtml(r.id) + '">Save</button>' : '<span class="muted">View only</span>'}${currentRole === "main_admin" ? '<button class="button secondary" type="button" data-delete-id="' + escapeHtml(r.id) + '">Delete</button>' : ''}</td>
     </tr>`).join("");
   }
   $("#recordCount").textContent = `Showing ${filtered.length} of ${records.length} records`;
@@ -163,7 +163,7 @@ function canReviewPayments() {
 }
 function paymentCellForRegistration(registration) {
   const status = registration.organizer_payment_status || "unpaid";
-  if (currentRole !== "main_admin") {
+  if (!["main_admin", "payment_verifier", "staff"].includes(currentRole)) {
     return "<span class='pill " + (status === "paid" ? "approved" : "pending") + "'>" + (status === "paid" ? "Paid" : "Unpaid") + "</span>";
   }
   return "<select class='payment-status-select' data-payment-status-id='" + escapeHtml(registration.id) + "' aria-label='Payment status'>" +
@@ -514,9 +514,8 @@ async function handleDiscussionClick(event) {
 }
 
 async function handleTableClick(event) {
-  if (currentRole !== "main_admin") return;
-
   const deleteButton = event.target.closest("[data-delete-id]");
+  if (deleteButton && currentRole !== "main_admin") return;
   if (deleteButton) {
     const id = deleteButton.dataset.deleteId;
     if (!window.confirm("Move this registration to Recently Deleted? You can restore it later.")) return;
@@ -535,7 +534,7 @@ async function handleTableClick(event) {
   }
 
   const button = event.target.closest("[data-save-row-id]");
-  if (!button) return;
+  if (!button || !["main_admin", "payment_verifier", "staff"].includes(currentRole)) return;
   const id = button.dataset.saveRowId;
   const statusSelect = document.querySelector('[data-status-id="' + CSS.escape(id) + '"]');
   const contactSelect = document.querySelector('[data-contact-status-id="' + CSS.escape(id) + '"]');
