@@ -339,10 +339,17 @@ async function handleStaffSignup(event) {
     if (data.session) {
       showMessage("Account created. Submit the staff access request below.", "success");
       await guardSession();
+    } else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      // Supabase may return an empty identities array when this email already has an account.
+      // Do not send the existing user into an OTP flow; their account may already be confirmed.
+      $("#staffOtpForm").hidden = true;
+      $("#staffSignupDetails").open = false;
+      $("#email").value = $("#signupEmail").value.trim();
+      showMessage("An account with this email already exists. Please sign in using the existing EVENTORA password. No new verification code is needed.", "warning");
     } else {
       $("#staffOtpEmail").value = $("#signupEmail").value.trim();
       $("#staffOtpForm").hidden = false;
-      showMessage("Account created. Enter the verification code sent to your email.", "success");
+      showMessage("Account created, but email verification is still required. If no email arrives, contact the Main Admin; do not keep creating accounts.", "warning");
     }
     $("#staffSignupForm").reset();
   } catch (error) {
